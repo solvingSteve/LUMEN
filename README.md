@@ -4,6 +4,16 @@ Project LUMEN is an upstream, white-box concept-bottleneck reasoning engine desi
 
 LUMEN can be imported cleanly as an independent upstream Python library inside other services, agent frameworks, or decision pipelines.
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=G0aML-3515c">
+    <img src="web/LUMEN-TV.jpg" alt="Watch the LUMEN Walkthrough on YouTube" width="760" />
+  </a>
+  <br />
+  <a href="https://www.youtube.com/watch?v=G0aML-3515c">
+    <img src="https://img.shields.io/badge/Watch%20on%20YouTube-LUMEN%20Walkthrough-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch on YouTube" />
+  </a>
+</p>
+
 ---
 
 ## Key Modules
