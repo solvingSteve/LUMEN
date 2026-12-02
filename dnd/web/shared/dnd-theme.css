@@ -1,0 +1,662 @@
+/* Shared accessible styling for LUMEN D&D 5e SRD 5.2.1 Single-Player & DM Studio */
+
+:root {
+  color-scheme: dark;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --cyan: #22d3ee;
+  --emerald: #10b981;
+  --crimson: #ef4444;
+  --bg-deep: #070b14;
+  --bg-card: #0d1424;
+  --bg-elev: #131c31;
+  --border-subtle: #1e293b;
+}
+
+html,
+body {
+  background-color: var(--bg-deep);
+  color: #f1f5f9;
+  accent-color: var(--accent);
+}
+
+/* Guarantee HTML [hidden] always wins over flex/grid utilities */
+[hidden] {
+  display: none !important;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #070b14; }
+::-webkit-scrollbar-thumb { background: #26344f; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Visually hidden but accessible to screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Base cards (no container-type on shrink-to-fit flex items; use .dnd-adaptive-card on Grid children) */
+.dnd-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.dnd-adaptive-card {
+  container-type: inline-size;
+}
+
+.choice-card {
+  display: block;
+  position: relative;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px #1e293b;
+  border-radius: 0.9rem;
+  padding: 0.85rem 0.95rem;
+  background: #070b14;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.choice-card:hover {
+  box-shadow: inset 0 0 0 1px #334155;
+  background: #0b1220;
+}
+
+/* Emphasize checked card without altering border-width, padding, or font-weight so layout never jumps */
+.choice-card:has(> input:checked),
+.choice-card:has(.choice-input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.choice-card:has(> input:focus-visible),
+.choice-card:has(.choice-input:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Brand-consistent form control fallback when accent-color is unsupported (modern-web-guidance: brand-consistent-forms) */
+@supports not (accent-color: #f59e0b) {
+  label.brand-check {
+    position: relative;
+    padding-left: 1.75rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  label.brand-check > input[type="checkbox"],
+  label.brand-check > input[type="radio"] {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+  }
+
+  label.brand-check > input + span::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 2px solid #475569;
+    background: #070b14;
+    border-radius: 0.25rem;
+  }
+
+  label.brand-check > input[type="radio"] + span::before {
+    border-radius: 9999px;
+  }
+
+  label.brand-check > input:focus-visible + span::before {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  label.brand-check > input:checked + span::before {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  label.brand-check > input[type="checkbox"]:checked + span::after {
+    content: "✓";
+    position: absolute;
+    left: 0.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #070b14;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+}
+
+/* Post-interaction validation & parent group styling (modern-web-guidance: validate-input-after-interaction & style-parent-with-has) */
+.field-hint {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.error-msg {
+  display: none;
+  color: #fda4af;
+  font-size: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.field-group {
+  border-left: 3px solid transparent;
+  padding-left: 0.65rem;
+  transition: border-color 0.15s ease;
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #f43f5e !important;
+  background-color: rgba(136, 19, 55, 0.22);
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: block;
+}
+
+:is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.field-group:has(:is(:user-invalid, .user-invalid-fallback)),
+.field-group.has-error-fallback {
+  border-left-color: #f43f5e;
+}
+
+/* Native <dialog> scroll containment (modern-web-guidance: dialog & prevent-page-scroll-under-modal-dialog) */
+dialog.dnd-dialog {
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: calc(100% - 1.5rem);
+  max-width: 56rem;
+  max-height: 92vh;
+  margin: auto;
+  color: #f1f5f9;
+}
+
+dialog.dnd-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.dnd-dialog::backdrop {
+  background-color: rgba(2, 6, 18, 0.82);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible horizontal tabs (modern-web-guidance: tabs) */
+.dnd-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.35rem;
+  border-bottom: 1px solid #1e293b;
+  scrollbar-width: none;
+}
+
+.dnd-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.dnd-tablist [role="tab"] {
+  position: relative;
+  flex: none;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.78rem;
+  font-family: "Fira Code", monospace;
+  color: #94a3b8;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dnd-tablist [role="tab"]:hover {
+  color: #e2e8f0;
+}
+
+.dnd-tablist [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+.dnd-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+
+/* Native <details> accordion (modern-web-guidance: accordion) */
+details.dnd-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+details.dnd-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.dnd-accordion > summary::before {
+  content: "";
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+details.dnd-accordion[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.dnd-accordion > summary::before {
+    transition: rotate 0.2s ease;
+  }
+}
+
+/* Persistent Popover Toast Notifications (bottom-right so headers & party strip stay clear) */
+.dnd-toast-stack {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  inset-block-start: auto;
+  max-inline-size: calc(100vw - 1.5rem);
+  pointer-events: none;
+  z-index: 60;
+}
+
+[popover].dnd-toast {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  inset-block-start: auto;
+  inset-inline-start: auto;
+  margin: 0;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid #334155;
+  background: #0d1424;
+  color: #f1f5f9;
+  box-shadow: 0 14px 32px rgba(2, 6, 18, 0.72);
+  pointer-events: auto;
+  display: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+[popover].dnd-toast[data-variant="success"] {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: #0a1f1c;
+}
+
+[popover].dnd-toast[data-variant="error"] {
+  border-color: rgba(239, 68, 68, 0.65);
+  background: #230d14;
+}
+
+[popover].dnd-toast[data-variant="info"] {
+  border-color: rgba(34, 211, 238, 0.5);
+  background: #0a1a28;
+}
+
+[popover].dnd-toast + [popover].dnd-toast {
+  margin-top: 0.5rem;
+}
+
+[popover].dnd-toast:is(:popover-open, .\:popover-open) {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].dnd-toast {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s, overlay 0.2s, inset-block-end 0.18s ease;
+    transition-behavior: allow-discrete;
+  }
+
+  @starting-style {
+    [popover].dnd-toast:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [popover].dnd-toast {
+    transition: none;
+  }
+}
+
+/* Guided Next-Step Banner & Animated Dice Stage */
+.next-step-banner {
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(13, 20, 36, 0.96));
+}
+
+.dice-cube {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.4rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: linear-gradient(145deg, #192540, #070b14);
+  font-family: "Fira Code", monospace;
+  font-weight: 700;
+  color: #fde68a;
+  box-shadow: 0 4px 12px rgba(2, 6, 18, 0.55);
+}
+
+.dice-cube.is-dropped {
+  opacity: 0.42;
+  border-color: #334155;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+@keyframes dice-tumble {
+  0% { transform: scale(0.8) rotate(-14deg); }
+  50% { transform: scale(1.12) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dice-tumble {
+    animation: dice-tumble 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+}
+
+/* Safe SRD Markdown styling */
+.srd-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+  font-size: 0.8rem;
+}
+.srd-prose th,
+.srd-prose td {
+  border: 1px solid #26344f;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+.srd-prose th {
+  background: #131c31;
+  color: #fbbf24;
+}
+.srd-prose h2,
+.srd-prose h3,
+.srd-prose h4 {
+  color: #fbbf24;
+  font-family: "Chakra Petch", sans-serif;
+  margin-top: 0.65rem;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+.srd-prose p,
+.srd-prose ul {
+  margin: 0.35rem 0;
+  line-height: 1.55;
+}
+.srd-prose li {
+  margin-left: 1.1rem;
+  list-style: disc;
+}
+
+/* Popup Game Menu (modern-web-guidance: menu & viewport-aware-dropdowns) */
+[popover].game-menu-popover {
+  min-width: 14.5rem;
+  padding: 0.45rem;
+  border-radius: 0.9rem;
+  border: 1px solid #334155;
+  background: #0d1424;
+  color: #f1f5f9;
+  box-shadow: 0 18px 42px rgba(2, 6, 18, 0.88);
+}
+
+[popover].game-menu-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@supports (position-area: block-end) {
+  [popover].game-menu-popover {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    margin: 0.35rem 0 0 0;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].game-menu-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].game-menu-popover {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition: opacity, translate, display, overlay;
+    transition-duration: 0.14s;
+    transition-behavior: allow-discrete;
+  }
+
+  [popover].game-menu-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0.1s;
+  }
+
+  @starting-style {
+    [popover].game-menu-popover:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+[focusgroup~="menu"] {
+  --menu-icon-size: 1.2rem;
+}
+
+[focusgroup~="menu"] > button,
+[focusgroup~="menu"] > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.55rem;
+  color: #e2e8f0;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+[focusgroup~="menu"] > button:hover,
+[focusgroup~="menu"] > a:hover,
+[focusgroup~="menu"] > button:focus-visible,
+[focusgroup~="menu"] > a:focus-visible {
+  background: #192540;
+  color: #fde68a;
+  outline: none;
+}
+
+[focusgroup~="menu"] .menu-icon {
+  inline-size: var(--menu-icon-size);
+  flex: none;
+  text-align: center;
+}
+
+[focusgroup~="menu"] .hint {
+  margin-inline-start: auto;
+}
+
+#gameMenuTrigger[aria-expanded="true"] {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: #192540;
+  color: #fde68a;
+}
+
+/* Android / Social-Media Chat Chronicle & Circular Avatars */
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.chat-row-dm,
+.chat-row-bot {
+  justify-content: flex-start;
+}
+
+.chat-row-player {
+  justify-content: flex-end;
+}
+
+.chat-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Chakra Petch", sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  box-shadow: 0 4px 12px rgba(2, 6, 18, 0.55);
+}
+
+.avatar-dm {
+  background: radial-gradient(circle at 30% 30%, #f59e0b, #92400e);
+  color: #fffbeb;
+  border: 1px solid rgba(251, 191, 36, 0.7);
+}
+
+.avatar-hero {
+  background: radial-gradient(circle at 30% 30%, #10b981, #065f46);
+  color: #ecfdf5;
+  border: 1px solid rgba(52, 211, 153, 0.65);
+}
+
+.avatar-bot {
+  background: radial-gradient(circle at 30% 30%, #22d3ee, #155e75);
+  color: #ecfeff;
+  border: 1px solid rgba(34, 211, 238, 0.65);
+}
+
+.chat-bubble {
+  max-width: min(84%, 44rem);
+  padding: 0.65rem 0.9rem;
+  border-radius: 1.05rem;
+  line-height: 1.5;
+}
+
+.bubble-dm {
+  background: #111a2e;
+  border: 1px solid #23314f;
+  border-bottom-left-radius: 0.25rem;
+  color: #f1f5f9;
+}
+
+.bubble-player {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.25), rgba(146, 64, 14, 0.28));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-bottom-right-radius: 0.25rem;
+  color: #fef3c7;
+}
+
+.bubble-bot {
+  background: rgba(8, 51, 68, 0.5);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-bottom-left-radius: 0.25rem;
+  color: #cffafe;
+}
+
+/* Linear Flow: Pause Action Deck while a required DM Dice Roll is active */
+.deck-paused {
+  opacity: 0.48;
+  pointer-events: none;
+  filter: grayscale(0.25);
+}
+
+/* Highlight active interactive action / decision panels with crisp orange border */
+.interactive-focus-zone {
+  border: 2px solid rgba(249, 115, 22, 0.88) !important;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.24), 0 8px 24px rgba(249, 115, 22, 0.14);
+}
+
+/* Clickable party member cards for opening full SRD 5.2.1 character sheet modal */
+.party-member-btn {
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.party-member-btn:hover,
+.party-member-btn:focus-visible {
+  border-color: rgba(245, 158, 11, 0.75);
+  background-color: rgba(19, 28, 49, 0.92);
+  outline: none;
+}
+
+/* Destructive and disabled items inside the header popup menu */
+[focusgroup~="menu"] > button.menu-danger {
+  color: #fda4af;
+}
+
+[focusgroup~="menu"] > button.menu-danger:hover,
+[focusgroup~="menu"] > button.menu-danger:focus-visible {
+  background: rgba(136, 19, 55, 0.45);
+  color: #fecdd3;
+}
+
+[focusgroup~="menu"] > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

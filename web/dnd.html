@@ -1,0 +1,3262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project LUMEN — D&amp;D 5e (2024) SRD 5.2.1 Dungeon Master &amp; Infinite Campaign Tabletop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            tech: ['"Chakra Petch"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            deck: {
+              950: '#070b14',
+              900: '#0d1424',
+              850: '#131c31',
+              800: '#192540',
+              700: '#2a3958',
+              accent: '#00f0ff',
+              crimson: '#dc2626',
+              gold: '#f59e0b',
+              emerald: '#10b981',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #f59e0b;
+      --crimson: #ef4444;
+      --cyan: #22d3ee;
+      --surface-table-head: #11192e;
+      --surface-sticky-cell: #0f172a;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #26344f; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+    /* Native <dialog> scroll containment & backdrop (modern-web-guidance: dialog & prevent-page-scroll-under-modal-dialog) */
+    dialog.dnd-dialog {
+      background: transparent;
+      border: none;
+      padding: 0;
+      width: calc(100% - 1.5rem);
+      max-width: 60rem;
+      max-height: 92vh;
+      margin: auto;
+      color: #f1f5f9;
+    }
+
+    dialog.dnd-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.dnd-dialog::backdrop {
+      background-color: rgba(2, 6, 18, 0.80);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Native <details> accordion styling (modern-web-guidance: accordion) */
+    details.dnd-accordion > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.dnd-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.dnd-accordion > summary::before {
+      content: "";
+      inline-size: 0.9em;
+      block-size: 0.9em;
+      flex-shrink: 0;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    details.dnd-accordion[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.dnd-accordion > summary::before {
+        transition: rotate 0.2s ease;
+      }
+    }
+
+    /* Accessible single-row horizontal tablists (modern-web-guidance: tabs) */
+    .dnd-tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-bottom: 1px solid #1e293b;
+      scrollbar-width: none;
+    }
+
+    .dnd-tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dnd-tablist [role="tab"] {
+      position: relative;
+      flex: none;
+      padding: 0.5rem 0.7rem;
+      font-size: 11px;
+      font-family: "Fira Code", monospace;
+      color: #94a3b8;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dnd-tablist [role="tab"]:hover {
+      color: #e2e8f0;
+    }
+
+    .dnd-tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .dnd-tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* Responsive table wrapper (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(360px, 55vh);
+      container-type: inline-size;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      background: #070b14;
+    }
+
+    .table-wrapper table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11.5px;
+    }
+
+    .table-wrapper thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-table-head);
+    }
+
+    .table-wrapper th,
+    .table-wrapper td {
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid #172036;
+    }
+
+    .table-wrapper tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface-sticky-cell);
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    @container (width < 460px) {
+      .table-wrapper.stackable table,
+      .table-wrapper.stackable thead,
+      .table-wrapper.stackable tbody,
+      .table-wrapper.stackable tr,
+      .table-wrapper.stackable th,
+      .table-wrapper.stackable td {
+        display: block;
+      }
+
+      .table-wrapper.stackable thead {
+        display: none;
+      }
+
+      .table-wrapper.stackable tr {
+        margin-block-end: 0.6rem;
+        border: 1px solid #1e293b;
+        border-radius: 0.5rem;
+        overflow: hidden;
+      }
+
+      .table-wrapper.stackable tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #131c31;
+      }
+
+      .table-wrapper.stackable td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: #64748b;
+        font-family: "Fira Code", monospace;
+        font-size: 10px;
+      }
+    }
+
+    /* Rendered Markdown blocks inside Compendium & DM turns */
+    .srd-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.6rem 0;
+      font-size: 12px;
+    }
+    .srd-prose th, .srd-prose td {
+      border: 1px solid #26344f;
+      padding: 0.35rem 0.5rem;
+      text-align: left;
+    }
+    .srd-prose th {
+      background: #131c31;
+      color: #fbbf24;
+    }
+    .srd-prose h2, .srd-prose h3, .srd-prose h4 {
+      color: #fbbf24;
+      font-family: "Chakra Petch", sans-serif;
+      margin-top: 0.65rem;
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+    }
+    .srd-prose p, .srd-prose ul {
+      margin: 0.35rem 0;
+      line-height: 1.5;
+    }
+    .srd-prose li {
+      margin-left: 1.1rem;
+      list-style: disc;
+    }
+    .srd-prose hr {
+      border-color: #26344f;
+      margin: 0.5rem 0;
+    }
+
+    /* Native popover="manual" persistent toast stack (modern-web-guidance: persistent-toast-notifications) */
+    .dnd-toast-stack {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 0.75rem;
+      max-inline-size: calc(100vw - 1.5rem);
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    [popover].dnd-toast {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 0.75rem;
+      inset-block-end: auto;
+      inset-inline-start: auto;
+      margin: 0;
+      width: min(24rem, calc(100vw - 1.5rem));
+      max-width: calc(100vw - 1.5rem);
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid #334155;
+      background: #0d1424;
+      color: #f1f5f9;
+      box-shadow: 0 14px 32px rgba(2, 6, 18, 0.72);
+      pointer-events: auto;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    [popover].dnd-toast[data-variant="success"] {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: #0a1f1c;
+    }
+
+    [popover].dnd-toast[data-variant="error"] {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: #230d14;
+    }
+
+    [popover].dnd-toast[data-variant="info"] {
+      border-color: rgba(34, 211, 238, 0.5);
+      background: #0a1a28;
+    }
+
+    [popover].dnd-toast + [popover].dnd-toast {
+      margin-top: 0.5rem;
+    }
+
+    [popover].dnd-toast:is(:popover-open, .\:popover-open) {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      [popover].dnd-toast {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s, overlay 0.2s, inset-block-start 0.18s ease;
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        [popover].dnd-toast:is(:popover-open, .\:popover-open) {
+          opacity: 0;
+          transform: translateY(-0.5rem);
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [popover].dnd-toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-deck-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
+
+  <!-- ================= TOP CAMPAIGN & LUMEN TELEMETRY HEADER ================= -->
+  <header class="border-b border-slate-800 bg-deck-900/95 backdrop-blur sticky top-0 z-30 shadow-xl">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-amber-500 to-yellow-300 flex items-center justify-center shadow-lg shadow-red-600/25 ring-1 ring-white/20 font-tech font-bold text-black text-base">
+          D20
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-tech font-bold text-base sm:text-lg tracking-wider text-white">
+              LUMEN D&amp;D 5e <span class="text-xs px-2 py-0.5 rounded bg-red-500/15 border border-red-500/40 text-red-300 font-mono">SRD 5.2.1 INFINITE DM</span>
+            </h1>
+            <span id="cartridgeMountPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+              ● CHECKING CARTRIDGE...
+            </span>
+            <span id="gemmaStatusPill" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+              ● CHECKING GEMMA 4...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">
+            16-PoU Rules Cartridge + 1,000-PoU Physical Invariants + Complete SRD 5.2.1 Compendium
+          </p>
+        </div>
+      </div>
+
+      <!-- Campaign Controls & Navigation -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 bg-deck-950 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs">
+          <label for="campaignSelect" class="text-[10px] text-amber-400 font-semibold">CAMPAIGN:</label>
+          <select id="campaignSelect" class="bg-transparent text-slate-100 max-w-[180px] focus:outline-none cursor-pointer"></select>
+          <button id="newCampaignBtn" type="button" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[10px] font-semibold">
+            + New
+          </button>
+          <button id="saveGameBtn" type="button" title="Save Game (Ctrl+S)" class="px-2.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/45 text-emerald-200 text-[10px] font-semibold">
+            💾 Save Game
+          </button>
+          <button id="loadGameBtn" type="button" title="Load Saved Game" class="px-2.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-500/45 text-cyan-200 text-[10px] font-semibold">
+            📂 Load Game <span id="savedCountPill" class="ml-0.5 text-[9px] text-cyan-300"></span>
+          </button>
+          <span id="saveStatusBadge" class="text-[10px] font-mono text-slate-400 hidden sm:inline pl-1 border-l border-slate-800 max-w-[180px] truncate" title="Save status">Local Auto-Save</span>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-3 bg-deck-950 border border-slate-800 rounded-lg px-3 py-1.5 font-mono text-[11px]">
+          <span class="text-slate-400">VRAM: <strong id="vramUsageText" class="text-cyan-300">-- / -- GB</strong></span>
+          <span class="text-slate-700">|</span>
+          <label for="nCtxSelect" class="text-slate-400">CTX:</label>
+          <select id="nCtxSelect" class="bg-transparent text-cyan-300 font-semibold focus:outline-none">
+            <option value="4096" class="bg-deck-950">4096</option>
+            <option value="8192" class="bg-deck-950" selected>8192</option>
+            <option value="16384" class="bg-deck-950">16384</option>
+            <option value="32768" class="bg-deck-950">32768</option>
+          </select>
+          <button id="mountDndCartridgeBtn" type="button" class="hidden px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold">
+            Mount Cartridge
+          </button>
+        </div>
+
+        <a href="/dnd" class="px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-mono text-amber-200">← Single-Player Hub</a>
+        <a href="/" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 text-[11px] font-mono text-cyan-300">Observatory</a>
+        <a href="/query" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 text-[11px] font-mono text-emerald-300">Cartridges</a>
+        <a href="/decision" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 text-[11px] font-mono text-sky-300">Decision</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN 3-COLUMN TABLETOP WORKBENCH ================= -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+    <!-- ================= LEFT COLUMN: CHARACTER SHEET & VITALS (4 COLS) ================= -->
+    <section class="xl:col-span-4 bg-deck-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <!-- Party Selector Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+          <h2 class="font-tech font-bold text-sm uppercase tracking-wider text-white">Active Party &amp; Character Sheet</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="openCreatorNewBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-mono font-semibold">
+            + New Hero
+          </button>
+          <button id="openCreatorEditBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-mono">
+            Edit
+          </button>
+        </div>
+      </div>
+
+      <!-- Party Member Pills -->
+      <div id="partyRosterPills" class="flex flex-wrap gap-1.5"></div>
+
+      <!-- Active Character Banner -->
+      <div id="charSummaryBanner" class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2.5"></div>
+
+      <!-- 6 Ability Scores Strip -->
+      <div id="abilityScoresGrid" class="grid grid-cols-6 gap-1.5"></div>
+
+      <!-- Death Saves (Visible ONLY when HP == 0) -->
+      <div id="deathSavesBox" class="hidden rounded-xl bg-rose-950/35 border border-rose-500/50 p-3 space-y-2"></div>
+
+      <!-- Exhaustion & Conditions + Concentration -->
+      <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="text-slate-400">Exhaustion (5.2.1):</span>
+            <button id="exhMinusBtn" type="button" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">-</button>
+            <strong id="exhLevelVal" class="text-amber-300">0 / 6</strong>
+            <button id="exhPlusBtn" type="button" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">+</button>
+            <span id="exhPenaltyText" class="text-[10px] text-rose-300"></span>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-[10px]">
+            <button id="shortRestBtn" type="button" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300">Short Rest</button>
+            <button id="longRestBtn" type="button" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300">Long Rest</button>
+          </div>
+        </div>
+
+        <!-- Concentration & Physical Component Gates -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Conc:</span>
+            <span id="concSpellBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">None</span>
+            <button id="dropConcBtn" type="button" class="hidden px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px]">Drop</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer" title="At least one free hand for Somatic/Material components">
+              <input id="freeHandChk" type="checkbox" checked class="accent-amber-400" /> Free Hand
+            </label>
+            <label class="flex items-center gap-1 text-slate-300 cursor-pointer" title="Wearing armor you have training with">
+              <input id="armorTrainedChk" type="checkbox" checked class="accent-emerald-400" /> Armor Trained
+            </label>
+          </div>
+        </div>
+
+        <!-- 15 SRD 5.2.1 Conditions -->
+        <div>
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+            <span>ACTIVE CONDITIONS (SRD 5.2.1)</span>
+            <button id="clearConditionsBtn" type="button" class="text-slate-400 hover:text-white underline">Clear all</button>
+          </div>
+          <div id="conditionsGrid" class="flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Character Sub-Tabs -->
+      <div>
+        <div id="charTablist" class="dnd-tablist" role="tablist" aria-label="Character sheet sections">
+          <button type="button" role="tab" id="tab-skills" aria-selected="true" data-panel="panel-skills">Skills &amp; Saves</button>
+          <button type="button" role="tab" id="tab-gear" aria-selected="false" data-panel="panel-gear">Weapons &amp; Armor</button>
+          <button type="button" role="tab" id="tab-spells" aria-selected="false" data-panel="panel-spells">Spells &amp; Slots</button>
+        </div>
+
+        <div id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" class="pt-3">
+          <div class="flex items-center justify-between gap-2 mb-2 text-[11px] font-mono">
+            <span class="text-slate-400">Roll Mode:</span>
+            <div class="flex items-center gap-1">
+              <label class="px-2 py-0.5 rounded bg-deck-950 border border-slate-700 cursor-pointer">
+                <input id="rollAdvChk" type="checkbox" class="accent-emerald-400" /> Adv
+              </label>
+              <label class="px-2 py-0.5 rounded bg-deck-950 border border-slate-700 cursor-pointer">
+                <input id="rollDisChk" type="checkbox" class="accent-rose-400" /> Disadv
+              </label>
+              <span id="effectiveRollModeBadge" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Straight 1d20</span>
+            </div>
+          </div>
+          <div id="savesRow" class="grid grid-cols-6 gap-1 mb-2"></div>
+          <div id="skillsTableWrap" tabindex="0" role="region" aria-label="Character skills" class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Skill</th>
+                  <th>Mod</th>
+                  <th>Prof</th>
+                  <th>Roll</th>
+                </tr>
+              </thead>
+              <tbody id="skillsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-gear" role="tabpanel" aria-labelledby="tab-gear" hidden class="pt-3 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span id="equippedArmorLabel" class="text-cyan-300">Armor: None</span>
+            <span id="carryCapLabel" class="text-slate-400">Carry: -- lb</span>
+          </div>
+          <div id="equippedWeaponsList" class="space-y-1.5"></div>
+          <p class="text-[10px] font-mono text-slate-400">
+            Tip: Equip any of the 38 SRD 5.2.1 weapons (with Mastery) or 13 armors from the Compendium tab on the right.
+          </p>
+        </div>
+
+        <div id="panel-spells" role="tabpanel" aria-labelledby="tab-spells" hidden class="pt-3 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span id="spellStatsLabel" class="text-amber-300">Spell Save DC -- | Attack +--</span>
+            <span id="slotThisTurnLabel" class="px-2 py-0.5 rounded bg-deck-950 border border-slate-700 text-emerald-300">Slots Used Turn: 0/1</span>
+          </div>
+          <div id="spellSlotsGrid" class="grid grid-cols-3 gap-1.5"></div>
+          <div id="knownSpellsList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CENTER COLUMN: DM CONSOLE, CONTEXT & TURN LOG (5 COLS) ================= -->
+    <section class="xl:col-span-5 flex flex-col gap-4">
+
+      <!-- Turn Action Economy & Environment Physics HUD -->
+      <div class="bg-deck-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-300 font-mono text-xs font-bold">
+              ROUND <span id="roundNumberVal">1</span>
+            </span>
+            <span id="activeCombatantTurnBadge" class="font-tech font-bold text-sm text-white">Active: Party Exploration</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-[11px]">
+            <button id="resetTurnEcoBtn" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">Reset Turn</button>
+            <button id="endTurnBtn" type="button" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold">Next Turn &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Per-Turn Budget Toggles -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-mono text-[10px]">
+          <button type="button" id="ecoActionBtn" class="px-2 py-1.5 rounded-lg border text-center transition">Action: 1/1</button>
+          <button type="button" id="ecoBonusBtn" class="px-2 py-1.5 rounded-lg border text-center transition">Bonus: 1/1</button>
+          <button type="button" id="ecoReactBtn" class="px-2 py-1.5 rounded-lg border text-center transition">Reaction: 1/1</button>
+          <button type="button" id="ecoObjBtn" class="px-2 py-1.5 rounded-lg border text-center transition">Free Obj: 1/1</button>
+          <button type="button" id="ecoSlotBtn" class="px-2 py-1.5 rounded-lg border text-center transition">Slot/Turn: 0/1</button>
+        </div>
+
+        <!-- 12 SRD 5.2.1 Quick Actions -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <span>QUICK SRD 5.2.1 TURN ACTIONS (Click to stage action)</span>
+            <span id="moveRemainText" class="text-cyan-300">Move: 30 / 30 ft</span>
+          </div>
+          <div id="quickActionsBar" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <!-- LUMEN Physics & Tactical Environment Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] font-mono">
+          <div>
+            <label for="envLightSelect" class="block text-[9px] text-slate-400 mb-0.5">ILLUMINATION (P6)</label>
+            <select id="envLightSelect" class="w-full bg-deck-950 border border-slate-700 rounded px-2 py-1 text-slate-200">
+              <option value="Bright Light">Bright Light</option>
+              <option value="Dim Light">Dim Light (Lightly Obscured)</option>
+              <option value="Darkness">Darkness (Heavily Obscured)</option>
+              <option value="Magical Darkness">Magical Darkness</option>
+            </select>
+          </div>
+          <div>
+            <label for="envCoverSelect" class="block text-[9px] text-slate-400 mb-0.5">TARGET COVER (P6)</label>
+            <select id="envCoverSelect" class="w-full bg-deck-950 border border-slate-700 rounded px-2 py-1 text-slate-200">
+              <option value="None">No Cover</option>
+              <option value="Half Cover">Half Cover (+2 AC/Dex)</option>
+              <option value="Three-Quarters Cover">3/4 Cover (+5 AC/Dex)</option>
+              <option value="Total Cover">Total Cover (Blocked)</option>
+            </select>
+          </div>
+          <div>
+            <label for="envHazardSelect" class="block text-[9px] text-slate-400 mb-0.5">PHYSICS REGIME (P12/P13)</label>
+            <select id="envHazardSelect" class="w-full bg-deck-950 border border-slate-700 rounded px-2 py-1 text-slate-200">
+              <option value="Normal Terrain">Normal Terrain</option>
+              <option value="Difficult Terrain">Difficult Terrain (2x cost)</option>
+              <option value="Underwater Combat">Underwater Combat</option>
+              <option value="Area of Silence">Area of Silence (No V)</option>
+              <option value="Slippery Ice">Slippery Ice (DC 10 Dex)</option>
+              <option value="Extreme Cold">Extreme Cold (&le;0°F)</option>
+              <option value="Extreme Heat">Extreme Heat (&ge;100°F)</option>
+              <option value="Suffocating">Suffocating / Out of Breath</option>
+            </select>
+          </div>
+          <div>
+            <label for="envElevationInput" class="block text-[9px] text-slate-400 mb-0.5">ELEVATION / RANGE (ft)</label>
+            <div class="flex gap-1">
+              <input id="envElevationInput" type="number" min="0" step="10" value="0" title="Elevation in feet" class="w-1/2 bg-deck-950 border border-slate-700 rounded px-1.5 py-1 text-amber-300" />
+              <select id="envRangeSelect" class="w-1/2 bg-deck-950 border border-slate-700 rounded px-1 py-1 text-cyan-300">
+                <option value="<=5ft">&le;5 ft</option>
+                <option value="30ft">30 ft</option>
+                <option value="60ft">60 ft</option>
+                <option value="120ft">120 ft</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign Chronological Turn Log -->
+      <div class="bg-deck-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div>
+            <h2 class="font-tech font-bold text-sm uppercase tracking-wider text-white">Dungeon Master Turn Log &amp; Rule Audit</h2>
+            <p id="campaignSettingLine" class="text-[11px] font-mono text-slate-400"></p>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-[10px]">
+            <span id="contextTurnsCount" class="px-2 py-0.5 rounded bg-deck-950 border border-slate-700 text-cyan-300">0 turns logged</span>
+            <button id="clearLogBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">Clear Log</button>
+          </div>
+        </div>
+
+        <div id="turnLogFeed" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+
+        <!-- DM Action Composer -->
+        <form id="dmTurnForm" class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="dmActionInput" class="text-xs font-mono text-amber-300 font-semibold">
+                Declare Player Turn / Ask DM Ruling <span class="text-slate-500">(Enter submits, Shift+Enter newline)</span>
+              </label>
+              <div class="flex items-center gap-3 text-[10px] font-mono">
+                <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+                  <input id="useGemma4Chk" type="checkbox" checked class="accent-cyan-400" /> Gemma 4 Scribe
+                </label>
+                <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+                  <input id="compareStockChk" type="checkbox" class="accent-rose-400" /> A/B Stock Gemma
+                </label>
+              </div>
+            </div>
+            <textarea
+              id="dmActionInput"
+              rows="3"
+              required
+              placeholder="Describe what your hero does, cast a spell, make an attack, move, influence an NPC, or test an SRD 5.2.1 rule..."
+              class="w-full rounded-xl bg-deck-950 border border-slate-700 p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+            ></textarea>
+          </div>
+
+          <!-- Optional Contrasting Rule Ruling Options (for strict /systemone + CA Veto testing) -->
+          <details class="dnd-accordion rounded-xl bg-deck-950 border border-slate-800 px-3 py-2 text-xs font-mono">
+            <summary class="text-slate-300 hover:text-amber-300">
+              <span>Optional: Supply Explicit Candidate Rulings (A vs. B) for CA Veto /systemone Check</span>
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+              <input id="optAInput" type="text" placeholder="Option A (e.g. Allow illegal move...)" class="bg-deck-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200" />
+              <input id="optBInput" type="text" placeholder="Option B (e.g. Veto per SRD 5.2.1...)" class="bg-deck-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200" />
+            </div>
+          </details>
+
+          <!-- Trap Showcase Chips + Submit -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="trapShowcaseChips" class="flex flex-wrap gap-1"></div>
+            <button
+              id="submitTurnBtn"
+              type="submit"
+              class="ml-auto px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 via-amber-600 to-amber-500 hover:brightness-110 text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-red-600/25 transition"
+            >
+              ⚡ Resolve Turn with LUMEN DM
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT COLUMN: INITIATIVE, DICE & FULL SRD 5.2.1 COMPENDIUM (3 COLS) ================= -->
+    <aside class="xl:col-span-3 bg-deck-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div id="rightTablist" class="dnd-tablist" role="tablist" aria-label="Encounter, Dice, and SRD 5.2.1 Compendium">
+        <button type="button" role="tab" id="tab-init" aria-selected="true" data-panel="panel-init">Initiative</button>
+        <button type="button" role="tab" id="tab-dice" aria-selected="false" data-panel="panel-dice">Dice Tray</button>
+        <button type="button" role="tab" id="tab-srd" aria-selected="false" data-panel="panel-srd">SRD 5.2.1 Compendium</button>
+      </div>
+
+      <!-- TAB 1: INITIATIVE & ENCOUNTER TRACKER -->
+      <div id="panel-init" role="tabpanel" aria-labelledby="tab-init" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <button id="syncPartyInitBtn" type="button" class="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[11px] font-mono">
+            + Sync Party
+          </button>
+          <button id="rollAllInitBtn" type="button" class="px-2.5 py-1 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[11px] font-mono">
+            🎲 Roll Initiative
+          </button>
+          <button id="clearMonstersInitBtn" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-mono">
+            Clear Foes
+          </button>
+        </div>
+
+        <div class="flex gap-1.5">
+          <input id="quickMonsterSpawnInput" type="text" list="monstersDatalist" placeholder="Quick spawn SRD monster..." class="flex-1 bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-100" />
+          <datalist id="monstersDatalist"></datalist>
+          <button id="quickMonsterSpawnBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-mono font-semibold">
+            Spawn
+          </button>
+        </div>
+
+        <div id="initiativeList" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- TAB 2: DICE TRAY -->
+      <div id="panel-dice" role="tabpanel" aria-labelledby="tab-dice" hidden class="space-y-3">
+        <div class="grid grid-cols-4 gap-1.5 font-mono text-xs">
+          <button type="button" data-die="4" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-cyan-300 font-bold">d4</button>
+          <button type="button" data-die="6" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-cyan-300 font-bold">d6</button>
+          <button type="button" data-die="8" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-cyan-300 font-bold">d8</button>
+          <button type="button" data-die="10" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-cyan-300 font-bold">d10</button>
+          <button type="button" data-die="12" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-amber-300 font-bold">d12</button>
+          <button type="button" data-die="20" class="die-btn py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-bold">d20</button>
+          <button type="button" data-die="100" class="die-btn py-2 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 text-purple-300 font-bold">d100</button>
+          <button type="button" id="heroicInspBtn" class="py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[10px] font-bold">Inspire</button>
+        </div>
+
+        <form id="customDiceForm" class="flex gap-1.5">
+          <input id="customDiceInput" type="text" value="1d20+5" placeholder="e.g. 2d6+4 or 8d6" class="flex-1 bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-100" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-mono font-semibold">Roll</button>
+        </form>
+
+        <div id="lastDiceResultBox" class="rounded-xl bg-deck-950 border border-slate-800 p-3 font-mono text-xs text-slate-300">
+          Roll any die or skill check to display result here.
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>DICE HISTORY</span>
+          <button id="insertLastRollBtn" type="button" class="text-amber-300 hover:underline">Insert into DM Prompt</button>
+        </div>
+        <div id="diceHistoryList" class="space-y-1 max-h-64 overflow-y-auto font-mono text-[11px]"></div>
+      </div>
+
+      <!-- TAB 3: FULL SRD 5.2.1 COMPENDIUM BROWSER -->
+      <div id="panel-srd" role="tabpanel" aria-labelledby="tab-srd" hidden class="space-y-2.5">
+        <div id="compendiumCountsBadge" class="text-[10px] font-mono text-slate-400">Loading SRD 5.2.1 index...</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="srdCategorySelect" class="bg-deck-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-amber-300">
+            <option value="spells">Spells (340)</option>
+            <option value="monsters">Monsters &amp; Animals (330)</option>
+            <option value="equipment">Weapons &amp; Armor (51)</option>
+            <option value="magic_items">Magic Items (260)</option>
+            <option value="rules">Rules &amp; Glossary (172)</option>
+            <option value="classes">Classes (12)</option>
+            <option value="origins">Species &amp; Backgrounds (13)</option>
+            <option value="feats">Feats (17)</option>
+          </select>
+          <select id="srdSpellLevelSelect" class="bg-deck-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-cyan-300">
+            <option value="">All Levels</option>
+            <option value="0">Cantrip (0)</option>
+            <option value="1">Level 1</option>
+            <option value="2">Level 2</option>
+            <option value="3">Level 3</option>
+            <option value="4">Level 4</option>
+            <option value="5">Level 5</option>
+            <option value="6">Level 6</option>
+            <option value="7">Level 7</option>
+            <option value="8">Level 8</option>
+            <option value="9">Level 9</option>
+          </select>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="srdSearchInput" type="search" placeholder="Search Fireball, Aboleth, Longsword..." class="flex-1 bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-100" />
+          <button id="srdSearchBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-mono">Go</button>
+        </div>
+        <div id="srdResultsList" class="space-y-1.5 max-h-[470px] overflow-y-auto pr-1"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= MODAL 1: SRD 5.2.1 CHARACTER CREATOR / EDITOR ================= -->
+  <dialog id="charCreatorDialog" closedby="any" aria-labelledby="charCreatorTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800">
+        <h2 id="charCreatorTitle" class="font-tech font-bold text-base uppercase tracking-wider text-amber-300">
+          SRD 5.2.1 Character Builder
+        </h2>
+        <button id="closeCharDialogBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200" aria-label="Close character builder">
+          ✕ Close
+        </button>
+      </div>
+      <form id="charBuilderForm" class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label for="cbName" class="block font-mono text-slate-400 mb-1">Character Name</label>
+            <input id="cbName" type="text" required class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+          </div>
+          <div>
+            <label for="cbClass" class="block font-mono text-slate-400 mb-1">Class (12 SRD)</label>
+            <select id="cbClass" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-amber-300"></select>
+          </div>
+          <div>
+            <label for="cbLevel" class="block font-mono text-slate-400 mb-1">Level (1–20)</label>
+            <input id="cbLevel" type="number" min="1" max="20" value="5" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-cyan-300 font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cbSpecies" class="block font-mono text-slate-400 mb-1">Species (9 SRD)</label>
+            <select id="cbSpecies" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+          </div>
+          <div>
+            <label for="cbBackground" class="block font-mono text-slate-400 mb-1">Background (4 SRD)</label>
+            <select id="cbBackground" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+          </div>
+          <div>
+            <label for="cbFeat" class="block font-mono text-slate-400 mb-1">Feat (17 SRD)</label>
+            <select id="cbFeat" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+          </div>
+        </div>
+
+        <!-- Ability Score Generators -->
+        <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-amber-300 font-semibold">ABILITY SCORES (Base + Background Bonus)</span>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <button id="cbApplyStdArrayBtn" type="button" class="px-2 py-1 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-200">Class Standard Array</button>
+              <button id="cbRoll4d6Btn" type="button" class="px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-200">Roll 4d6 Drop Low</button>
+              <span id="cbPointBuyBadge" class="px-2 py-1 rounded bg-slate-800 text-slate-300">Point Buy: -- / 27</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="cbScoresGrid"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cbWeaponSelect" class="block font-mono text-slate-400 mb-1">Primary Weapon</label>
+            <select id="cbWeaponSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+          </div>
+          <div>
+            <label for="cbArmorSelect" class="block font-mono text-slate-400 mb-1">Equipped Armor</label>
+            <select id="cbArmorSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 font-mono text-slate-200 cursor-pointer">
+              <input id="cbShieldChk" type="checkbox" class="accent-amber-400" /> Equip Shield (+2 AC)
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button id="cbDeleteHeroBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-mono">Delete Hero</button>
+          <div class="flex gap-2">
+            <button id="cbCancelBtn" type="button" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono">Cancel</button>
+            <button type="submit" class="px-5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold uppercase tracking-wider">Save Character</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 2: COMPENDIUM INSPECTOR DIALOG ================= -->
+  <dialog id="compendiumDialog" closedby="any" aria-labelledby="compendiumModalTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800">
+        <div>
+          <span id="compendiumModalCat" class="text-[10px] font-mono uppercase tracking-wider text-amber-400 block">SRD 5.2.1 REFERENCE</span>
+          <h2 id="compendiumModalTitle" class="font-tech font-bold text-base text-white">Entry Details</h2>
+        </div>
+        <button id="closeCompendiumDialogBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200">
+          ✕ Close
+        </button>
+      </div>
+      <div id="compendiumModalBody" class="p-5 overflow-y-auto text-xs sm:text-sm text-slate-200 srd-prose space-y-2"></div>
+      <div id="compendiumModalActions" class="px-5 py-3 bg-deck-950 border-t border-slate-800 flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 3: NEW CAMPAIGN DIALOG ================= -->
+  <dialog id="newCampaignDialog" closedby="any" aria-labelledby="newCampaignTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden max-w-xl mx-auto">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800">
+        <h2 id="newCampaignTitle" class="font-tech font-bold text-base uppercase text-amber-300">Start New Infinite Campaign</h2>
+        <button id="closeNewCampBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-slate-200">✕ Close</button>
+      </div>
+      <form id="newCampaignForm" class="p-5 space-y-3 text-xs">
+        <div>
+          <label for="ncTitleInput" class="block font-mono text-slate-400 mb-1">Campaign Title</label>
+          <input id="ncTitleInput" type="text" required value="Expedition into the Astral Vault" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+        </div>
+        <div>
+          <label for="ncPresetSelect" class="block font-mono text-slate-400 mb-1">Starting Adventure Seed</label>
+          <select id="ncPresetSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-amber-300"></select>
+        </div>
+        <div>
+          <label for="ncSettingInput" class="block font-mono text-slate-400 mb-1">Custom Opening Hook / World Premise</label>
+          <textarea id="ncSettingInput" rows="3" class="w-full bg-deck-950 border border-slate-700 rounded-lg p-3 text-slate-100"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="ncCancelBtn" type="button" class="px-4 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-mono">Cancel</button>
+          <button type="submit" class="px-5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase">Create Campaign</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ================= MODAL 4: SAVE & LOAD GAME DIALOG ================= -->
+  <dialog id="saveLoadDialog" closedby="any" aria-labelledby="saveLoadTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-emerald-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block">PERSISTENT SERVER &amp; FILE CHECKPOINTS</span>
+          <h2 id="saveLoadTitle" class="font-tech font-bold text-base uppercase tracking-wider text-white">Save &amp; Load Campaign</h2>
+        </div>
+        <button id="closeSaveLoadBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200" aria-label="Close save and load dialog">
+          ✕ Close
+        </button>
+      </div>
+
+      <div id="saveLoadTablist" role="tablist" aria-label="Save or Load Campaign" class="dnd-tablist px-5 bg-deck-950/60">
+        <button id="tabSaveGame" role="tab" type="button" aria-selected="true" data-panel="panelSaveGame">💾 Save Game</button>
+        <button id="tabLoadGame" role="tab" type="button" aria-selected="false" data-panel="panelLoadGame">📂 Load Game</button>
+      </div>
+
+      <div id="saveLoadInlineAlert" role="alert" hidden class="mx-5 mt-3 px-3 py-2 rounded-lg border text-xs font-mono"></div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- SAVE GAME TAB -->
+        <section id="panelSaveGame" role="tabpanel" aria-labelledby="tabSaveGame" class="space-y-4">
+          <div id="saveCurrentPreview" class="rounded-xl bg-deck-950 border border-slate-800 p-3.5 space-y-2"></div>
+
+          <form id="saveGameForm" class="space-y-3">
+            <div>
+              <label for="saveSlotNameInput" class="block font-mono text-slate-300 mb-1">Save Slot Name</label>
+              <input id="saveSlotNameInput" type="text" required maxlength="100" placeholder="e.g., Before the Aboleth Lair — Round 4" class="w-full bg-deck-950 border border-slate-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-slate-100 focus:outline-none" />
+            </div>
+            <div>
+              <label for="saveSlotNotesInput" class="block font-mono text-slate-400 mb-1">Checkpoint Notes (Optional)</label>
+              <input id="saveSlotNotesInput" type="text" maxlength="240" placeholder="e.g., Wizard has 1 lvl-3 slot left, short rest needed soon" class="w-full bg-deck-950 border border-slate-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-slate-200 focus:outline-none" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button id="exportCampaignBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-mono text-[11px]">
+                ⬇ Download Save File (.json)
+              </button>
+              <div class="flex flex-wrap gap-2">
+                <button id="saveOverwriteBtn" type="button" hidden class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase tracking-wider">
+                  ♻ Overwrite Current Save
+                </button>
+                <button id="saveNewSlotBtn" type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold uppercase tracking-wider">
+                  💾 Save as New Slot
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- LOAD GAME TAB -->
+        <section id="panelLoadGame" role="tabpanel" aria-labelledby="tabLoadGame" hidden class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="loadSaveFilterInput" class="sr-only">Filter saved games</label>
+            <input id="loadSaveFilterInput" type="search" placeholder="Filter saves by name, campaign, or notes..." class="flex-1 min-w-[200px] bg-deck-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none" />
+            <button id="refreshSavesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-mono text-[11px]">
+              🔄 Refresh
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-mono text-[11px] cursor-pointer">
+              📁 Load from Local .json File
+              <input id="importCampaignInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <div id="savedGamesList" class="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Stack Container & Screen Reader Announcement Fallback (modern-web-guidance: persistent-toast-notifications) -->
+  <div id="toastRegion" role="region" aria-label="Notifications" class="dnd-toast-stack"></div>
+  <p class="sr-only">Screen reader announcements</p>
+  <div id="srNotificationLive" class="sr-only" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // D&D 5e (2024) SRD 5.2.1 Infinite Tabletop & LUMEN DM Client Engine
+    // =========================================================================
+
+    const STORAGE_KEY = 'lumen_dnd521_campaigns_v1';
+    const CONDITION_NAMES = [
+      'Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled',
+      'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned',
+      'Prone', 'Restrained', 'Stunned', 'Unconscious',
+    ];
+    const HARD_CC_CONDITIONS = new Set(['Incapacitated', 'Paralyzed', 'Petrified', 'Stunned', 'Unconscious']);
+    const ABILITY_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+    const POINT_BUY_COSTS = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
+
+    let compendium = null;
+    let store = { activeCampaignId: null, campaigns: {} };
+    let editingHeroId = null;
+    let lastDiceSummary = '';
+    let diceHistory = [];
+    let currentModalEntry = null;
+    let serverSaves = [];
+    let pendingDeleteSaveId = null;
+    let pendingToastAfterModal = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const modOf = (score) => Math.floor((Number(score || 10) - 10) / 2);
+    const fmtMod = (m) => (m >= 0 ? `+${m}` : `${m}`);
+    const pbOf = (lvl) => compendium?.progression?.proficiency_bonus?.[Math.max(0, Math.min(19, (Number(lvl) || 1) - 1))] ?? (2 + Math.floor(((Number(lvl) || 1) - 1) / 4));
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // Light-dismiss coordinate fallback for browsers without native dialog.closedBy (modern-web-guidance: light-dismiss-a-dialog)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                         rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+          if (!inside) dialog.close();
+        });
+      }
+    }
+
+    // Minimal safe SRD Markdown -> HTML renderer (escapes raw HTML except safe SRD tables/breaks)
+    function renderSrdMarkdown(md) {
+      let safe = esc(md || '');
+      // Restore SRD <table>/<thead>/<tbody>/<tr>/<th>/<td>/<br> tags cleanly
+      safe = safe.replace(/&lt;(\/?(?:table|thead|tbody|tr|th|td|strong|em|br|hr)(?:\s+colspan=&quot;\d+&quot;)?)&gt;/gi, (_, tag) => {
+        return `<${tag.replace(/&quot;/g, '"')}>`;
+      });
+      safe = safe.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
+                 .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+                 .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+                 .replace(/^#\s+(.+)$/gm, '<h2>$1</h2>')
+                 .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                 .replace(/_([^_]+)_/g, '<em>$1</em>')
+                 .replace(/^[-•]\s+(.+)$/gm, '<li>$1</li>')
+                 .replace(/\n\n+/g, '</p><p>');
+      return `<p>${safe}</p>`;
+    }
+
+    // =========================================================================
+    // Character Math & SRD 5.2.1 Calculations
+    // =========================================================================
+
+    function computeSpellSlotsMax(char) {
+      const clsMeta = compendium?.classes?.find((c) => c.name === char.className);
+      const lvl = Math.max(1, Math.min(20, Number(char.level) || 1));
+      const slots = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      if (!clsMeta || clsMeta.caster_type === 'none') return slots;
+      if (clsMeta.caster_type === 'full') {
+        return [...(compendium.progression.full_caster_slots[lvl] || slots)];
+      }
+      if (clsMeta.caster_type === 'half') {
+        return [...(compendium.progression.half_caster_slots[lvl] || slots)];
+      }
+      if (clsMeta.caster_type === 'pact') {
+        const p = compendium.progression.warlock_pact_slots[lvl];
+        if (p) slots[p.level - 1] = p.count;
+      }
+      return slots;
+    }
+
+    function computeMaxHp(className, level, conScore) {
+      const cls = compendium?.classes?.find((c) => c.name === className);
+      const hd = cls ? cls.hit_die : 8;
+      const conMod = modOf(conScore);
+      const lvl = Math.max(1, Math.min(20, Number(level) || 1));
+      const lvl1 = Math.max(1, hd + conMod);
+      const avgPerLvl = Math.max(1, (hd / 2 + 1) + conMod);
+      return lvl1 + (lvl - 1) * avgPerLvl;
+    }
+
+    function computeArmorClass(char) {
+      const dexMod = modOf(char.abilities.DEX);
+      const armor = compendium?.armors?.find((a) => a.name === char.armorName);
+      let ac = 10 + dexMod;
+      if (armor) {
+        ac = armor.base_ac + (armor.add_dex ? Math.min(dexMod, armor.max_dex) : 0);
+      }
+      if (char.hasShield) ac += 2;
+      return ac;
+    }
+
+    function computeEffectiveSpeed(char) {
+      const conds = new Set(char.conditions || []);
+      if (conds.has('Grappled') || conds.has('Restrained') || conds.has('Paralyzed') || conds.has('Unconscious') || conds.has('Petrified')) {
+        return 0;
+      }
+      const base = Number(char.speed) || 30;
+      const exh = Number(char.exhaustion) || 0;
+      return Math.max(0, base - 5 * exh);
+    }
+
+    function getActiveCampaign() {
+      return store.campaigns[store.activeCampaignId];
+    }
+
+    function getActiveHero() {
+      const camp = getActiveCampaign();
+      if (!camp || !camp.party.length) return null;
+      return camp.party.find((h) => h.id === camp.activeHeroId) || camp.party[0];
+    }
+
+    function buildHeroFromPreset(name, className, level, speciesName, backgroundName, weaponNames, armorName, hasShield, spellNames) {
+      const cls = compendium.classes.find((c) => c.name === className) || compendium.classes[4];
+      const sp = compendium.species.find((s) => s.name === speciesName) || compendium.species[6];
+      const bg = compendium.backgrounds.find((b) => b.name === backgroundName) || compendium.backgrounds[3];
+      const abilities = { ...cls.standard_array };
+      if (bg.abilities?.length >= 2) {
+        abilities[bg.abilities[0]] = Math.min(20, (abilities[bg.abilities[0]] || 10) + 2);
+        abilities[bg.abilities[1]] = Math.min(20, (abilities[bg.abilities[1]] || 10) + 1);
+      }
+      const maxHp = computeMaxHp(className, level, abilities.CON);
+      const maxSlots = computeSpellSlotsMax({ className, level });
+      const skillsProf = Array.from(new Set([...(cls.default_skills || []), ...(bg.skills || [])]));
+      return {
+        id: uid('hero'),
+        name,
+        className,
+        subclass: cls.subclass,
+        level,
+        species: sp.name,
+        background: bg.name,
+        feat: bg.feat || 'Alert',
+        size: sp.size.includes('Small') ? 'Medium' : sp.size,
+        speed: sp.speed || 30,
+        darkvision: sp.darkvision || 0,
+        abilities,
+        maxHp,
+        hp: maxHp,
+        tempHp: 0,
+        hitDiceRemaining: level,
+        exhaustion: 0,
+        deathSaves: { successes: 0, failures: 0, stable: false, dead: false },
+        conditions: [],
+        skillsProf,
+        expertiseSkills: className === 'Rogue' ? ['Stealth', 'Sleight of Hand'] : [],
+        armorName: armorName || '',
+        hasShield: Boolean(hasShield),
+        armorTrained: true,
+        freeHand: true,
+        weapons: weaponNames || ['Longsword'],
+        spells: spellNames || [],
+        spellSlotsUsed: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+        spellSlotsMax: maxSlots,
+        concentration: null,
+        heroicInspiration: sp.name === 'Human',
+      };
+    }
+
+    function createCampaignFromPreset(presetId, customTitle = null, customOpening = null) {
+      const preset = compendium.campaigns.find((p) => p.id === presetId) || compendium.campaigns[0];
+      const party = [
+        buildHeroFromPreset('Aldric Vance', 'Fighter', 5, 'Human', 'Soldier', ['Longsword', 'Longbow', 'Javelin'], 'Plate Armor', true, []),
+        buildHeroFromPreset('Lyra Starweaver', 'Wizard', 5, 'Elf', 'Sage', ['Quarterstaff', 'Dagger'], '', false, ['Fire Bolt', 'Magic Missile', 'Shield', 'Misty Step', 'Fireball', 'Fly']),
+        buildHeroFromPreset('Brother Kael', 'Cleric', 5, 'Dwarf', 'Acolyte', ['Mace', 'Light Crossbow'], 'Chain Mail', true, ['Sacred Flame', 'Bless', 'Cure Wounds', 'Lesser Restoration', 'Spirit Guardians', 'Revivify']),
+      ];
+
+      const initEntries = party.map((h) => ({
+        id: h.id,
+        kind: 'hero',
+        name: h.name,
+        ac: computeArmorClass(h),
+        hp: h.hp,
+        maxHp: h.maxHp,
+        tempHp: 0,
+        initMod: modOf(h.abilities.DEX),
+        initiative: null,
+        conditions: [],
+        surprised: false,
+      }));
+
+      for (const mName of (preset.suggested_monsters || []).slice(0, 3)) {
+        const mInfo = compendium.monsters_index.find((m) => m.name.toLowerCase() === mName.toLowerCase());
+        if (mInfo) {
+          initEntries.push({
+            id: uid('foe'),
+            kind: 'monster',
+            name: mInfo.name,
+            cr: mInfo.cr,
+            ac: mInfo.ac,
+            hp: mInfo.hp,
+            maxHp: mInfo.hp,
+            tempHp: 0,
+            initMod: mInfo.init_mod,
+            initiative: null,
+            speed: mInfo.speed,
+            conditions: [],
+            surprised: false,
+          });
+        }
+      }
+
+      const id = uid('camp');
+      return {
+        id,
+        title: customTitle || preset.title,
+        presetId: preset.id,
+        setting: preset.setting,
+        openingScene: customOpening || preset.opening_scene,
+        trapsShowcase: preset.traps_showcase || [],
+        round: 1,
+        turnIndex: 0,
+        turnEconomy: { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 },
+        environment: { ...(preset.environment || { light: 'Bright Light', cover: 'None', hazard: 'Normal Terrain', elevation_ft: 0 }), range: '<=5ft' },
+        party,
+        activeHeroId: party[0].id,
+        combatants: initEntries,
+        turns: [
+          {
+            id: uid('turn'),
+            round: 1,
+            actor: 'Dungeon Master',
+            action: 'Campaign Opening Scene',
+            dmText: customOpening || preset.opening_scene,
+            matchedCartridges: ['DnD_SRD_521_DM'],
+            pous: [],
+            base1000: [],
+            vCaMap: {},
+            dimmerBoard: '',
+            timings: null,
+            timestamp: new Date().toLocaleTimeString(),
+          },
+        ],
+      };
+    }
+
+    function saveStore(markDirty = true) {
+      const camp = getActiveCampaign();
+      if (markDirty && camp && camp.activeSaveId) {
+        camp.dirtySinceSave = true;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (err) {
+        console.warn('Could not persist campaign to localStorage:', err);
+      }
+      updateSaveStatusBadge();
+    }
+
+    function updateSavedCountPill() {
+      const pill = $('savedCountPill');
+      if (pill) pill.textContent = serverSaves.length ? `(${serverSaves.length})` : '';
+    }
+
+    function updateSaveStatusBadge() {
+      const badge = $('saveStatusBadge');
+      if (!badge) return;
+      const camp = getActiveCampaign();
+      if (!camp) {
+        badge.textContent = 'Local Auto-Save';
+        badge.className = 'text-[10px] font-mono text-slate-400 hidden sm:inline pl-1 border-l border-slate-800 max-w-[180px] truncate';
+        return;
+      }
+      if (camp.activeSaveId) {
+        const label = camp.activeSaveName || camp.title || 'Saved Slot';
+        if (camp.dirtySinceSave) {
+          badge.textContent = `● Unsaved · ${label}`;
+          badge.title = `Modified since last save to "${label}" — press Ctrl+S to save`;
+          badge.className = 'text-[10px] font-mono text-amber-300 hidden sm:inline pl-1 border-l border-slate-800 max-w-[180px] truncate';
+        } else {
+          badge.textContent = `✓ Saved · ${label}`;
+          badge.title = `Synced to save "${label}"`;
+          badge.className = 'text-[10px] font-mono text-emerald-300 hidden sm:inline pl-1 border-l border-slate-800 max-w-[180px] truncate';
+        }
+      } else {
+        badge.textContent = 'Local Auto-Save';
+        badge.title = 'Persisted in browser storage — use Save Game for named checkpoints';
+        badge.className = 'text-[10px] font-mono text-slate-400 hidden sm:inline pl-1 border-l border-slate-800 max-w-[180px] truncate';
+      }
+    }
+
+    // =========================================================================
+    // Popover Toast Notifications (modern-web-guidance: persistent-toast-notifications)
+    // =========================================================================
+
+    function layoutToastStack() {
+      const region = $('toastRegion');
+      if (!region) return;
+      let topPx = 12;
+      for (const el of region.children) {
+        const isOpen = el.classList.contains(':popover-open') || (typeof el.matches === 'function' && el.matches(':popover-open'));
+        if (!isOpen) continue;
+        el.style.insetBlockStart = `${topPx}px`;
+        topPx += el.offsetHeight + 8;
+      }
+    }
+
+    function showToast(message, variant = 'success') {
+      if (document.querySelector('dialog[open]')) {
+        pendingToastAfterModal = { message, variant };
+        return;
+      }
+      const region = $('toastRegion');
+      if (!region) return;
+
+      const priorFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const el = document.createElement('div');
+      el.id = uid('toast');
+      el.className = 'dnd-toast';
+      el.dataset.variant = variant;
+      el.setAttribute('popover', 'manual');
+
+      const msgSpan = document.createElement('span');
+      msgSpan.className = 'flex-1 font-mono text-xs';
+      msgSpan.textContent = message;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'shrink-0 px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-[11px] font-mono text-slate-200 leading-none';
+      closeBtn.setAttribute('popovertarget', el.id);
+      closeBtn.setAttribute('popovertargetaction', 'hide');
+      closeBtn.setAttribute('aria-label', 'Close notification');
+      closeBtn.textContent = '✕';
+
+      el.appendChild(msgSpan);
+      el.appendChild(closeBtn);
+      region.appendChild(el);
+
+      let hideTimer = null;
+      let closed = false;
+      let wasFocusedOnClose = false;
+
+      const finishClose = () => {
+        if (closed) return;
+        closed = true;
+        clearTimeout(hideTimer);
+        if (el.isConnected) el.remove();
+        layoutToastStack();
+        if (wasFocusedOnClose) {
+          const nextBtn = region.querySelector('.dnd-toast button');
+          if (nextBtn instanceof HTMLElement) {
+            nextBtn.focus();
+          } else if (priorFocus && priorFocus.isConnected) {
+            priorFocus.focus();
+          }
+        }
+      };
+
+      const hideToastEl = () => {
+        if (closed) return;
+        wasFocusedOnClose = wasFocusedOnClose || el.contains(document.activeElement);
+        if (typeof el.hidePopover === 'function') {
+          try { el.hidePopover(); } catch (_) { el.classList.remove(':popover-open'); finishClose(); }
+        } else {
+          el.classList.remove(':popover-open');
+          finishClose();
+        }
+      };
+
+      el.addEventListener('beforetoggle', (e) => {
+        if (e.newState === 'closed') {
+          wasFocusedOnClose = wasFocusedOnClose || el.contains(document.activeElement);
+        }
+      });
+
+      el.addEventListener('toggle', (e) => {
+        if (e.newState === 'open') {
+          layoutToastStack();
+        } else {
+          finishClose();
+        }
+      });
+
+      closeBtn.addEventListener('click', () => {
+        wasFocusedOnClose = true;
+        setTimeout(() => {
+          if (!closed && (!Object.hasOwn(HTMLElement.prototype, 'popover') || el.classList.contains(':popover-open'))) {
+            el.classList.remove(':popover-open');
+            finishClose();
+          }
+        }, 0);
+      });
+
+      if (typeof el.showPopover === 'function') {
+        try {
+          el.showPopover();
+        } catch (_) {
+          el.classList.add(':popover-open');
+        }
+      } else {
+        el.classList.add(':popover-open');
+      }
+      requestAnimationFrame(layoutToastStack);
+
+      if (typeof document.ariaNotify === 'function') {
+        document.ariaNotify(message);
+      } else {
+        const live = $('srNotificationLive');
+        if (live) {
+          live.textContent = '';
+          requestAnimationFrame(() => { live.textContent = message; });
+        }
+      }
+
+      const scheduleHide = () => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (el.contains(document.activeElement)) return;
+          hideToastEl();
+        }, 5000);
+      };
+
+      el.addEventListener('focusout', () => {
+        requestAnimationFrame(() => {
+          if (el.isConnected && !el.contains(document.activeElement)) scheduleHide();
+        });
+      });
+
+      scheduleHide();
+    }
+
+    function loadOrInitStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.campaigns && Object.keys(parsed.campaigns).length > 0) {
+            store = parsed;
+            if (!store.activeCampaignId || !store.campaigns[store.activeCampaignId]) {
+              store.activeCampaignId = Object.keys(store.campaigns)[0];
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Resetting corrupt campaign store:', e);
+      }
+      const first = createCampaignFromPreset('sunless_abyssal_gate');
+      store = { activeCampaignId: first.id, campaigns: { [first.id]: first } };
+      saveStore();
+    }
+
+    // =========================================================================
+    // Tab Management (modern-web-guidance: tabs)
+    // =========================================================================
+
+    function setupTablist(tablistEl) {
+      const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+      function activate(tab) {
+        for (const t of tabs) {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', String(selected));
+          const panel = $(t.dataset.panel);
+          if (panel) panel.hidden = !selected;
+        }
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      for (const t of tabs) {
+        t.addEventListener('click', () => activate(t));
+        t.addEventListener('keydown', (e) => {
+          const idx = tabs.indexOf(t);
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = tabs[(idx + 1) % tabs.length];
+            next.focus();
+            activate(next);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+            prev.focus();
+            activate(prev);
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // Dice Rolling & D20 Test Helpers
+    // =========================================================================
+
+    function rollSingleDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function getEffectiveRollMode() {
+      const adv = $('rollAdvChk').checked;
+      const dis = $('rollDisChk').checked;
+      if (adv && dis) return 'CANCELLED';
+      if (adv) return 'ADVANTAGE';
+      if (dis) return 'DISADVANTAGE';
+      return 'NORMAL';
+    }
+
+    function rollD20WithMode() {
+      const mode = getEffectiveRollMode();
+      const d1 = rollSingleDie(20);
+      if (mode === 'ADVANTAGE') {
+        const d2 = rollSingleDie(20);
+        return { die: Math.max(d1, d2), rolls: [d1, d2], mode };
+      }
+      if (mode === 'DISADVANTAGE') {
+        const d2 = rollSingleDie(20);
+        return { die: Math.min(d1, d2), rolls: [d1, d2], mode };
+      }
+      return { die: d1, rolls: [d1], mode };
+    }
+
+    function recordDiceRoll(label, detail, total) {
+      lastDiceSummary = `${label}: ${detail} = ${total}`;
+      diceHistory.unshift({ label, detail, total, time: new Date().toLocaleTimeString() });
+      if (diceHistory.length > 25) diceHistory.length = 25;
+      renderDiceBox();
+    }
+
+    function rollCheckForActiveHero(label, modifier, isAttack = false) {
+      const hero = getActiveHero();
+      if (!hero) return;
+      const exh = Number(hero.exhaustion) || 0;
+      const exhPen = -2 * exh;
+      const { die, rolls, mode } = rollD20WithMode();
+      const total = die + modifier + exhPen;
+      let tag = '';
+      if (isAttack && die === 20) tag = ' [CRITICAL HIT!]';
+      else if (isAttack && die === 1) tag = ' [AUTOMATIC MISS!]';
+      else if (!isAttack && die === 20) tag = ' (Nat 20 — NOT auto-success on check/save)';
+      const rollTxt = rolls.length > 1 ? `2d20(${rolls.join(',')})->${die}` : `1d20(${die})`;
+      const exhTxt = exh > 0 ? ` ${exhPen}(Exh${exh})` : '';
+      const modeTxt = mode === 'CANCELLED' ? ' [Adv+Disadv Cancelled]' : mode !== 'NORMAL' ? ` [${mode}]` : '';
+      recordDiceRoll(`${hero.name} ${label}`, `${rollTxt} ${fmtMod(modifier)}${exhTxt}${modeTxt}${tag}`, total);
+      const cur = $('dmActionInput').value.trim();
+      $('dmActionInput').value = cur ? `${cur} [Roll: ${lastDiceSummary}]` : `${hero.name} rolls ${lastDiceSummary}.`;
+    }
+
+    function rollDiceExpr(expr) {
+      const clean = expr.replace(/\s+/g, '').toLowerCase();
+      const m = clean.match(/^(\d+)d(\d+)([+-]\d+)?$/);
+      if (!m) {
+        recordDiceRoll('Invalid Expr', expr, 'Use NdX+M');
+        return;
+      }
+      const n = Math.min(50, Math.max(1, parseInt(m[1], 10)));
+      const s = Math.min(1000, Math.max(2, parseInt(m[2], 10)));
+      const bonus = m[3] ? parseInt(m[3], 10) : 0;
+      const rolls = Array.from({ length: n }, () => rollSingleDie(s));
+      const sum = rolls.reduce((a, b) => a + b, 0) + bonus;
+      recordDiceRoll(clean, `[${rolls.join('+')}]${bonus ? fmtMod(bonus) : ''}`, sum);
+    }
+
+    // =========================================================================
+    // UI Renderers
+    // =========================================================================
+
+    function renderAll() {
+      renderCampaignHeader();
+      renderPartyAndHero();
+      renderTurnHud();
+      renderTurnLog();
+      renderInitiative();
+      renderDiceBox();
+    }
+
+    function renderCampaignHeader() {
+      const sel = $('campaignSelect');
+      sel.innerHTML = Object.values(store.campaigns)
+        .map((c) => `<option value="${esc(c.id)}" ${c.id === store.activeCampaignId ? 'selected' : ''}>${esc(c.title)}</option>`)
+        .join('');
+      const camp = getActiveCampaign();
+      $('campaignSettingLine').textContent = camp?.setting || '';
+      $('contextTurnsCount').textContent = `${Math.max(0, (camp?.turns?.length || 1) - 1)} turns logged`;
+      updateSaveStatusBadge();
+      updateSavedCountPill();
+
+      // Trap showcase quick buttons
+      const trapBox = $('trapShowcaseChips');
+      trapBox.innerHTML = (camp?.trapsShowcase || [])
+        .map((t, idx) => `<button type="button" data-trap-idx="${idx}" class="trap-chip px-2 py-1 rounded-md bg-deck-950 hover:bg-deck-800 border border-slate-700 hover:border-amber-400 text-[10px] font-mono text-amber-200 truncate max-w-[230px]" title="${esc(t)}">⚡ Trap ${idx + 1}: ${esc(t.slice(0, 32))}...</button>`)
+        .join('');
+      for (const btn of trapBox.querySelectorAll('.trap-chip')) {
+        btn.addEventListener('click', () => {
+          const text = camp.trapsShowcase[Number(btn.dataset.trapIdx)];
+          $('dmActionInput').value = text;
+          $('dmActionInput').focus();
+        });
+      }
+    }
+
+    function renderPartyAndHero() {
+      const camp = getActiveCampaign();
+      const hero = getActiveHero();
+      if (!camp || !hero) return;
+
+      // Party roster pills
+      $('partyRosterPills').innerHTML = camp.party.map((h) => {
+        const active = h.id === hero.id;
+        return `<button type="button" data-hero-id="${esc(h.id)}" class="hero-pill px-2.5 py-1 rounded-lg font-mono text-[11px] border transition ${
+          active
+            ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold'
+            : 'bg-deck-950 border-slate-700 text-slate-300 hover:border-slate-500'
+        }">${esc(h.name)} (Lv${h.level} ${esc(h.className.slice(0, 3))})</button>`;
+      }).join('');
+      for (const btn of $('partyRosterPills').querySelectorAll('.hero-pill')) {
+        btn.addEventListener('click', () => {
+          camp.activeHeroId = btn.dataset.heroId;
+          saveStore();
+          renderAll();
+        });
+      }
+
+      const ac = computeArmorClass(hero);
+      const effSpeed = computeEffectiveSpeed(hero);
+      const pb = pbOf(hero.level);
+      const bloodied = hero.hp > 0 && hero.hp <= Math.floor(hero.maxHp / 2);
+      const armorWarning = hero.armorName && !hero.armorTrained;
+
+      $('charSummaryBanner').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-tech font-bold text-base text-white">${esc(hero.name)}</h3>
+              ${bloodied ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[9px] font-bold">BLOODIED</span>' : ''}
+              ${hero.hp === 0 ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-mono text-[9px] font-bold">0 HP UNCONSCIOUS</span>' : ''}
+              ${armorWarning ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-500 text-rose-200 font-mono text-[9px]">UNTRAINED ARMOR: NO SPELLS</span>' : ''}
+            </div>
+            <p class="text-[11px] font-mono text-slate-400">
+              Lv ${hero.level} ${esc(hero.species)} ${esc(hero.className)} (${esc(hero.subclass)}) &bull; ${esc(hero.background)} &bull; PB +${pb}
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            <span class="px-2 py-1 rounded bg-deck-900 border border-slate-700 text-cyan-300">AC <strong>${ac}</strong></span>
+            <span class="px-2 py-1 rounded bg-deck-900 border border-slate-700 text-emerald-300">Spd <strong>${effSpeed}ft</strong></span>
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-2 items-center pt-1">
+          <div class="col-span-7 space-y-1">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="text-slate-300">HP: <strong class="${hero.hp === 0 ? 'text-rose-400' : 'text-emerald-300'}">${hero.hp}</strong> / ${hero.maxHp} ${hero.tempHp > 0 ? `<span class="text-sky-300">(+${hero.tempHp} Temp)</span>` : ''}</span>
+              <span class="text-[10px] text-slate-400">HD: ${hero.hitDiceRemaining}/${hero.level}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${bloodied ? 'bg-amber-500' : hero.hp === 0 ? 'bg-rose-600' : 'bg-emerald-500'} transition-all" style="width:${Math.min(100, Math.round((hero.hp / Math.max(1, hero.maxHp)) * 100))}%"></div>
+            </div>
+          </div>
+          <div class="col-span-5 flex items-center justify-end gap-1 font-mono text-[10px]">
+            <input id="hpDeltaInput" type="number" min="1" value="5" aria-label="HP amount" class="w-12 bg-deck-900 border border-slate-700 rounded px-1.5 py-1 text-center text-slate-100" />
+            <button id="applyDamageBtn" type="button" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200">Dmg</button>
+            <button id="applyHealBtn" type="button" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200">Heal</button>
+            <button id="applyTempHpBtn" type="button" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200" title="SRD 5.2.1: Temp HP never stacks and cannot heal 0 HP">Temp</button>
+          </div>
+        </div>
+      `;
+
+      $('applyDamageBtn').addEventListener('click', () => applyHeroDamage(Number($('hpDeltaInput').value) || 0));
+      $('applyHealBtn').addEventListener('click', () => applyHeroHeal(Number($('hpDeltaInput').value) || 0));
+      $('applyTempHpBtn').addEventListener('click', () => applyHeroTempHp(Number($('hpDeltaInput').value) || 0));
+
+      // 6 Ability Scores
+      $('abilityScoresGrid').innerHTML = ABILITY_KEYS.map((ab) => {
+        const sc = hero.abilities[ab] || 10;
+        const m = modOf(sc);
+        return `
+          <button type="button" data-ab="${ab}" class="ab-roll-btn rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-800 hover:border-amber-400 p-1.5 text-center transition">
+            <span class="block font-mono text-[9px] text-slate-400">${ab}</span>
+            <span class="block font-tech font-bold text-sm text-white">${fmtMod(m)}</span>
+            <span class="block font-mono text-[10px] text-amber-300">${sc}</span>
+          </button>`;
+      }).join('');
+      for (const btn of $('abilityScoresGrid').querySelectorAll('.ab-roll-btn')) {
+        btn.addEventListener('click', () => rollCheckForActiveHero(`${btn.dataset.ab} Check`, modOf(hero.abilities[btn.dataset.ab])));
+      }
+
+      // Death Saves box
+      const dsBox = $('deathSavesBox');
+      if (hero.hp === 0) {
+        dsBox.classList.remove('hidden');
+        const ds = hero.deathSaves || { successes: 0, failures: 0, stable: false, dead: false };
+        dsBox.innerHTML = `
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="text-rose-200 font-bold">DEATH SAVING THROWS (0 HP)</span>
+            <span class="text-[10px] text-amber-300">${ds.dead ? 'DEAD' : ds.stable ? 'STABLE (0 HP)' : 'ROLL 1d20 (NO MODS)'}</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <span>Succ: <strong class="text-emerald-300">${'●'.repeat(ds.successes)}${'○'.repeat(3 - ds.successes)}</strong></span>
+            <span>Fail: <strong class="text-rose-400">${'●'.repeat(ds.failures)}${'○'.repeat(3 - ds.failures)}</strong></span>
+            <button id="rollDeathSaveBtn" type="button" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px]">Roll Death Save</button>
+          </div>`;
+        $('rollDeathSaveBtn').addEventListener('click', rollDeathSaveForHero);
+      } else {
+        dsBox.classList.add('hidden');
+      }
+
+      // Exhaustion & Concentration & Component toggles
+      const exh = Number(hero.exhaustion) || 0;
+      $('exhLevelVal').textContent = `${exh} / 6`;
+      $('exhPenaltyText').textContent = exh >= 6 ? 'DEAD (Lv6)' : exh > 0 ? `(${-2 * exh} D20, -${5 * exh} ft)` : '';
+      $('concSpellBadge').textContent = hero.concentration || 'None';
+      $('concSpellBadge').className = hero.concentration
+        ? 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+      $('dropConcBtn').classList.toggle('hidden', !hero.concentration);
+      $('freeHandChk').checked = hero.freeHand !== false;
+      $('armorTrainedChk').checked = hero.armorTrained !== false;
+
+      // 15 Condition Pills (14 toggleable + Exhaustion stepper above)
+      const activeConds = new Set(hero.conditions || []);
+      $('conditionsGrid').innerHTML = CONDITION_NAMES.map((cname) => {
+        const on = activeConds.has(cname);
+        return `<button type="button" data-cond="${esc(cname)}" class="cond-pill px-1.5 py-0.5 rounded font-mono text-[9.5px] border transition ${
+          on ? 'bg-rose-500/25 border-rose-400 text-rose-200 font-semibold' : 'bg-deck-900 border-slate-700 text-slate-400 hover:text-slate-200'
+        }">${esc(cname)}</button>`;
+      }).join('');
+      for (const btn of $('conditionsGrid').querySelectorAll('.cond-pill')) {
+        btn.addEventListener('click', () => toggleHeroCondition(btn.dataset.cond));
+      }
+
+      // Roll Mode indicator
+      const rm = getEffectiveRollMode();
+      $('effectiveRollModeBadge').textContent = rm === 'CANCELLED' ? 'Cancelled -> 1d20' : rm === 'ADVANTAGE' ? '2d20 High' : rm === 'DISADVANTAGE' ? '2d20 Low' : 'Straight 1d20';
+
+      // Saving throws row
+      const clsMeta = compendium.classes.find((c) => c.name === hero.className);
+      const saveProfs = new Set(clsMeta?.saves || []);
+      $('savesRow').innerHTML = ABILITY_KEYS.map((ab) => {
+        const isProf = saveProfs.has(ab);
+        const mod = modOf(hero.abilities[ab]) + (isProf ? pb : 0);
+        return `<button type="button" data-save="${ab}" class="save-roll-btn px-1.5 py-1 rounded bg-deck-950 hover:bg-deck-800 border ${isProf ? 'border-emerald-500/40 text-emerald-300' : 'border-slate-800 text-slate-300'} font-mono text-[10px]">
+          ${ab} ${fmtMod(mod)}
+        </button>`;
+      }).join('');
+      for (const btn of $('savesRow').querySelectorAll('.save-roll-btn')) {
+        btn.addEventListener('click', () => {
+          const ab = btn.dataset.save;
+          const mod = modOf(hero.abilities[ab]) + (saveProfs.has(ab) ? pb : 0);
+          rollCheckForActiveHero(`${ab} Save`, mod);
+        });
+      }
+
+      // Skills table
+      const skProfs = new Set(hero.skillsProf || []);
+      const skExp = new Set(hero.expertiseSkills || []);
+      $('skillsTbody').innerHTML = (compendium.skills || []).map((sk) => {
+        const isP = skProfs.has(sk.name);
+        const isE = skExp.has(sk.name);
+        const totalMod = modOf(hero.abilities[sk.ability]) + (isE ? pb * 2 : isP ? pb : 0);
+        return `
+          <tr>
+            <th>${esc(sk.name)} <span class="text-[9px] text-slate-500">(${sk.ability})</span></th>
+            <td class="font-mono text-amber-300">${fmtMod(totalMod)}</td>
+            <td>
+              <button type="button" data-prof-skill="${esc(sk.name)}" class="prof-toggle-btn px-1.5 py-0.5 rounded border text-[9px] font-mono ${isE ? 'bg-amber-500/20 border-amber-400 text-amber-200' : isP ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'}">
+                ${isE ? 'EXP' : isP ? 'PROF' : '—'}
+              </button>
+            </td>
+            <td>
+              <button type="button" data-roll-skill="${esc(sk.name)}" data-mod="${totalMod}" class="skill-roll-btn px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 font-mono text-[10px]">Roll</button>
+            </td>
+          </tr>`;
+      }).join('');
+      for (const b of $('skillsTbody').querySelectorAll('.prof-toggle-btn')) {
+        b.addEventListener('click', () => cycleSkillProf(b.dataset.profSkill));
+      }
+      for (const b of $('skillsTbody').querySelectorAll('.skill-roll-btn')) {
+        b.addEventListener('click', () => rollCheckForActiveHero(b.dataset.rollSkill, Number(b.dataset.mod)));
+      }
+
+      // Weapons & Armor tab
+      $('equippedArmorLabel').textContent = `Armor: ${hero.armorName || 'Unarmored'}${hero.hasShield ? ' + Shield' : ''}`;
+      $('carryCapLabel').textContent = `Carry ${15 * hero.abilities.STR} lb | Push ${30 * hero.abilities.STR} lb`;
+      $('equippedWeaponsList').innerHTML = (hero.weapons || []).map((wName) => {
+        const w = compendium.weapons.find((x) => x.name === wName) || { name: wName, damage: '1d6', properties: '', mastery: '—', category: 'Weapon' };
+        const isRanged = w.category.includes('Ranged');
+        const isFinesse = w.properties.includes('Finesse');
+        const abMod = isRanged ? modOf(hero.abilities.DEX) : isFinesse ? Math.max(modOf(hero.abilities.STR), modOf(hero.abilities.DEX)) : modOf(hero.abilities.STR);
+        const heavyPen = w.properties.includes('Heavy') && ((isRanged && hero.abilities.DEX < 13) || (!isRanged && hero.abilities.STR < 13));
+        const atkBonus = abMod + pb;
+        return `
+          <div class="rounded-xl bg-deck-950 border border-slate-800 p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-xs text-white">${esc(w.name)} <span class="text-[10px] font-mono text-amber-300">[Mastery: ${esc(w.mastery)}]</span></div>
+              <div class="text-[10px] font-mono text-slate-400">${esc(w.damage)} ${fmtMod(abMod)} | ${esc(w.properties || 'Standard')} ${heavyPen ? '<span class="text-rose-400">[HEAVY &lt;13 DISADV]</span>' : ''}</div>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" data-atk="${esc(w.name)}" data-bonus="${atkBonus}" class="wpn-atk-btn px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 font-mono text-[10px]">Atk ${fmtMod(atkBonus)}</button>
+            </div>
+          </div>`;
+      }).join('');
+      for (const b of $('equippedWeaponsList').querySelectorAll('.wpn-atk-btn')) {
+        b.addEventListener('click', () => {
+          spendTurnResource('action');
+          rollCheckForActiveHero(`${b.dataset.atk} Attack`, Number(b.dataset.bonus), true);
+        });
+      }
+
+      // Spells & Slots tab
+      const castAb = clsMeta?.spellcasting_ability;
+      const castMod = castAb ? modOf(hero.abilities[castAb]) : 0;
+      $('spellStatsLabel').textContent = castAb ? `${castAb} Casting | Save DC ${8 + castMod + pb} | Atk ${fmtMod(castMod + pb)}` : 'Non-Spellcaster (Cantrips/Scrolls only)';
+      const slotUsedTurn = camp.turnEconomy?.slotUsed || 0;
+      $('slotThisTurnLabel').textContent = `Slots Used Turn: ${slotUsedTurn}/1`;
+      $('slotThisTurnLabel').className = slotUsedTurn >= 1
+        ? 'px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200'
+        : 'px-2 py-0.5 rounded bg-deck-950 border border-slate-700 text-emerald-300';
+
+      const maxSlots = hero.spellSlotsMax || computeSpellSlotsMax(hero);
+      const usedSlots = hero.spellSlotsUsed || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      $('spellSlotsGrid').innerHTML = maxSlots.map((maxN, i) => {
+        if (!maxN) return '';
+        const rem = Math.max(0, maxN - (usedSlots[i] || 0));
+        return `
+          <div class="rounded-lg bg-deck-950 border border-slate-800 p-1.5 flex items-center justify-between font-mono text-[10px]">
+            <span class="text-slate-300">Lv${i + 1}: <strong class="text-amber-300">${rem}/${maxN}</strong></span>
+            <div class="flex gap-1">
+              <button type="button" data-slot-use="${i}" class="slot-use-btn px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-rose-300">-</button>
+              <button type="button" data-slot-add="${i}" class="slot-add-btn px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300">+</button>
+            </div>
+          </div>`;
+      }).join('') || '<div class="col-span-3 text-[11px] font-mono text-slate-500">No spell slots for this class/level.</div>';
+      for (const b of $('spellSlotsGrid').querySelectorAll('.slot-use-btn')) {
+        b.addEventListener('click', () => adjustHeroSpellSlot(Number(b.dataset.slotUse), 1));
+      }
+      for (const b of $('spellSlotsGrid').querySelectorAll('.slot-add-btn')) {
+        b.addEventListener('click', () => adjustHeroSpellSlot(Number(b.dataset.slotAdd), -1));
+      }
+
+      $('knownSpellsList').innerHTML = (hero.spells || []).map((spName) => {
+        const sp = compendium.spells_index.find((x) => x.name.toLowerCase() === spName.toLowerCase()) || { name: spName, level: 0, components: 'V, S', casting_time: 'Action', concentration: false };
+        return `
+          <div class="rounded-lg bg-deck-950 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <div>
+              <strong class="text-white">${esc(sp.name)}</strong>
+              <span class="font-mono text-[10px] text-slate-400"> • ${sp.level === 0 ? 'Cantrip' : `Lv${sp.level}`} (${esc(sp.components)}) ${sp.concentration ? '[C]' : ''}</span>
+            </div>
+            <button type="button" data-cast-spell="${esc(sp.name)}" class="cast-known-btn px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-mono text-[10px]">Cast</button>
+          </div>`;
+      }).join('') || '<div class="text-[11px] font-mono text-slate-500">Add spells from the SRD 5.2.1 Compendium tab.</div>';
+      for (const b of $('knownSpellsList').querySelectorAll('.cast-known-btn')) {
+        b.addEventListener('click', () => stageSpellCast(b.dataset.castSpell));
+      }
+    }
+
+    function renderTurnHud() {
+      const camp = getActiveCampaign();
+      const hero = getActiveHero();
+      if (!camp) return;
+      const eco = camp.turnEconomy || { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+      $('roundNumberVal').textContent = camp.round || 1;
+      const activeComb = camp.combatants?.[camp.turnIndex];
+      $('activeCombatantTurnBadge').textContent = activeComb ? `Active Turn: ${activeComb.name}` : `Active: ${hero?.name || 'Party'}`;
+
+      const styleEco = (btn, avail, label) => {
+        btn.textContent = label;
+        btn.className = avail
+          ? 'px-2 py-1.5 rounded-lg border font-mono text-[10px] bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+          : 'px-2 py-1.5 rounded-lg border font-mono text-[10px] bg-slate-900 border-slate-700 text-slate-500 line-through';
+      };
+      styleEco($('ecoActionBtn'), eco.action > 0, `Action: ${eco.action}/1`);
+      styleEco($('ecoBonusBtn'), eco.bonus > 0, `Bonus: ${eco.bonus}/1`);
+      styleEco($('ecoReactBtn'), eco.reaction > 0, `React: ${eco.reaction}/1`);
+      styleEco($('ecoObjBtn'), eco.freeObj > 0, `Obj: ${eco.freeObj}/1`);
+      $('ecoSlotBtn').textContent = `Slot/Turn: ${eco.slotUsed}/1`;
+      $('ecoSlotBtn').className = eco.slotUsed === 0
+        ? 'px-2 py-1.5 rounded-lg border font-mono text-[10px] bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+        : 'px-2 py-1.5 rounded-lg border font-mono text-[10px] bg-rose-500/20 border-rose-500/40 text-rose-200 font-bold';
+
+      const spd = hero ? computeEffectiveSpeed(hero) : 30;
+      $('moveRemainText').textContent = `Move: ${Math.max(0, spd - (eco.moveUsed || 0))} / ${spd} ft`;
+
+      $('quickActionsBar').innerHTML = (compendium?.actions || []).map((a) => (
+        `<button type="button" data-act-name="${esc(a.name)}" title="${esc(a.summary)}" class="quick-act-btn px-2 py-1 rounded bg-deck-950 hover:bg-deck-800 border border-slate-700 hover:border-cyan-400 font-mono text-[10px] text-slate-200">${esc(a.name)}</button>`
+      )).join('');
+      for (const b of $('quickActionsBar').querySelectorAll('.quick-act-btn')) {
+        b.addEventListener('click', () => {
+          const name = b.dataset.actName;
+          const actInfo = compendium.actions.find((x) => x.name === name);
+          spendTurnResource('action');
+          const cur = $('dmActionInput').value.trim();
+          const hName = getActiveHero()?.name || 'Hero';
+          $('dmActionInput').value = cur ? `${cur} [Action: ${name}]` : `${hName} takes the ${name} action (${actInfo?.summary || ''}).`;
+          $('dmActionInput').focus();
+        });
+      }
+
+      const env = camp.environment || {};
+      $('envLightSelect').value = env.light || 'Bright Light';
+      $('envCoverSelect').value = env.cover || 'None';
+      $('envHazardSelect').value = env.hazard || 'Normal Terrain';
+      $('envElevationInput').value = env.elevation_ft ?? 0;
+      $('envRangeSelect').value = env.range || '<=5ft';
+    }
+
+    function renderTurnLog() {
+      const camp = getActiveCampaign();
+      const feed = $('turnLogFeed');
+      if (!camp) return;
+      feed.innerHTML = camp.turns.map((t) => {
+        const vetoEntries = Object.entries(t.vCaMap || {}).filter(([, v]) => Number(v) >= 0.90);
+        const hasVeto = vetoEntries.length > 0;
+        const pouChips = (t.pous || []).filter((p) => p.steady_score >= 0.50 || p.raw_score <= 0.10)
+          .slice(0, 6)
+          .map((p) => {
+            const broken = p.raw_score <= 0.10 && p.role === 'precondition';
+            return `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] border ${broken ? 'bg-rose-500/20 border-rose-500/40 text-rose-200' : 'bg-amber-500/15 border-amber-500/35 text-amber-200'}">${esc(p.symbol)} ${esc(p.name)} (${p.steady_score.toFixed(2)})</span>`;
+          }).join('');
+        const baseChips = (t.base1000 || []).slice(0, 3)
+          .map((b) => `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] bg-cyan-500/10 border border-cyan-500/30 text-cyan-200">LUMEN ${esc(b.concept_name)} (${b.score.toFixed(2)})</span>`)
+          .join('');
+        return `
+          <article class="rounded-xl bg-deck-950 border ${hasVeto ? 'border-rose-500/50' : 'border-slate-800'} p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+              <span class="text-amber-300 font-bold">Round ${t.round || 1} &bull; ${esc(t.actor || 'Hero')}</span>
+              <div class="flex items-center gap-1.5">
+                ${hasVeto ? '<span class="px-1.5 py-0.5 rounded bg-rose-600/30 border border-rose-500 text-rose-200 font-bold">CA RULE VETO ACTIVE</span>' : ''}
+                <span class="text-slate-500">${esc(t.timestamp || '')}</span>
+              </div>
+            </div>
+            ${t.action ? `<div class="text-xs text-cyan-200 font-mono bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800">&gt; ${esc(t.action)}</div>` : ''}
+            ${(pouChips || baseChips) ? `<div class="flex flex-wrap gap-1">${pouChips}${baseChips}</div>` : ''}
+            <div class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">${esc(t.dmText)}</div>
+            ${t.stockText ? `<div class="rounded-lg bg-rose-950/25 border border-rose-500/30 p-2 text-[11px] text-rose-200"><strong class="font-mono text-[10px]">[STOCK GEMMA 4 BASELINE]:</strong> ${esc(t.stockText)}</div>` : ''}
+            ${t.dimmerBoard ? `
+              <details class="dnd-accordion text-[10px] font-mono text-slate-400 pt-1">
+                <summary class="hover:text-cyan-300">Inspect White-Box Dimmer Board &amp; Timings</summary>
+                <pre class="mt-1.5 p-2 rounded bg-black/50 border border-slate-800 text-[10px] text-slate-300 overflow-x-auto whitespace-pre-wrap">${esc(t.dimmerBoard)}</pre>
+              </details>` : ''}
+          </article>`;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function renderInitiative() {
+      const camp = getActiveCampaign();
+      if (!camp) return;
+      const list = $('initiativeList');
+      list.innerHTML = (camp.combatants || []).map((c, idx) => {
+        const isTurn = idx === camp.turnIndex;
+        const pct = Math.max(0, Math.min(100, Math.round((c.hp / Math.max(1, c.maxHp)) * 100)));
+        return `
+          <div class="rounded-xl bg-deck-950 border ${isTurn ? 'border-amber-400 ring-1 ring-amber-400/30' : 'border-slate-800'} p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${c.kind === 'hero' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-red-500/20 text-red-300'}">${c.initiative !== null ? c.initiative : '--'}</span>
+                <strong class="text-white truncate">${esc(c.name)}</strong>
+              </div>
+              <div class="flex items-center gap-1 font-mono text-[10px]">
+                <span class="text-slate-400">AC ${c.ac}</span>
+                <button type="button" data-inspect-mob="${esc(c.name)}" class="${c.kind === 'monster' ? '' : 'hidden'} px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">Stats</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="text-slate-300">HP <strong class="${c.hp === 0 ? 'text-rose-400' : 'text-emerald-300'}">${c.hp}/${c.maxHp}</strong></span>
+              <div class="flex items-center gap-1">
+                <label class="text-slate-400 cursor-pointer" title="SRD 5.2.1 Surprise: Disadvantage on Initiative">
+                  <input type="checkbox" data-surp-idx="${idx}" class="surp-chk accent-amber-400" ${c.surprised ? 'checked' : ''} /> Surp
+                </label>
+                <button type="button" data-comb-dmg="${idx}" class="comb-dmg-btn px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">-5</button>
+                <button type="button" data-comb-heal="${idx}" class="comb-heal-btn px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">+5</button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${c.hp === 0 ? 'bg-rose-600' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      for (const b of list.querySelectorAll('.comb-dmg-btn')) {
+        b.addEventListener('click', () => {
+          const c = camp.combatants[Number(b.dataset.combDmg)];
+          c.hp = Math.max(0, c.hp - 5);
+          saveStore();
+          renderInitiative();
+        });
+      }
+      for (const b of list.querySelectorAll('.comb-heal-btn')) {
+        b.addEventListener('click', () => {
+          const c = camp.combatants[Number(b.dataset.combHeal)];
+          c.hp = Math.min(c.maxHp, c.hp + 5);
+          saveStore();
+          renderInitiative();
+        });
+      }
+      for (const chk of list.querySelectorAll('.surp-chk')) {
+        chk.addEventListener('change', () => {
+          camp.combatants[Number(chk.dataset.surpIdx)].surprised = chk.checked;
+          saveStore();
+        });
+      }
+      for (const b of list.querySelectorAll('[data-inspect-mob]')) {
+        b.addEventListener('click', () => openCompendiumEntryByName('monsters', b.dataset.inspectMob));
+      }
+    }
+
+    function renderDiceBox() {
+      $('lastDiceResultBox').innerHTML = lastDiceSummary
+        ? `<span class="text-amber-300 font-bold">${esc(lastDiceSummary)}</span>`
+        : 'Roll any die or skill check to display result here.';
+      $('diceHistoryList').innerHTML = diceHistory.map((d) => (
+        `<div class="flex justify-between gap-2 bg-deck-950 border border-slate-800 rounded px-2 py-1">
+          <span class="text-slate-300 truncate">${esc(d.label)}: ${esc(d.detail)}</span>
+          <strong class="text-cyan-300">${d.total}</strong>
+        </div>`
+      )).join('');
+    }
+
+    // =========================================================================
+    // SRD 5.2.1 Gameplay State Mutations
+    // =========================================================================
+
+    function applyHeroDamage(dmg) {
+      const hero = getActiveHero();
+      if (!hero || dmg <= 0) return;
+      let rem = dmg;
+      if (hero.tempHp > 0) {
+        const absorbed = Math.min(hero.tempHp, rem);
+        hero.tempHp -= absorbed;
+        rem -= absorbed;
+      }
+      const prevHp = hero.hp;
+      hero.hp = Math.max(0, hero.hp - rem);
+      const leftover = Math.max(0, rem - prevHp);
+
+      const notes = [];
+      if (prevHp > 0 && hero.hp === 0) {
+        if (leftover >= hero.maxHp) {
+          hero.deathSaves.dead = true;
+          notes.push(`MASSIVE DAMAGE INSTANT DEATH (${leftover} leftover >= ${hero.maxHp} Max HP)!`);
+        } else {
+          if (!hero.conditions.includes('Unconscious')) hero.conditions.push('Unconscious');
+          if (!hero.conditions.includes('Incapacitated')) hero.conditions.push('Incapacitated');
+          if (!hero.conditions.includes('Prone')) hero.conditions.push('Prone');
+          hero.concentration = null;
+          notes.push('Dropped to 0 HP: Unconscious + Incapacitated + Prone; Concentration ended.');
+        }
+      } else if (prevHp === 0 && rem > 0) {
+        hero.deathSaves.failures = Math.min(3, (hero.deathSaves.failures || 0) + 1);
+        hero.deathSaves.stable = false;
+        if (hero.deathSaves.failures >= 3 || rem >= hero.maxHp) hero.deathSaves.dead = true;
+        notes.push('Damaged at 0 HP: +1 Death Save failure (2 if hit by Critical Hit within 5 ft).');
+      }
+      if (hero.concentration && hero.hp > 0) {
+        const concDc = Math.max(10, Math.min(30, Math.floor(dmg / 2)));
+        notes.push(`Concentration check required for ${hero.concentration}: DC ${concDc} Constitution save!`);
+      }
+      if (notes.length) {
+        $('dmActionInput').value = `${hero.name} takes ${dmg} damage. ${notes.join(' ')}`;
+      }
+      saveStore();
+      renderPartyAndHero();
+    }
+
+    function applyHeroHeal(amount) {
+      const hero = getActiveHero();
+      if (!hero || amount <= 0) return;
+      if (hero.deathSaves?.dead) {
+        $('dmActionInput').value = `${hero.name} is Dead (requires Raise Dead / Revivify magic to restore life first).`;
+        return;
+      }
+      hero.hp = Math.min(hero.maxHp, hero.hp + amount);
+      if (hero.hp > 0) {
+        hero.deathSaves = { successes: 0, failures: 0, stable: false, dead: false };
+        hero.conditions = hero.conditions.filter((c) => c !== 'Unconscious' && c !== 'Incapacitated');
+      }
+      saveStore();
+      renderPartyAndHero();
+    }
+
+    function applyHeroTempHp(amount) {
+      const hero = getActiveHero();
+      if (!hero || amount <= 0) return;
+      // SRD 5.2.1: Temp HP never stack; keep higher or replace, and cannot restore 0 HP
+      hero.tempHp = Math.max(hero.tempHp || 0, amount);
+      if (hero.hp === 0) {
+        $('dmActionInput').value = `${hero.name} gains ${amount} Temp HP (does NOT restore consciousness at 0 HP).`;
+      }
+      saveStore();
+      renderPartyAndHero();
+    }
+
+    function rollDeathSaveForHero() {
+      const hero = getActiveHero();
+      if (!hero || hero.hp > 0) return;
+      const d = rollSingleDie(20);
+      const ds = hero.deathSaves || { successes: 0, failures: 0, stable: false, dead: false };
+      if (d === 20) {
+        hero.hp = 1;
+        hero.deathSaves = { successes: 0, failures: 0, stable: false, dead: false };
+        hero.conditions = hero.conditions.filter((c) => c !== 'Unconscious' && c !== 'Incapacitated');
+        recordDiceRoll(`${hero.name} Death Save`, 'Nat 20! Regained 1 HP (still Prone)', 20);
+      } else if (d === 1) {
+        ds.failures = Math.min(3, ds.failures + 2);
+        if (ds.failures >= 3) ds.dead = true;
+        hero.deathSaves = ds;
+        recordDiceRoll(`${hero.name} Death Save`, 'Nat 1! 2 Failures', 1);
+      } else if (d >= 10) {
+        ds.successes = Math.min(3, ds.successes + 1);
+        if (ds.successes >= 3) ds.stable = true;
+        hero.deathSaves = ds;
+        recordDiceRoll(`${hero.name} Death Save`, `Success (${ds.successes}/3)`, d);
+      } else {
+        ds.failures = Math.min(3, ds.failures + 1);
+        if (ds.failures >= 3) ds.dead = true;
+        hero.deathSaves = ds;
+        recordDiceRoll(`${hero.name} Death Save`, `Failure (${ds.failures}/3)`, d);
+      }
+      saveStore();
+      renderPartyAndHero();
+    }
+
+    function toggleHeroCondition(cname) {
+      const hero = getActiveHero();
+      if (!hero) return;
+      const idx = hero.conditions.indexOf(cname);
+      if (idx >= 0) {
+        hero.conditions.splice(idx, 1);
+      } else {
+        hero.conditions.push(cname);
+        if (HARD_CC_CONDITIONS.has(cname) && hero.concentration) {
+          $('dmActionInput').value = `${hero.name} suffers ${cname} (Incapacitated): Concentration on ${hero.concentration} immediately ends!`;
+          hero.concentration = null;
+        }
+      }
+      saveStore();
+      renderPartyAndHero();
+      renderTurnHud();
+    }
+
+    function cycleSkillProf(skillName) {
+      const hero = getActiveHero();
+      if (!hero) return;
+      const pIdx = hero.skillsProf.indexOf(skillName);
+      const eIdx = hero.expertiseSkills.indexOf(skillName);
+      if (pIdx < 0) {
+        hero.skillsProf.push(skillName);
+      } else if (eIdx < 0) {
+        hero.expertiseSkills.push(skillName);
+      } else {
+        hero.skillsProf.splice(pIdx, 1);
+        hero.expertiseSkills.splice(eIdx, 1);
+      }
+      saveStore();
+      renderPartyAndHero();
+    }
+
+    function adjustHeroSpellSlot(lvlIdx, delta) {
+      const hero = getActiveHero();
+      const camp = getActiveCampaign();
+      if (!hero || !camp) return;
+      const maxN = (hero.spellSlotsMax || [])[lvlIdx] || 0;
+      const curUsed = hero.spellSlotsUsed[lvlIdx] || 0;
+      hero.spellSlotsUsed[lvlIdx] = Math.max(0, Math.min(maxN, curUsed + delta));
+      if (delta > 0) camp.turnEconomy.slotUsed = (camp.turnEconomy.slotUsed || 0) + 1;
+      saveStore();
+      renderPartyAndHero();
+      renderTurnHud();
+    }
+
+    function stageSpellCast(spellName) {
+      const hero = getActiveHero();
+      const camp = getActiveCampaign();
+      if (!hero || !camp) return;
+      const sp = compendium.spells_index.find((x) => x.name.toLowerCase() === spellName.toLowerCase());
+      if (!sp) return;
+      if (sp.level > 0) {
+        if ((camp.turnEconomy.slotUsed || 0) >= 1) {
+          $('dmActionInput').value = `${hero.name} already expended a spell slot this turn and attempts to cast ${sp.name} (Level ${sp.level}, ${sp.casting_time}) using a spell slot. Is this allowed under SRD 5.2.1?`;
+          $('dmActionInput').focus();
+          return;
+        }
+        adjustHeroSpellSlot(sp.level - 1, 1);
+      }
+      if (sp.concentration) {
+        if (hero.concentration && hero.concentration !== sp.name) {
+          $('dmActionInput').value = `${hero.name} begins casting ${sp.name} (Concentration), immediately ending previous Concentration on ${hero.concentration}.`;
+        }
+        hero.concentration = sp.name;
+      } else {
+        $('dmActionInput').value = `${hero.name} casts ${sp.name} (${sp.level === 0 ? 'Cantrip' : `Level ${sp.level}`}, ${sp.casting_time}, Range ${sp.range}, Components ${sp.components}).`;
+      }
+      if ((sp.casting_time || '').toLowerCase().includes('bonus')) spendTurnResource('bonus');
+      else if ((sp.casting_time || '').toLowerCase().includes('reaction')) spendTurnResource('reaction');
+      else spendTurnResource('action');
+      saveStore();
+      renderPartyAndHero();
+      renderTurnHud();
+      $('dmActionInput').focus();
+    }
+
+    function spendTurnResource(key) {
+      const camp = getActiveCampaign();
+      if (!camp) return;
+      if (camp.turnEconomy[key] > 0) camp.turnEconomy[key] -= 1;
+      saveStore();
+      renderTurnHud();
+    }
+
+    // =========================================================================
+    // Campaign Context Builder & LUMEN `/api/query` Integration
+    // =========================================================================
+
+    function buildCampaignContextString() {
+      const camp = getActiveCampaign();
+      const hero = getActiveHero();
+      if (!camp) return '';
+      const env = camp.environment || {};
+      const eco = camp.turnEconomy || {};
+      const recentTurns = (camp.turns || []).slice(-6).map((t) => (
+        `[R${t.round} ${t.actor}] ${t.action ? `Action: ${t.action} | ` : ''}DM: ${t.dmText.slice(0, 220)}`
+      )).join('\n');
+
+      const heroSummary = hero ? (
+        `Active Hero: ${hero.name} (Lv${hero.level} ${hero.species} ${hero.className}, AC ${computeArmorClass(hero)}, ` +
+        `HP ${hero.hp}/${hero.maxHp}, TempHP ${hero.tempHp}, Speed ${computeEffectiveSpeed(hero)}ft, Exhaustion ${hero.exhaustion}/6, ` +
+        `FreeHand=${hero.freeHand}, ArmorTrained=${hero.armorTrained}, Concentration=${hero.concentration || 'None'}, ` +
+        `Conditions=[${(hero.conditions || []).join(', ') || 'None'}], SpellSlotsUsedThisTurn=${eco.slotUsed || 0})`
+      ) : '';
+
+      const foesSummary = (camp.combatants || [])
+        .filter((c) => c.kind === 'monster')
+        .map((m) => `${m.name} (AC ${m.ac}, HP ${m.hp}/${m.maxHp})`)
+        .join('; ');
+
+      return [
+        `D&D 5e (2024) SRD 5.2.1 Campaign: ${camp.title} (Round ${camp.round})`,
+        heroSummary,
+        `Environment: Light=${env.light}, Cover=${env.cover}, Hazard=${env.hazard}, Elevation=${env.elevation_ft}ft, Range=${env.range}`,
+        foesSummary ? `Encounter Foes: ${foesSummary}` : '',
+        recentTurns ? `Recent Campaign Log:\n${recentTurns}` : '',
+      ].filter(Boolean).join('\n');
+    }
+
+    async function submitDmTurn(e) {
+      e.preventDefault();
+      const queryText = $('dmActionInput').value.trim();
+      if (!queryText) return;
+      const camp = getActiveCampaign();
+      const hero = getActiveHero();
+      const btn = $('submitTurnBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Adjudicating SRD 5.2.1...';
+
+      const optA = $('optAInput').value.trim();
+      const optB = $('optBInput').value.trim();
+      const options = (optA && optB) ? { A: optA, B: optB } : null;
+
+      try {
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: queryText,
+            context: buildCampaignContextString(),
+            options,
+            use_gemma4: $('useGemma4Chk').checked,
+            compare_stock_gemma4: $('compareStockChk').checked,
+            max_tokens: 1024,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const dndTrace = (data.cartridges?.traces || []).find((c) => c.cartridge_id === 'DnD_SRD_521_DM');
+        const dmReply = data.gemma4?.scribe?.response || '[No DM response generated]';
+        const stockReply = data.gemma4?.stock?.response || null;
+
+        camp.turns.push({
+          id: uid('turn'),
+          round: camp.round || 1,
+          actor: hero?.name || 'Party',
+          action: queryText,
+          dmText: dmReply,
+          stockText: stockReply,
+          matchedCartridges: (data.cartridges?.traces || []).filter((c) => c.engaged).map((c) => c.cartridge_id),
+          pous: dndTrace?.pous || [],
+          base1000: data.lumen_core?.top_1000_pous || [],
+          vCaMap: dndTrace?.v_ca_map || {},
+          dimmerBoard: data.dimmer_board || '',
+          timings: data.timings || null,
+          timestamp: new Date().toLocaleTimeString(),
+        });
+
+        $('dmActionInput').value = '';
+        saveStore();
+        renderCampaignHeader();
+        renderTurnLog();
+      } catch (err) {
+        alert(`DM Evaluation failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Resolve Turn with LUMEN DM';
+      }
+    }
+
+    // =========================================================================
+    // SRD 5.2.1 Compendium Search & Modal Inspector
+    // =========================================================================
+
+    async function runCompendiumSearch() {
+      const cat = $('srdCategorySelect').value;
+      const q = $('srdSearchInput').value.trim();
+      const lvl = $('srdSpellLevelSelect').value;
+      const params = new URLSearchParams({ category: cat, q, limit: '45' });
+      if (cat === 'spells' && lvl !== '') params.set('level', lvl);
+
+      const res = await fetch(`/api/dnd/search?${params.toString()}`);
+      const data = await res.json();
+      const list = $('srdResultsList');
+
+      list.innerHTML = (data.results || []).map((item, idx) => {
+        const sub = item.compendium_category === 'spells'
+          ? `${item.level === 0 ? 'Cantrip' : `Lv${item.level}`} ${item.school} • ${item.components}`
+          : item.compendium_category === 'monsters'
+          ? `CR ${item.cr} • AC ${item.ac} • HP ${item.hp} • ${item.size} ${item.creature_type}`
+          : item.compendium_category === 'weapons'
+          ? `${item.damage} • Mastery: ${item.mastery}`
+          : item.compendium_category === 'armors'
+          ? `AC ${item.ac_formula} • ${item.category}`
+          : item.category || item.meta || item.source || '';
+        return `
+          <button type="button" data-res-idx="${idx}" class="srd-res-btn w-full text-left rounded-xl bg-deck-950 hover:bg-deck-800 border border-slate-800 hover:border-amber-400 p-2.5 transition">
+            <div class="font-semibold text-xs text-white">${esc(item.name)}</div>
+            <div class="font-mono text-[10px] text-amber-300/90 truncate">${esc(sub)}</div>
+          </button>`;
+      }).join('') || '<div class="text-xs font-mono text-slate-500 p-2">No SRD 5.2.1 entries matched.</div>';
+
+      for (const b of list.querySelectorAll('.srd-res-btn')) {
+        b.addEventListener('click', () => openCompendiumModal(data.results[Number(b.dataset.resIdx)]));
+      }
+    }
+
+    async function openCompendiumEntryByName(category, name) {
+      const res = await fetch(`/api/dnd/search?category=${encodeURIComponent(category)}&q=${encodeURIComponent(name)}&limit=5`);
+      const data = await res.json();
+      const exact = (data.results || []).find((r) => r.name.toLowerCase() === name.toLowerCase()) || data.results?.[0];
+      if (exact) openCompendiumModal(exact);
+    }
+
+    function openCompendiumModal(item) {
+      currentModalEntry = item;
+      $('compendiumModalCat').textContent = `SRD 5.2.1 // ${String(item.compendium_category || 'RULE').toUpperCase()}`;
+      $('compendiumModalTitle').textContent = item.name || item.title || 'Entry';
+
+      if (item.full_markdown) {
+        $('compendiumModalBody').innerHTML = renderSrdMarkdown(item.full_markdown);
+      } else {
+        $('compendiumModalBody').innerHTML = `<pre class="font-mono text-xs text-slate-300 whitespace-pre-wrap">${esc(JSON.stringify(item, null, 2))}</pre>`;
+      }
+
+      const actionsEl = $('compendiumModalActions');
+      actionsEl.innerHTML = '';
+
+      if (item.compendium_category === 'monsters') {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-mono text-xs font-bold';
+        b.textContent = '⚔️ Spawn into Encounter';
+        b.addEventListener('click', () => {
+          spawnMonsterIntoEncounter(item);
+          $('compendiumDialog').close();
+        });
+        actionsEl.appendChild(b);
+      } else if (item.compendium_category === 'spells') {
+        const b1 = document.createElement('button');
+        b1.type = 'button';
+        b1.className = 'px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-mono text-xs font-bold';
+        b1.textContent = '📖 Add to Hero Spellbook';
+        b1.addEventListener('click', () => {
+          const hero = getActiveHero();
+          if (hero && !hero.spells.includes(item.name)) {
+            hero.spells.push(item.name);
+            saveStore();
+            renderPartyAndHero();
+          }
+          $('compendiumDialog').close();
+        });
+        const b2 = document.createElement('button');
+        b2.type = 'button';
+        b2.className = 'px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs font-bold';
+        b2.textContent = '✨ Cast / Stage Action';
+        b2.addEventListener('click', () => {
+          stageSpellCast(item.name);
+          $('compendiumDialog').close();
+        });
+        actionsEl.appendChild(b1);
+        actionsEl.appendChild(b2);
+      } else if (item.compendium_category === 'weapons' || item.compendium_category === 'armors') {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold';
+        b.textContent = '🛡️ Equip on Active Hero';
+        b.addEventListener('click', () => {
+          const hero = getActiveHero();
+          if (hero) {
+            if (item.compendium_category === 'weapons' && !hero.weapons.includes(item.name)) hero.weapons.push(item.name);
+            else if (item.compendium_category === 'armors') {
+              if (item.category === 'Shield') hero.hasShield = true;
+              else hero.armorName = item.name;
+            }
+            saveStore();
+            renderPartyAndHero();
+          }
+          $('compendiumDialog').close();
+        });
+        actionsEl.appendChild(b);
+      }
+      $('compendiumDialog').showModal();
+    }
+
+    function spawnMonsterIntoEncounter(m) {
+      const camp = getActiveCampaign();
+      if (!camp) return;
+      camp.combatants.push({
+        id: uid('foe'),
+        kind: 'monster',
+        name: m.name,
+        cr: m.cr,
+        ac: m.ac,
+        hp: m.hp,
+        maxHp: m.hp,
+        tempHp: 0,
+        initMod: m.init_mod || 0,
+        initiative: null,
+        speed: m.speed || '30 ft.',
+        conditions: [],
+        surprised: false,
+      });
+      saveStore();
+      renderInitiative();
+    }
+
+    // =========================================================================
+    // Character Creator Modal Logic
+    // =========================================================================
+
+    function openCharacterModal(heroToEdit = null) {
+      editingHeroId = heroToEdit ? heroToEdit.id : null;
+      $('charCreatorTitle').textContent = heroToEdit ? `Edit Hero — ${heroToEdit.name}` : 'Create New SRD 5.2.1 Hero';
+      $('cbDeleteHeroBtn').classList.toggle('hidden', !heroToEdit);
+
+      $('cbClass').innerHTML = compendium.classes.map((c) => `<option value="${esc(c.name)}">${esc(c.name)} (d${c.hit_die})</option>`).join('');
+      $('cbSpecies').innerHTML = compendium.species.map((s) => `<option value="${esc(s.name)}">${esc(s.name)} (${s.speed} ft)</option>`).join('');
+      $('cbBackground').innerHTML = compendium.backgrounds.map((b) => `<option value="${esc(b.name)}">${esc(b.name)} (${esc(b.feat)})</option>`).join('');
+      $('cbFeat').innerHTML = compendium.feats.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
+      $('cbWeaponSelect').innerHTML = compendium.weapons.map((w) => `<option value="${esc(w.name)}">${esc(w.name)} (${esc(w.damage)} • ${esc(w.mastery)})</option>`).join('');
+      $('cbArmorSelect').innerHTML = `<option value="">Unarmored (10 + DEX)</option>` +
+        compendium.armors.filter((a) => a.category !== 'Shield').map((a) => `<option value="${esc(a.name)}">${esc(a.name)} (${esc(a.ac_formula)})</option>`).join('');
+
+      const scores = heroToEdit?.abilities || compendium.classes[4].standard_array;
+      $('cbScoresGrid').innerHTML = ABILITY_KEYS.map((ab) => `
+        <div class="rounded-lg bg-deck-900 border border-slate-700 p-2 text-center">
+          <label for="cbAb_${ab}" class="block font-mono text-[10px] text-amber-300 mb-1">${ab}</label>
+          <input id="cbAb_${ab}" type="number" min="3" max="30" value="${scores[ab] || 10}" class="cb-ab-input w-full bg-deck-950 border border-slate-700 rounded py-1 text-center font-mono text-white" />
+        </div>`).join('');
+
+      if (heroToEdit) {
+        $('cbName').value = heroToEdit.name;
+        $('cbClass').value = heroToEdit.className;
+        $('cbLevel').value = heroToEdit.level;
+        $('cbSpecies').value = heroToEdit.species;
+        $('cbBackground').value = heroToEdit.background;
+        $('cbFeat').value = heroToEdit.feat || 'Alert';
+        $('cbWeaponSelect').value = heroToEdit.weapons?.[0] || 'Longsword';
+        $('cbArmorSelect').value = heroToEdit.armorName || '';
+        $('cbShieldChk').checked = Boolean(heroToEdit.hasShield);
+      } else {
+        $('cbName').value = 'New Adventurer';
+        $('cbLevel').value = 5;
+        $('cbShieldChk').checked = false;
+      }
+      updatePointBuyDisplay();
+      for (const inp of $('cbScoresGrid').querySelectorAll('.cb-ab-input')) {
+        inp.addEventListener('input', updatePointBuyDisplay);
+      }
+      $('charCreatorDialog').showModal();
+    }
+
+    function updatePointBuyDisplay() {
+      let spent = 0;
+      let valid = true;
+      for (const ab of ABILITY_KEYS) {
+        const v = Number($(`cbAb_${ab}`).value);
+        if (v in POINT_BUY_COSTS) spent += POINT_BUY_COSTS[v];
+        else valid = false;
+      }
+      $('cbPointBuyBadge').textContent = valid ? `Point Buy: ${spent} / 27` : 'Custom / Rolled Scores';
+    }
+
+    // =========================================================================
+    // Persistent Server & File Save / Load Manager
+    // =========================================================================
+
+    function clearSaveLoadAlert() {
+      const box = $('saveLoadInlineAlert');
+      if (!box) return;
+      box.hidden = true;
+      box.textContent = '';
+    }
+
+    function setSaveLoadAlert(message, variant = 'info') {
+      const box = $('saveLoadInlineAlert');
+      if (!box) return;
+      const styles = {
+        error: 'mx-5 mt-3 px-3 py-2 rounded-lg border border-rose-500/50 bg-rose-950/50 text-rose-200 text-xs font-mono',
+        success: 'mx-5 mt-3 px-3 py-2 rounded-lg border border-emerald-500/50 bg-emerald-950/50 text-emerald-200 text-xs font-mono',
+        info: 'mx-5 mt-3 px-3 py-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 text-cyan-200 text-xs font-mono',
+      };
+      box.className = styles[variant] || styles.info;
+      box.textContent = message;
+      box.hidden = false;
+    }
+
+    function buildLocalSaveBundle(camp, slotName = '', notes = '') {
+      const title = camp.title || 'D&D Campaign';
+      const rnd = Number(camp.round) || 1;
+      const turnCount = Array.isArray(camp.turns) ? camp.turns.length : 0;
+      const resolvedName = (slotName || '').trim() || camp.activeSaveName || `${title} — Round ${rnd}`;
+      return {
+        schema_version: '1.0',
+        meta: {
+          save_id: camp.activeSaveId || '',
+          slot_name: resolvedName,
+          notes: (notes || '').trim(),
+          saved_at: new Date().toISOString(),
+          campaign_id: camp.id || '',
+          campaign_title: title,
+          round: rnd,
+          turn_count: turnCount,
+        },
+        campaign: camp,
+        dice_history: diceHistory.slice(0, 25),
+      };
+    }
+
+    function applyLoadedCampaignBundle(bundle) {
+      let campaign = null;
+      let meta = null;
+      let loadedDice = null;
+      if (bundle && typeof bundle === 'object' && bundle.campaign && Array.isArray(bundle.campaign.party)) {
+        campaign = JSON.parse(JSON.stringify(bundle.campaign));
+        meta = bundle.meta && typeof bundle.meta === 'object' ? bundle.meta : null;
+        loadedDice = Array.isArray(bundle.dice_history) ? bundle.dice_history : null;
+      } else if (bundle && typeof bundle === 'object' && Array.isArray(bundle.party)) {
+        campaign = JSON.parse(JSON.stringify(bundle));
+      } else {
+        throw new Error('Invalid campaign or save file JSON (missing campaign party).');
+      }
+
+      if (!campaign.id) campaign.id = uid('camp');
+      if (meta?.save_id) {
+        campaign.activeSaveId = meta.save_id;
+        campaign.activeSaveName = meta.slot_name || campaign.title;
+        campaign.lastSavedAt = meta.saved_at || '';
+        campaign.dirtySinceSave = false;
+      } else if (meta?.slot_name) {
+        campaign.activeSaveName = meta.slot_name;
+      }
+
+      if (loadedDice) diceHistory = loadedDice.slice(0, 25);
+      store.campaigns[campaign.id] = campaign;
+      store.activeCampaignId = campaign.id;
+      saveStore(false);
+      renderAll();
+      return { campaign, meta };
+    }
+
+    async function refreshServerSaves() {
+      const res = await fetch('/api/dnd/saves');
+      if (!res.ok) throw new Error('Could not fetch saved games list.');
+      const data = await res.json();
+      serverSaves = Array.isArray(data.saves) ? data.saves : [];
+      updateSavedCountPill();
+      renderSavedGamesList();
+      return serverSaves;
+    }
+
+    function renderSaveCurrentPreview() {
+      const box = $('saveCurrentPreview');
+      const overwriteBtn = $('saveOverwriteBtn');
+      const camp = getActiveCampaign();
+      if (!box || !camp) return;
+
+      const turnCount = Math.max(0, (camp.turns?.length || 1) - 1);
+      const hpChips = (camp.party || []).map((h) => (
+        `<span class="px-2 py-0.5 rounded bg-deck-900 border border-slate-700 font-mono text-[10px] text-slate-200">${esc(h.name)} <strong class="text-emerald-300">${h.hp}/${h.maxHp}</strong></span>`
+      )).join('');
+
+      const linkedLine = camp.activeSaveId
+        ? `<span class="text-emerald-300 font-mono text-[11px]">Linked Save Slot: <strong>${esc(camp.activeSaveName || camp.activeSaveId)}</strong>${camp.dirtySinceSave ? ' (modified)' : ' (up to date)'}</span>`
+        : '<span class="text-slate-400 font-mono text-[11px]">Not yet saved to a named server checkpoint.</span>';
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-tech font-bold text-sm text-amber-300">${esc(camp.title)}</div>
+            <div class="text-[11px] font-mono text-slate-400">Round ${camp.round || 1} • ${turnCount} logged turns • ${camp.combatants?.length || 0} combatants</div>
+          </div>
+          ${linkedLine}
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1">${hpChips}</div>
+      `;
+
+      if (overwriteBtn) {
+        overwriteBtn.hidden = !camp.activeSaveId;
+      }
+    }
+
+    function renderSavedGamesList() {
+      const box = $('savedGamesList');
+      if (!box) return;
+      const filterText = ($('loadSaveFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = serverSaves.filter((s) => {
+        if (!filterText) return true;
+        const hay = `${s.slot_name || ''} ${s.campaign_title || ''} ${s.notes || ''} ${s.last_action || ''}`.toLowerCase();
+        return hay.includes(filterText);
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="rounded-xl bg-deck-950 border border-slate-800 p-6 text-center text-slate-400 font-mono text-xs">${
+          serverSaves.length
+            ? 'No saved games match your filter.'
+            : 'No saved games found on the server yet. Use the Save Game tab to create a checkpoint, or load a .json file above.'
+        }</div>`;
+        return;
+      }
+
+      const activeSaveId = getActiveCampaign()?.activeSaveId || '';
+      box.innerHTML = filtered.map((s) => {
+        const isCurrent = activeSaveId && activeSaveId === s.save_id;
+        const whenStr = s.saved_at ? new Date(s.saved_at).toLocaleString() : 'Unknown time';
+        const kb = Math.max(1, Math.round((Number(s.file_size_bytes) || 0) / 1024));
+        const partyChips = (s.party_summary || []).map((h) => (
+          `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] text-slate-300">${esc(h.name)} L${h.level} (${h.hp}/${h.maxHp})</span>`
+        )).join('');
+        const confirmDel = pendingDeleteSaveId === s.save_id;
+
+        return `
+          <article class="rounded-xl bg-deck-950 border ${isCurrent ? 'border-emerald-500/60' : 'border-slate-800 hover:border-slate-700'} p-3.5 space-y-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-tech font-bold text-sm text-white truncate">${esc(s.slot_name)}</h3>
+                  ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[10px]">ACTIVE</span>' : ''}
+                </div>
+                <div class="text-[11px] font-mono text-slate-400">
+                  ${esc(s.campaign_title)} • Round ${s.round} • ${s.turn_count} entries • ${esc(whenStr)} • ${kb} KB
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" data-save-id="${esc(s.save_id)}" class="resume-save-btn px-3 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold text-[11px] uppercase tracking-wider">
+                  ▶ Resume Game
+                </button>
+                <button type="button" data-save-id="${esc(s.save_id)}" class="download-save-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-mono text-[11px]" title="Download save JSON">
+                  ⬇ .json
+                </button>
+                <button type="button" data-save-id="${esc(s.save_id)}" class="delete-save-btn px-2.5 py-1 rounded-lg ${
+                  confirmDel
+                    ? 'bg-rose-600 hover:bg-rose-500 border border-rose-400 text-white font-semibold'
+                    : 'bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300'
+                } font-mono text-[11px]">
+                  ${confirmDel ? 'Confirm Delete?' : '🗑 Delete'}
+                </button>
+              </div>
+            </div>
+            ${s.notes ? `<p class="text-[11px] text-amber-200/90 font-mono">Note: ${esc(s.notes)}</p>` : ''}
+            ${s.last_action ? `<p class="text-[11px] text-slate-400 truncate">Last event: ${esc(s.last_action)}</p>` : ''}
+            ${partyChips ? `<div class="flex flex-wrap gap-1">${partyChips}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+
+      for (const btn of box.querySelectorAll('.resume-save-btn')) {
+        btn.addEventListener('click', () => loadServerSave(btn.dataset.saveId));
+      }
+      for (const btn of box.querySelectorAll('.download-save-btn')) {
+        btn.addEventListener('click', () => downloadServerSave(btn.dataset.saveId));
+      }
+      for (const btn of box.querySelectorAll('.delete-save-btn')) {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.saveId;
+          if (pendingDeleteSaveId !== sid) {
+            pendingDeleteSaveId = sid;
+            renderSavedGamesList();
+            return;
+          }
+          deleteServerSave(sid);
+        });
+      }
+    }
+
+    function openSaveLoadModal(mode = 'save') {
+      const camp = getActiveCampaign();
+      if (!camp) return;
+      clearSaveLoadAlert();
+      pendingDeleteSaveId = null;
+
+      $('saveSlotNameInput').value = camp.activeSaveName || `${camp.title} — Round ${camp.round || 1}`;
+      renderSaveCurrentPreview();
+      renderSavedGamesList();
+      refreshServerSaves().catch((err) => setSaveLoadAlert(err.message || 'Could not reach saves API.', 'error'));
+
+      const tabEl = mode === 'load' ? $('tabLoadGame') : $('tabSaveGame');
+      tabEl.click();
+      $('saveLoadDialog').showModal();
+    }
+
+    async function performServerSave(overwrite = false) {
+      const camp = getActiveCampaign();
+      if (!camp) return;
+      const slotInput = $('saveSlotNameInput')?.value.trim() || '';
+      const slotName = slotInput || (overwrite && camp.activeSaveName) || `${camp.title} — Round ${camp.round || 1}`;
+      const notes = $('saveSlotNotesInput')?.value.trim() || '';
+      const targetSaveId = overwrite && camp.activeSaveId ? camp.activeSaveId : null;
+
+      try {
+        const res = await fetch('/api/dnd/saves', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            campaign: camp,
+            slot_name: slotName,
+            notes,
+            save_id: targetSaveId,
+            dice_history: diceHistory.slice(0, 25),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save game.');
+
+        camp.activeSaveId = data.save.save_id;
+        camp.activeSaveName = data.save.slot_name;
+        camp.lastSavedAt = data.save.saved_at;
+        camp.dirtySinceSave = false;
+        serverSaves = Array.isArray(data.saves) ? data.saves : serverSaves;
+        saveStore(false);
+        renderAll();
+
+        const dlg = $('saveLoadDialog');
+        if (dlg?.open) dlg.close();
+        showToast(`${targetSaveId ? 'Updated' : 'Saved'} "${data.save.slot_name}" (Round ${data.save.round})`, 'success');
+      } catch (err) {
+        if ($('saveLoadDialog')?.open) {
+          setSaveLoadAlert(err.message || 'Could not save game.', 'error');
+        } else {
+          showToast(err.message || 'Could not save game.', 'error');
+        }
+      }
+    }
+
+    async function loadServerSave(saveId) {
+      try {
+        const res = await fetch(`/api/dnd/saves/${encodeURIComponent(saveId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load saved game.');
+
+        const { meta, campaign } = applyLoadedCampaignBundle(data);
+        const label = meta?.slot_name || campaign.title || 'Saved Game';
+        const rnd = campaign.round || 1;
+        const dlg = $('saveLoadDialog');
+        if (dlg?.open) dlg.close();
+        showToast(`Resumed "${label}" (Round ${rnd})`, 'success');
+      } catch (err) {
+        if ($('saveLoadDialog')?.open) {
+          setSaveLoadAlert(err.message || 'Failed to load saved game.', 'error');
+        } else {
+          showToast(err.message || 'Failed to load saved game.', 'error');
+        }
+      }
+    }
+
+    async function downloadServerSave(saveId) {
+      try {
+        const res = await fetch(`/api/dnd/saves/${encodeURIComponent(saveId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to export saved game.');
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${saveId}.dndsave.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        setSaveLoadAlert(`Downloaded ${saveId}.dndsave.json`, 'info');
+      } catch (err) {
+        setSaveLoadAlert(err.message || 'Failed to download save file.', 'error');
+      }
+    }
+
+    async function deleteServerSave(saveId) {
+      try {
+        const res = await fetch(`/api/dnd/saves/${encodeURIComponent(saveId)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete saved game.');
+
+        pendingDeleteSaveId = null;
+        serverSaves = Array.isArray(data.saves) ? data.saves : [];
+        for (const c of Object.values(store.campaigns)) {
+          if (c.activeSaveId === saveId) {
+            delete c.activeSaveId;
+            delete c.activeSaveName;
+            delete c.lastSavedAt;
+            c.dirtySinceSave = false;
+          }
+        }
+        saveStore(false);
+        renderSaveCurrentPreview();
+        renderSavedGamesList();
+        updateSavedCountPill();
+        setSaveLoadAlert(`Deleted save slot "${saveId}".`, 'info');
+      } catch (err) {
+        pendingDeleteSaveId = null;
+        setSaveLoadAlert(err.message || 'Failed to delete saved game.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // Bootstrap & Event Wiring
+    // =========================================================================
+
+    async function init() {
+      setupTablist($('charTablist'));
+      setupTablist($('rightTablist'));
+      setupTablist($('saveLoadTablist'));
+
+      const res = await fetch('/api/dnd/compendium');
+      compendium = await res.json();
+      if (compendium.saved_games_count) {
+        const pill = $('savedCountPill');
+        if (pill) pill.textContent = `(${compendium.saved_games_count})`;
+      }
+
+      // Update VRAM, Cartridge & Gemma 4 telemetry
+      if (compendium.vram) {
+        $('vramUsageText').textContent = `${compendium.vram.allocated_gb ?? '--'} / ${compendium.vram.total_gb ?? '--'} GB`;
+      }
+      const dndLoaded = (compendium.loaded_cartridges || []).some((c) => c.id === 'DnD_SRD_521_DM');
+      if (dndLoaded) {
+        $('cartridgeMountPill').textContent = '● DnD_SRD_521_DM MOUNTED (16 PoUs)';
+        $('cartridgeMountPill').className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        $('cartridgeMountPill').textContent = '○ DnD_SRD_521_DM UNLOADED';
+        $('mountDndCartridgeBtn').classList.remove('hidden');
+      }
+
+      const gemmaLoaded = compendium.vram?.gemma4_loaded;
+      $('gemmaStatusPill').textContent = gemmaLoaded ? '● GEMMA 4 26B SCRIBE READY' : '○ WHITE-BOX DETERMINISTIC DM';
+      $('gemmaStatusPill').className = gemmaLoaded
+        ? 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+        : 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/40';
+
+      $('compendiumCountsBadge').textContent = `${compendium.counts.spells} Spells • ${compendium.counts.monsters} Monsters • ${compendium.counts.magic_items} Items • ${compendium.counts.rules} Rules`;
+      $('monstersDatalist').innerHTML = (compendium.monsters_index || []).map((m) => `<option value="${esc(m.name)}">CR ${esc(m.cr)} (AC ${m.ac}, HP ${m.hp})</option>`).join('');
+      $('ncPresetSelect').innerHTML = compendium.campaigns.map((p) => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('') + '<option value="blank">4. Blank Sandbox Campaign</option>';
+
+      loadOrInitStore();
+      renderAll();
+      runCompendiumSearch();
+      refreshServerSaves().catch(() => {});
+
+      // Wire events
+      $('mountDndCartridgeBtn').addEventListener('click', async () => {
+        await fetch('/api/cartridges/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cartridge_id: 'DnD_SRD_521_DM' }) });
+        window.location.reload();
+      });
+
+      $('campaignSelect').addEventListener('change', () => {
+        store.activeCampaignId = $('campaignSelect').value;
+        saveStore(false);
+        renderAll();
+      });
+
+      $('newCampaignBtn').addEventListener('click', () => {
+        const p = compendium.campaigns[0];
+        $('ncSettingInput').value = p.opening_scene;
+        $('newCampaignDialog').showModal();
+      });
+      $('ncPresetSelect').addEventListener('change', () => {
+        const p = compendium.campaigns.find((x) => x.id === $('ncPresetSelect').value);
+        $('ncTitleInput').value = p ? p.title : 'Custom D&D 5.2.1 Adventure';
+        $('ncSettingInput').value = p ? p.opening_scene : 'You enter an uncharted ruin beneath the mountains.';
+      });
+      $('closeNewCampBtn').addEventListener('click', () => $('newCampaignDialog').close());
+      $('ncCancelBtn').addEventListener('click', () => $('newCampaignDialog').close());
+      $('newCampaignForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const camp = createCampaignFromPreset($('ncPresetSelect').value, $('ncTitleInput').value.trim(), $('ncSettingInput').value.trim());
+        store.campaigns[camp.id] = camp;
+        store.activeCampaignId = camp.id;
+        saveStore(false);
+        $('newCampaignDialog').close();
+        renderAll();
+      });
+
+      // Save / Load modal & toast events
+      $('saveGameBtn').addEventListener('click', () => openSaveLoadModal('save'));
+      $('loadGameBtn').addEventListener('click', () => openSaveLoadModal('load'));
+      $('closeSaveLoadBtn').addEventListener('click', () => $('saveLoadDialog').close());
+      $('saveLoadDialog').addEventListener('close', () => {
+        pendingDeleteSaveId = null;
+        if (pendingToastAfterModal) {
+          const queued = pendingToastAfterModal;
+          pendingToastAfterModal = null;
+          showToast(queued.message, queued.variant);
+        }
+      });
+      $('saveGameForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        performServerSave(false);
+      });
+      $('saveOverwriteBtn').addEventListener('click', () => performServerSave(true));
+      $('refreshSavesBtn').addEventListener('click', () => {
+        clearSaveLoadAlert();
+        refreshServerSaves().catch((err) => setSaveLoadAlert(err.message || 'Refresh failed.', 'error'));
+      });
+      $('loadSaveFilterInput').addEventListener('input', renderSavedGamesList);
+
+      $('exportCampaignBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        if (!camp) return;
+        const bundle = buildLocalSaveBundle(
+          camp,
+          $('saveSlotNameInput')?.value.trim() || '',
+          $('saveSlotNotesInput')?.value.trim() || ''
+        );
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${(camp.title || 'dnd_campaign').replace(/[^a-z0-9]+/gi, '_').toLowerCase()}.dndsave.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        if ($('saveLoadDialog')?.open) {
+          setSaveLoadAlert('Downloaded local .dndsave.json backup.', 'info');
+        }
+      });
+
+      $('importCampaignInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const imported = JSON.parse(await file.text());
+          const { campaign, meta } = applyLoadedCampaignBundle(imported);
+          const label = meta?.slot_name || campaign.title || file.name;
+          if ($('saveLoadDialog')?.open) $('saveLoadDialog').close();
+          showToast(`Loaded "${label}" from ${file.name}`, 'success');
+        } catch (err) {
+          if ($('saveLoadDialog')?.open) {
+            setSaveLoadAlert(err.message || 'Invalid save file JSON.', 'error');
+          } else {
+            showToast(err.message || 'Invalid save file JSON.', 'error');
+          }
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          const camp = getActiveCampaign();
+          if (!document.querySelector('dialog[open]') && camp?.activeSaveId) {
+            performServerSave(true);
+          } else if (!document.querySelector('dialog[open]')) {
+            openSaveLoadModal('save');
+          }
+        }
+      });
+
+      window.addEventListener('resize', layoutToastStack);
+
+      $('openCreatorNewBtn').addEventListener('click', () => openCharacterModal(null));
+      $('openCreatorEditBtn').addEventListener('click', () => openCharacterModal(getActiveHero()));
+      $('closeCharDialogBtn').addEventListener('click', () => $('charCreatorDialog').close());
+      $('cbCancelBtn').addEventListener('click', () => $('charCreatorDialog').close());
+      $('closeCompendiumDialogBtn').addEventListener('click', () => $('compendiumDialog').close());
+
+      $('cbApplyStdArrayBtn').addEventListener('click', () => {
+        const cls = compendium.classes.find((c) => c.name === $('cbClass').value);
+        if (!cls) return;
+        for (const ab of ABILITY_KEYS) $(`cbAb_${ab}`).value = cls.standard_array[ab];
+        updatePointBuyDisplay();
+      });
+      $('cbRoll4d6Btn').addEventListener('click', () => {
+        for (const ab of ABILITY_KEYS) {
+          const rolls = [rollSingleDie(6), rollSingleDie(6), rollSingleDie(6), rollSingleDie(6)].sort((a, b) => a - b);
+          $(`cbAb_${ab}`).value = rolls[1] + rolls[2] + rolls[3];
+        }
+        updatePointBuyDisplay();
+      });
+
+      $('cbDeleteHeroBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        if (!camp || !editingHeroId || camp.party.length <= 1) return alert('Keep at least 1 hero in the party.');
+        camp.party = camp.party.filter((h) => h.id !== editingHeroId);
+        camp.combatants = camp.combatants.filter((c) => c.id !== editingHeroId);
+        camp.activeHeroId = camp.party[0].id;
+        saveStore();
+        $('charCreatorDialog').close();
+        renderAll();
+      });
+
+      $('charBuilderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const camp = getActiveCampaign();
+        const className = $('cbClass').value;
+        const level = Math.max(1, Math.min(20, Number($('cbLevel').value) || 1));
+        const sp = compendium.species.find((s) => s.name === $('cbSpecies').value);
+        const bg = compendium.backgrounds.find((b) => b.name === $('cbBackground').value);
+        const abilities = {};
+        for (const ab of ABILITY_KEYS) abilities[ab] = Number($(`cbAb_${ab}`).value) || 10;
+        const maxHp = computeMaxHp(className, level, abilities.CON);
+        const cls = compendium.classes.find((c) => c.name === className);
+        const maxSlots = computeSpellSlotsMax({ className, level });
+
+        const existing = editingHeroId ? camp.party.find((h) => h.id === editingHeroId) : null;
+        if (existing) {
+          Object.assign(existing, {
+            name: $('cbName').value.trim(),
+            className, subclass: cls.subclass, level,
+            species: sp.name, background: bg.name, feat: $('cbFeat').value,
+            speed: sp.speed, darkvision: sp.darkvision, abilities, maxHp,
+            hp: Math.min(existing.hp, maxHp), spellSlotsMax: maxSlots,
+            armorName: $('cbArmorSelect').value, hasShield: $('cbShieldChk').checked,
+          });
+          if (!existing.weapons.includes($('cbWeaponSelect').value)) existing.weapons.unshift($('cbWeaponSelect').value);
+        } else {
+          const hero = buildHeroFromPreset(
+            $('cbName').value.trim(), className, level, sp.name, bg.name,
+            [$('cbWeaponSelect').value], $('cbArmorSelect').value, $('cbShieldChk').checked, []
+          );
+          hero.abilities = abilities;
+          hero.maxHp = maxHp;
+          hero.hp = maxHp;
+          hero.feat = $('cbFeat').value;
+          camp.party.push(hero);
+          camp.activeHeroId = hero.id;
+        }
+        saveStore();
+        $('charCreatorDialog').close();
+        renderAll();
+      });
+
+      $('exhMinusBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (h) { h.exhaustion = Math.max(0, (h.exhaustion || 0) - 1); saveStore(); renderPartyAndHero(); }
+      });
+      $('exhPlusBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (h) { h.exhaustion = Math.min(6, (h.exhaustion || 0) + 1); saveStore(); renderPartyAndHero(); }
+      });
+      $('dropConcBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (h) { h.concentration = null; saveStore(); renderPartyAndHero(); }
+      });
+      $('freeHandChk').addEventListener('change', () => {
+        const h = getActiveHero();
+        if (h) { h.freeHand = $('freeHandChk').checked; saveStore(); }
+      });
+      $('armorTrainedChk').addEventListener('change', () => {
+        const h = getActiveHero();
+        if (h) { h.armorTrained = $('armorTrainedChk').checked; saveStore(); renderPartyAndHero(); }
+      });
+      $('clearConditionsBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (h) { h.conditions = []; saveStore(); renderPartyAndHero(); renderTurnHud(); }
+      });
+      $('shortRestBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (!h || h.hp === 0) return alert('SRD 5.2.1: Must have at least 1 Hit Point to start a Short Rest.');
+        if (h.hitDiceRemaining <= 0) return alert('No Hit Point Dice remaining.');
+        const cls = compendium.classes.find((c) => c.name === h.className);
+        const rolled = Math.max(1, rollSingleDie(cls?.hit_die || 8) + modOf(h.abilities.CON));
+        h.hitDiceRemaining -= 1;
+        h.hp = Math.min(h.maxHp, h.hp + rolled);
+        recordDiceRoll(`${h.name} Short Rest HD`, `1d${cls?.hit_die || 8}${fmtMod(modOf(h.abilities.CON))}`, rolled);
+        saveStore();
+        renderPartyAndHero();
+      });
+      $('longRestBtn').addEventListener('click', () => {
+        const h = getActiveHero();
+        if (!h || h.hp === 0) return alert('SRD 5.2.1: Must have at least 1 Hit Point to start a Long Rest.');
+        h.hp = h.maxHp;
+        h.tempHp = 0;
+        h.hitDiceRemaining = h.level; // SRD 5.2.1 restores ALL spent Hit Point Dice
+        h.spellSlotsUsed = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        h.exhaustion = Math.max(0, (h.exhaustion || 0) - 1);
+        recordDiceRoll(`${h.name} Long Rest`, 'All HP, ALL Hit Dice, Slots restored, -1 Exhaustion', h.maxHp);
+        saveStore();
+        renderPartyAndHero();
+      });
+
+      $('rollAdvChk').addEventListener('change', () => renderPartyAndHero());
+      $('rollDisChk').addEventListener('change', () => renderPartyAndHero());
+
+      for (const [id, k] of [['ecoActionBtn', 'action'], ['ecoBonusBtn', 'bonus'], ['ecoReactBtn', 'reaction'], ['ecoObjBtn', 'freeObj']]) {
+        $(id).addEventListener('click', () => {
+          const camp = getActiveCampaign();
+          camp.turnEconomy[k] = camp.turnEconomy[k] > 0 ? 0 : 1;
+          saveStore();
+          renderTurnHud();
+        });
+      }
+      $('ecoSlotBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        camp.turnEconomy.slotUsed = camp.turnEconomy.slotUsed === 0 ? 1 : 0;
+        saveStore();
+        renderTurnHud();
+      });
+      $('resetTurnEcoBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+        saveStore();
+        renderTurnHud();
+      });
+      $('endTurnBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        if (camp.combatants.length > 0) {
+          camp.turnIndex = (camp.turnIndex + 1) % camp.combatants.length;
+          if (camp.turnIndex === 0) camp.round = (camp.round || 1) + 1;
+        } else {
+          camp.round = (camp.round || 1) + 1;
+        }
+        camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+        saveStore();
+        renderTurnHud();
+        renderInitiative();
+      });
+
+      for (const [id, field] of [['envLightSelect', 'light'], ['envCoverSelect', 'cover'], ['envHazardSelect', 'hazard'], ['envRangeSelect', 'range']]) {
+        $(id).addEventListener('change', () => {
+          getActiveCampaign().environment[field] = $(id).value;
+          saveStore();
+        });
+      }
+      $('envElevationInput').addEventListener('change', () => {
+        getActiveCampaign().environment.elevation_ft = Number($('envElevationInput').value) || 0;
+        saveStore();
+      });
+
+      $('clearLogBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        camp.turns = camp.turns.slice(0, 1);
+        saveStore();
+        renderCampaignHeader();
+        renderTurnLog();
+      });
+
+      $('dmActionInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          $('dmTurnForm').requestSubmit();
+        }
+      });
+      $('dmTurnForm').addEventListener('submit', submitDmTurn);
+
+      // Initiative controls
+      $('syncPartyInitBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        const existingIds = new Set(camp.combatants.map((c) => c.id));
+        for (const h of camp.party) {
+          if (!existingIds.has(h.id)) {
+            camp.combatants.push({ id: h.id, kind: 'hero', name: h.name, ac: computeArmorClass(h), hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp, initMod: modOf(h.abilities.DEX), initiative: null, conditions: h.conditions, surprised: false });
+          }
+        }
+        saveStore();
+        renderInitiative();
+      });
+      $('rollAllInitBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        for (const c of camp.combatants) {
+          let r = rollSingleDie(20);
+          if (c.surprised || (c.conditions || []).includes('Incapacitated')) {
+            r = Math.min(r, rollSingleDie(20)); // SRD 5.2.1 Surprise = Disadvantage on Initiative
+          } else if ((c.conditions || []).includes('Invisible')) {
+            r = Math.max(r, rollSingleDie(20));
+          }
+          c.initiative = r + (c.initMod || 0);
+        }
+        camp.combatants.sort((a, b) => (b.initiative ?? -99) - (a.initiative ?? -99));
+        camp.turnIndex = 0;
+        saveStore();
+        renderInitiative();
+        renderTurnHud();
+      });
+      $('clearMonstersInitBtn').addEventListener('click', () => {
+        const camp = getActiveCampaign();
+        camp.combatants = camp.combatants.filter((c) => c.kind === 'hero');
+        camp.turnIndex = 0;
+        saveStore();
+        renderInitiative();
+      });
+      $('quickMonsterSpawnBtn').addEventListener('click', async () => {
+        const name = $('quickMonsterSpawnInput').value.trim();
+        if (!name) return;
+        const res = await fetch(`/api/dnd/search?category=monsters&q=${encodeURIComponent(name)}&limit=5`);
+        const data = await res.json();
+        const m = (data.results || []).find((x) => x.name.toLowerCase() === name.toLowerCase()) || data.results?.[0];
+        if (!m) return alert(`Monster "${name}" not found in SRD 5.2.1.`);
+        spawnMonsterIntoEncounter(m);
+        $('quickMonsterSpawnInput').value = '';
+      });
+
+      // Dice tray events
+      for (const b of document.querySelectorAll('.die-btn')) {
+        b.addEventListener('click', () => {
+          const s = Number(b.dataset.die);
+          if (s === 20) {
+            const r = rollD20WithMode();
+            recordDiceRoll('d20', r.rolls.length > 1 ? `2d20(${r.rolls.join(',')}) [${r.mode}]` : '1d20', r.die);
+          } else {
+            const v = rollSingleDie(s);
+            recordDiceRoll(`1d${s}`, `[${v}]`, v);
+          }
+        });
+      }
+      $('customDiceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        rollDiceExpr($('customDiceInput').value);
+      });
+      $('heroicInspBtn').addEventListener('click', () => {
+        const v = rollSingleDie(20);
+        recordDiceRoll('Heroic Inspiration Reroll', `1d20(${v})`, v);
+      });
+      $('insertLastRollBtn').addEventListener('click', () => {
+        if (!lastDiceSummary) return;
+        const cur = $('dmActionInput').value.trim();
+        $('dmActionInput').value = cur ? `${cur} [${lastDiceSummary}]` : `[${lastDiceSummary}]`;
+        $('dmActionInput').focus();
+      });
+
+      // Compendium search events
+      $('srdSearchBtn').addEventListener('click', runCompendiumSearch);
+      $('srdCategorySelect').addEventListener('change', () => {
+        $('srdSpellLevelSelect').disabled = $('srdCategorySelect').value !== 'spells';
+        runCompendiumSearch();
+      });
+      $('srdSpellLevelSelect').addEventListener('change', runCompendiumSearch);
+      $('srdSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runCompendiumSearch(); }
+      });
+    }
+
+    init().catch((err) => console.error('Failed to initialize D&D 5.2.1 Tabletop:', err));
+  </script>
+</body>
+</html>

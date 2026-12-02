@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project LUMEN v2.2 — White-Box Decision Engine &amp; /systemone Benchmark Suite</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-panel: #0d1424;
+      --bg-card: #131c31;
+      --bg-card-hover: #192540;
+      --border: #1e2d4a;
+      --border-bright: #2e4775;
+      --text-main: #e2e8f0;
+      --text-muted: #8b9bb4;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(90deg, #091020 0%, #101d38 50%, #091020 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #10b981, #06b6d4 60%, #1e1b4b);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand-title h1 {
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+    }
+
+    .brand-title p {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+    }
+
+    .telemetry-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(19, 28, 49, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      background: rgba(19, 28, 49, 0.9);
+      color: #38bdf8;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border-bright);
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Architecture & Formula Banner */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1150px) {
+      .arch-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .arch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .arch-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .arch-card h3 {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .arch-card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .formula-bar {
+      background: #080d19;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Sandbox Grid */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1150px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #080d19;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+    }
+
+    textarea.mono-editor {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 34px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .option-key-input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan) !important;
+      background: #0d1629 !important;
+    }
+
+    .icon-btn {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: #e2e8f0;
+      border: 1px solid var(--border-bright);
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+      background: var(--bg-card-hover);
+    }
+
+    .btn-secondary.active-mode {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.15);
+      color: #fff;
+    }
+
+    /* Presets Grid */
+    .preset-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 700px) {
+      .preset-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .preset-item:hover, .preset-item.active {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .preset-cat {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      margin-bottom: 3px;
+    }
+
+    .preset-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .mutation-box {
+      margin-top: 12px;
+      background: rgba(6, 182, 212, 0.07);
+      border: 1px dashed var(--accent-cyan);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .mutation-box h4 {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+
+    .mutation-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* Winner Banner & Hypothesis Cards */
+    .winner-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.10) 100%);
+      border: 1px solid var(--accent-emerald);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .winner-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .winner-key-badge {
+      min-width: 48px;
+      height: 48px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--accent-emerald);
+      color: #04130d;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .winner-text h3 {
+      font-size: 15.5px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .winner-text p {
+      font-size: 12.5px;
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+    }
+
+    .hyp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .hyp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: all 0.2s;
+    }
+
+    .hyp-card.winner-card {
+      border: 1.5px solid var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.06);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.12);
+    }
+
+    .hyp-card.inhibited-card {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .hyp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hyp-opt-label {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: #1e293b;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-bright);
+    }
+
+    .winner-card .hyp-opt-label {
+      background: var(--accent-emerald);
+      color: #04130d;
+      border-color: var(--accent-emerald);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .badge-cyan {
+      background: rgba(6, 182, 212, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #070b14;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .metrics-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .metrics-mini div {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .metrics-mini strong {
+      color: #e2e8f0;
+    }
+
+    .pou-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pou-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: #93c5fd;
+    }
+
+    /* Benchmark Suite Section */
+    .bench-controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr auto auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1150px) {
+      .bench-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1150px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .bench-tables-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.6fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1200px) {
+      .bench-tables-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #090f1d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #111a2e;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      z-index: 5;
+    }
+
+    td {
+      padding: 8px 11px;
+      border-bottom: 1px solid rgba(30, 45, 74, 0.55);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: rgba(25, 37, 64, 0.65);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-orb">D</div>
+      <div class="brand-title">
+        <h1>PROJECT LUMEN v2.2 — WHITE-BOX DECISION ENGINE &amp; /systemone BENCHMARK SUITE</h1>
+        <p>Batched Hypothesis Testing • 1,000-PoU Span-Partitioned Cross-Attention • Zero Gemma 4 26B VRAM Required</p>
+      </div>
+    </div>
+    <div class="telemetry-pills">
+      <div class="pill"><span class="dot"></span> <span id="gpuName">NVIDIA RTX 5090</span></div>
+      <div class="pill">Embedder: <strong id="embStat">CUDA BF16</strong></div>
+      <div class="pill">1,000-PoU Bank: <strong id="pouStat">Hot (torch.bmm)</strong></div>
+      <div class="pill">Last /systemone: <strong id="lastLatencyPill" style="color: var(--accent-emerald);">-- ms</strong></div>
+      <a href="/" class="nav-btn">&larr; White-Box Observatory &amp; A/B Arena</a>
+      <a href="/query" class="nav-btn" style="background: linear-gradient(135deg, #10b981, #06b6d4); color: #04121d; border-color: #34d399; font-weight: 700;">🧩 Cartridge Deck &amp; Query Console &rarr;</a>
+      <a href="/dnd" class="nav-btn" style="background: linear-gradient(135deg, #dc2626, #f59e0b); color: #fff; border-color: #f87171; font-weight: 700;">🎲 D&amp;D 5.2.1 DM &rarr;</a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Section 1: Batched Hypothesis Testing Architecture & Improved Algorithm -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Batched Hypothesis Testing (Parallel Trajectories) — Pure-PoU Multiple-Choice Decision Architecture</span>
+        <span class="badge badge-emerald">POST /systemone Industry Standard API</span>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-step"><span>STAGE 1 • PARALLEL TRAJECTORIES</span><span>Batch = M</span></div>
+          <h3>Candidate State Transitions</h3>
+          <p>Constructs M parallel state transitions <code>[S_context + Q &rarr; S_option_m]</code> with Head-Tail context windowing so option tokens are never right-truncated.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-step"><span>STAGE 2 • EMBEDDINGGEMMA 2</span><span>BF16 Tensor</span></div>
+          <h3>Single-Batch Unpooled Extraction</h3>
+          <p>Extracts unpooled token matrices <code>H_traj [M, L, 768]</code> and option embeddings in a single GPU pass in ~1.5–4.0 ms without loading Gemma 4 26B.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-step"><span>STAGE 3 • SPAN-PARTITIONED PoUs</span><span>q1..3 &perp; q4</span></div>
+          <h3>1,000-PoU + 5-Tick CA Lattice</h3>
+          <p>Queries <code>q1, q2, q3</code> attend strictly to Context Setup tokens <code>[0:L_ctx]</code> while <code>q4</code> attends strictly to Candidate Option Delta tokens <code>[L_ctx:L]</code>.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-step"><span>STAGE 4 • SMOOTH BOLTZMANN AMC</span><span>w_AMC(H_m)</span></div>
+          <h3>Precondition &amp; Entropy Selection</h3>
+          <p>Replaces the brittle step function <code>I(H_m &le; 0.05)</code> with a smooth Boltzmann gate <code>w_AMC(H_m)</code> + common-mode subtraction + CA lateral inhibition.</p>
+        </div>
+      </div>
+      <div class="formula-bar">
+        <div>
+          <strong style="color: var(--accent-cyan);">Improved LUMEN Selection Rule:</strong>
+          <code>Answer = argmax_m [ w_AMC(H_m) &middot; ( &Sigma;_{k &isin; TopK} (w_k &Delta;s_k^(m) + &lambda; M_k^(m)) + &Phi;_CA^(m) ) + &alpha; MaxSim(H_ctx, H_opt^(m)) - Penalty_CA_Inhibition^(m) ]</code>
+        </div>
+        <span style="color: var(--accent-emerald);">Zero 26B LLM Tokens Generated</span>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Editable Decision Engine Sandbox -->
+    <section class="sandbox-grid">
+      <!-- Left: Editable Textboxes / JSON Editor -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Interactive Decision Engine Sandbox (Editable Context, Question &amp; Options)</span>
+          <div style="display: flex; gap: 6px;">
+            <button id="modeFormBtn" class="btn-secondary active-mode" onclick="setEditorMode('form')">Editable Textboxes</button>
+            <button id="modeJsonBtn" class="btn-secondary" onclick="setEditorMode('json')">Raw /systemone JSON</button>
+          </div>
+        </div>
+
+        <!-- Structured Form Mode -->
+        <div id="formEditorPane">
+          <div style="margin-bottom: 12px;">
+            <div class="field-label">
+              <span>1. Context / World State (S_prompt) — Editable</span>
+              <span id="contextCharCount" style="color: var(--text-muted);">0 chars</span>
+            </div>
+            <textarea id="contextInput" rows="4" placeholder="Enter physical, causal, policy, or enterprise state context..."></textarea>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <div class="field-label">
+              <span>2. Decision Question / Instructions — Editable</span>
+              <span id="questionTypeTag" style="color: var(--accent-emerald);">type: choice</span>
+            </div>
+            <input type="text" id="questionInput" placeholder="Enter question or decision instruction..." />
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>3. Candidate Options / Hypotheses (m &isin; {A, B, C, D...}) — Editable</span>
+              <button class="btn-secondary" style="padding: 3px 9px; font-size: 11px;" onclick="addOptionRow('', '')">+ Add Option</button>
+            </div>
+            <div id="optionsContainer" class="options-list"></div>
+          </div>
+        </div>
+
+        <!-- Raw /systemone JSON Mode -->
+        <div id="jsonEditorPane" style="display: none;">
+          <div class="field-label">
+            <span>POST /systemone Request Payload (Standard Single-Question, Multi-Question, or MCQ Schema)</span>
+            <button class="btn-secondary" style="padding: 3px 9px; font-size: 11px;" onclick="syncFormToJson()">Reset from Textboxes</button>
+          </div>
+          <textarea id="rawJsonInput" class="mono-editor" rows="14"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="executeBtn" class="btn-primary" onclick="executeDecision()">
+            <span>&#9889; Execute Decision Engine (POST /systemone)</span>
+          </button>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span id="expectedHintBadge" class="badge badge-cyan" style="display: none;">Expected: --</span>
+            <span id="verdictMatchBadge" class="badge badge-emerald" style="display: none;">MATCH</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Curated Presets & Live Counterfactual Textbox Mutations -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Curated Counterfactual &amp; /systemone Presets</span>
+          <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">Click to load into textboxes</span>
+        </div>
+        <div id="presetList" class="preset-list"></div>
+
+        <div class="mutation-box">
+          <h4>&#129514; Test Live Textbox Edits (Counterfactual State Flips)</h4>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+            Click a mutation below (or edit any textbox on the left yourself) to see how changing physical materials or numeric policy values dynamically flips the winning hypothesis:
+          </p>
+          <div class="mutation-btns">
+            <button class="btn-secondary" onclick="applyMutation('sponges_to_pebbles')">Swap "dry sponges" &rarr; "dense pebbles" (Flips B &rarr; A)</button>
+            <button class="btn-secondary" onclick="applyMutation('pebbles_to_sponges')">Swap "dense pebbles" &rarr; "dry sponges" (Flips A &rarr; B)</button>
+            <button class="btn-secondary" onclick="applyMutation('intact_to_bottomless')">Break Pitcher Floor ("bottomless") (Inhibits A)</button>
+            <button class="btn-secondary" onclick="applyMutation('rate_limit_exceed')">Rate Limiter Batch: 27 &rarr; 80 units (Flips A &rarr; C HTTP 429)</button>
+            <button class="btn-secondary" onclick="applyMutation('rate_limit_within')">Rate Limiter Batch: 80 &rarr; 20 units (Flips C &rarr; A Approved)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Live Parallel Hypothesis Trace & Decision Output -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Parallel Hypothesis Trajectory Trace &amp; White-Box Selection Verdict</span>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span id="stageEmbedPill" class="pill">EmbedGemma 2: <strong>-- ms</strong></span>
+          <span id="stagePouPill" class="pill">1,000-PoU bmm: <strong>-- ms</strong></span>
+          <span id="stageCaPill" class="pill">5-Tick CA + AMC: <strong>-- ms</strong></span>
+          <button class="btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="toggleRawResponse()">Toggle /systemone JSON</button>
+        </div>
+      </div>
+
+      <div id="winnerBanner" class="winner-banner">
+        <div class="winner-main">
+          <div id="winnerKeyBadge" class="winner-key-badge">--</div>
+          <div class="winner-text">
+            <h3 id="winnerTextHeading">Execute a decision to inspect parallel trajectories</h3>
+            <p id="winnerSubText">Waiting for /systemone execution...</p>
+          </div>
+        </div>
+        <div style="text-align: right; font-family: var(--font-mono);">
+          <div style="font-size: 18px; font-weight: 800; color: var(--accent-emerald);" id="winnerConfText">Confidence: --%</div>
+          <div style="font-size: 12px; color: var(--text-muted);" id="winnerLatencyText">Total Latency: -- ms</div>
+        </div>
+      </div>
+
+      <div id="hypothesesGrid" class="hyp-grid"></div>
+
+      <div id="rawResponseDrawer" style="display: none; margin-top: 14px;">
+        <div class="field-label"><span>Live /systemone API JSON Response</span></div>
+        <pre id="rawResponsePre" style="background: #070b14; border: 1px solid var(--border-bright); border-radius: 8px; padding: 12px; font-family: var(--font-mono); font-size: 12px; color: #a7f3d0; max-height: 320px; overflow-y: auto;"></pre>
+      </div>
+    </section>
+
+    <!-- Section 4: /benchmarks/ Battery Evaluator (650 + JevBench 240 + Decision Index 350) -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>/benchmarks/ Suite Evaluator — Accuracy, Latency Percentiles &amp; Interactive Test Explorer</span>
+        <span class="badge badge-cyan">3 Batteries • 1,240 Standardized Decisions</span>
+      </div>
+
+      <div class="bench-controls">
+        <div>
+          <div class="field-label"><span>Benchmark Battery (/benchmarks/)</span></div>
+          <select id="batterySelect" onchange="onBatteryChange()">
+            <option value="benchmark_suite_650">1. benchmark_suite_650.json (LUMEN Internal Suite • N=650)</option>
+            <option value="jevbench_battery">2. jevbench_battery.jsonl (JevBench v1.2 /systemone • N=240)</option>
+            <option value="decision_index_v03_battery">3. decision_index_v03_battery.jsonl (Decision Index v0.3 • N=350)</option>
+            <option value="ALL">ALL 3 BATTERIES COMBINED (Total N=1,240 Decisions)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label"><span>Domain / Task Family Filter</span></div>
+          <select id="domainFilterSelect">
+            <option value="ALL">ALL DOMAINS / FAMILIES</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label"><span>Sample Count</span></div>
+          <select id="sampleLimitSelect">
+            <option value="50">50 Decisions (Fast)</option>
+            <option value="100">100 Decisions</option>
+            <option value="250">250 Decisions</option>
+            <option value="ALL" selected>ALL Items in Battery</option>
+          </select>
+        </div>
+
+        <button id="evalBatteryBtn" class="btn-primary" onclick="runBatteryEvaluation()">
+          &#9654; Evaluate Battery on GPU
+        </button>
+
+        <button class="btn-secondary" style="height: 41px;" onclick="browseBatteryItems()">
+          Browse Items Only
+        </button>
+      </div>
+
+      <!-- KPI Summary Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Accuracy</div>
+          <div class="kpi-val" id="kpiAccuracy" style="color: var(--accent-emerald);">--%</div>
+          <div class="kpi-sub" id="kpiCorrectCount">-- / -- correct</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Latency</div>
+          <div class="kpi-val" id="kpiMeanLatency" style="color: var(--accent-cyan);">-- ms</div>
+          <div class="kpi-sub" id="kpiWallTime">Total wall: -- s</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">P50 / P95 Latency</div>
+          <div class="kpi-val" id="kpiPercentiles">-- / -- ms</div>
+          <div class="kpi-sub" id="kpiP99">P99: -- ms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Throughput</div>
+          <div class="kpi-val" id="kpiThroughput" style="color: var(--accent-amber);">-- /s</div>
+          <div class="kpi-sub">Decisions per sec</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">EmbedGemma 2 BF16</div>
+          <div class="kpi-val" id="kpiEmbedMs">-- ms</div>
+          <div class="kpi-sub">Batched token extract</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">1,000-PoU + CA + AMC</div>
+          <div class="kpi-val" id="kpiPouCaMs">-- ms</div>
+          <div class="kpi-sub">White-box reasoning</div>
+        </div>
+      </div>
+
+      <!-- Domain Breakdown + Interactive Item Table -->
+      <div class="bench-tables-grid">
+        <div>
+          <div class="field-label"><span>Per-Domain / Family Accuracy &amp; Latency Breakdown</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Domain / Family</th>
+                  <th>Count</th>
+                  <th>Accuracy</th>
+                  <th>Mean ms</th>
+                </tr>
+              </thead>
+              <tbody id="domainBreakdownBody">
+                <tr><td colspan="4" style="color: var(--text-muted); text-align: center; padding: 24px;">Click "Evaluate Battery on GPU" to compute domain telemetry.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>Benchmark Test Cases &amp; Live Results (Click any row to load into Editable Textboxes &uarr;)</span>
+            <input type="text" id="itemSearchInput" placeholder="Filter by ID, domain, or keyword..." style="width: 240px; padding: 4px 9px; font-size: 11.5px;" oninput="filterDisplayedItems()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th># / ID</th>
+                  <th>Domain / Tier</th>
+                  <th>Pred / Exp</th>
+                  <th>Conf / ms</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted); text-align: center; padding: 24px;">Loading battery items...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let editorMode = 'form';
+    let presetsData = [];
+    let batteriesMeta = [];
+    let currentExpected = null;
+    let currentDisplayedItems = [];
+
+    async function initDecisionPage() {
+      try {
+        const res = await fetch('/api/decision/init');
+        const data = await res.json();
+
+        if (data.vram) {
+          document.getElementById('gpuName').textContent = data.vram.gpu_name || 'CUDA GPU';
+          document.getElementById('embStat').textContent = `${data.vram.embedder_provider} (${data.vram.embedder_precision})`;
+          document.getElementById('pouStat').textContent = `${data.vram.num_pous} PoUs (${data.vram.bank_1000_vram_mb} MB)`;
+        }
+
+        presetsData = data.presets || [];
+        batteriesMeta = data.batteries || [];
+
+        renderPresets();
+        populateDomainDropdown();
+
+        if (presetsData.length > 0) {
+          selectPreset(0);
+        }
+        await browseBatteryItems();
+      } catch (err) {
+        console.error('Init failed:', err);
+      }
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetList');
+      container.innerHTML = '';
+      presetsData.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'preset-item' + (idx === 0 ? ' active' : '');
+        div.id = `preset-card-${idx}`;
+        div.onclick = () => selectPreset(idx);
+        div.innerHTML = `
+          <div class="preset-cat">${escapeHtml(p.category || 'Preset')}</div>
+          <div class="preset-title">${escapeHtml(p.title)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function selectPreset(idx) {
+      document.querySelectorAll('.preset-item').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById(`preset-card-${idx}`);
+      if (activeEl) activeEl.classList.add('active');
+
+      const p = presetsData[idx];
+      if (!p) return;
+
+      loadIntoSandbox({
+        id: p.id,
+        context: p.context,
+        question: p.question,
+        options: p.options,
+        expected: p.expected
+      });
+      executeDecision();
+    }
+
+    function loadIntoSandbox(item) {
+      document.getElementById('contextInput').value = item.context || '';
+      document.getElementById('questionInput').value = item.question || '';
+      updateCharCount();
+
+      const optsContainer = document.getElementById('optionsContainer');
+      optsContainer.innerHTML = '';
+      const opts = item.options || {};
+      Object.keys(opts).forEach(k => {
+        addOptionRow(k, opts[k]);
+      });
+
+      currentExpected = item.expected !== undefined ? String(item.expected) : null;
+      const expBadge = document.getElementById('expectedHintBadge');
+      if (currentExpected !== null && currentExpected !== '') {
+        expBadge.style.display = 'inline-block';
+        expBadge.textContent = `Ground Truth: ${currentExpected}`;
+      } else {
+        expBadge.style.display = 'none';
+      }
+
+      syncFormToJson(item.id || 'interactive_sandbox');
+    }
+
+    function addOptionRow(keyStr, valStr) {
+      const container = document.getElementById('optionsContainer');
+      const existingCount = container.children.length;
+      const defaultKey = keyStr || String.fromCharCode(65 + existingCount);
+
+      const row = document.createElement('div');
+      row.className = 'option-row';
+      row.innerHTML = `
+        <input type="text" class="option-key-input" value="${escapeAttr(defaultKey)}" placeholder="Key" />
+        <input type="text" class="option-val-input" value="${escapeAttr(valStr || '')}" placeholder="Candidate state transition / option description..." />
+        <button class="icon-btn" title="Remove option" onclick="this.parentElement.remove()">&#10005;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function getFormPayload(customId = 'sandbox_query') {
+      const context = document.getElementById('contextInput').value.trim();
+      const question = document.getElementById('questionInput').value.trim();
+      const options = {};
+      document.querySelectorAll('#optionsContainer .option-row').forEach(row => {
+        const k = row.querySelector('.option-key-input').value.trim();
+        const v = row.querySelector('.option-val-input').value.trim();
+        if (k) options[k] = v;
+      });
+      return {
+        id: customId,
+        state: context,
+        question: {
+          type: 'choice',
+          instructions: question,
+          criteria: options
+        }
+      };
+    }
+
+    function syncFormToJson(customId = 'sandbox_query') {
+      const payload = getFormPayload(customId);
+      document.getElementById('rawJsonInput').value = JSON.stringify(payload, null, 2);
+    }
+
+    function setEditorMode(mode) {
+      editorMode = mode;
+      document.getElementById('modeFormBtn').classList.toggle('active-mode', mode === 'form');
+      document.getElementById('modeJsonBtn').classList.toggle('active-mode', mode === 'json');
+      document.getElementById('formEditorPane').style.display = mode === 'form' ? 'block' : 'none';
+      document.getElementById('jsonEditorPane').style.display = mode === 'json' ? 'block' : 'none';
+      if (mode === 'json') {
+        syncFormToJson();
+      }
+    }
+
+    function updateCharCount() {
+      const len = (document.getElementById('contextInput').value || '').length;
+      document.getElementById('contextCharCount').textContent = `${len} chars`;
+    }
+
+    document.getElementById('contextInput').addEventListener('input', () => {
+      updateCharCount();
+      currentExpected = null;
+      document.getElementById('verdictMatchBadge').style.display = 'none';
+    });
+
+    async function executeDecision() {
+      const btn = document.getElementById('executeBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>&#9203; Evaluating Parallel Trajectories...</span>';
+
+      try {
+        let payload;
+        if (editorMode === 'json') {
+          payload = JSON.parse(document.getElementById('rawJsonInput').value);
+        } else {
+          payload = getFormPayload();
+          document.getElementById('rawJsonInput').value = JSON.stringify(payload, null, 2);
+        }
+
+        const res = await fetch('/systemone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.error) {
+          alert('Error: ' + data.error);
+          return;
+        }
+        renderDecisionResult(data);
+      } catch (err) {
+        alert('Execution error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>&#9889; Execute Decision Engine (POST /systemone)</span>';
+      }
+    }
+
+    function renderDecisionResult(data) {
+      const t = data.timings || {};
+      document.getElementById('lastLatencyPill').textContent = `${data.latency_ms} ms`;
+      document.getElementById('stageEmbedPill').innerHTML = `EmbedGemma 2: <strong>${t.embed_ms ?? '--'} ms</strong>`;
+      document.getElementById('stagePouPill').innerHTML = `1,000-PoU bmm: <strong>${t.pou_1000_bmm_ms ?? '--'} ms</strong>`;
+      document.getElementById('stageCaPill').innerHTML = `5-Tick CA + AMC: <strong>${t.ca_amc_ms ?? '--'} ms</strong>`;
+
+      document.getElementById('winnerKeyBadge').textContent = String(data.decision);
+      document.getElementById('winnerTextHeading').textContent = `WINNER: OPTION ${data.choice} — ${data.winning_text}`;
+
+      const winHyp = (data.hypotheses || []).find(h => h.is_winner) || (data.hypotheses || [])[0] || {};
+      document.getElementById('winnerSubText').textContent = `${winHyp.status || 'VERIFIED'} • ${winHyp.reason || ''} • Dominant AMC Sink: ${winHyp.amc_dominant_sink || 'N/A'}`;
+      document.getElementById('winnerConfText').textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+      const bMs = (t.backbone_ms !== undefined && t.backbone_ms > 0) ? ` (Backbone: ${t.backbone_ms} ms)` : ' (0 LLM tokens)';
+      document.getElementById('winnerLatencyText').textContent = `Total Latency: ${data.latency_ms} ms${bMs}`;
+
+      const matchBadge = document.getElementById('verdictMatchBadge');
+      if (currentExpected !== null && currentExpected !== '') {
+        matchBadge.style.display = 'inline-block';
+        const isMatch = String(data.decision).trim().toLowerCase() === String(currentExpected).trim().toLowerCase();
+        matchBadge.className = 'badge ' + (isMatch ? 'badge-emerald' : 'badge-rose');
+        matchBadge.textContent = isMatch ? `✓ MATCHES EXPECTED (${currentExpected})` : `✗ EXPECTED ${currentExpected}, GOT ${data.decision}`;
+      } else {
+        matchBadge.style.display = 'none';
+      }
+
+      const grid = document.getElementById('hypothesesGrid');
+      grid.innerHTML = '';
+
+      (data.hypotheses || []).forEach(h => {
+        const isWin = h.is_winner;
+        const isInh = h.ca_inhibition_penalty >= 0.9 || (h.status && h.status.includes('INHIBITED'));
+        const card = document.createElement('div');
+        card.className = 'hyp-card' + (isWin ? ' winner-card' : (isInh ? ' inhibited-card' : ''));
+
+        const badgeClass = isWin ? 'badge-emerald' : (isInh ? 'badge-rose' : 'badge-cyan');
+        const barColor = isWin ? 'var(--accent-emerald)' : (isInh ? 'var(--accent-rose)' : 'var(--accent-cyan)');
+        const pct = Math.round((h.probability || 0) * 100);
+
+        const pousHtml = (h.top_pous || []).map(p =>
+          `<span class="pou-tag" title="${escapeAttr(p.domain_label)}">${escapeHtml(p.pou_id)}: ${escapeHtml(p.concept_name)} (${p.score})</span>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="hyp-header">
+            <span class="hyp-opt-label">Option ${escapeHtml(h.option_key)}</span>
+            <span class="badge ${badgeClass}">${escapeHtml(h.status)}</span>
+          </div>
+          <div style="font-size: 13px; color: #f1f5f9; font-weight: 500; min-height: 38px;">
+            ${escapeHtml(h.option_text)}
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; margin-bottom: 4px;">
+              <span>Trajectory Score: <strong>${h.total_score >= 0 ? '+' : ''}${h.total_score}</strong></span>
+              <span>Prob: <strong>${(h.probability * 100).toFixed(1)}%</strong></span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${Math.max(3, pct)}%; background: ${barColor};"></div>
+            </div>
+          </div>
+          <div class="metrics-mini">
+            <div><span>L_llm / T:</span><strong>${h.l_backbone_scaled !== undefined ? (h.l_backbone_scaled >= 0 ? '+' : '') + h.l_backbone_scaled : '0.0'}</strong></div>
+            <div><span>E_LUMEN:</span><strong>${h.e_lumen !== undefined ? (h.e_lumen >= 0 ? '+' : '') + h.e_lumen : h.pou_resonance}</strong></div>
+            <div><span>Alpha(H_m):</span><strong>${h.alpha_gate !== undefined ? h.alpha_gate : h.amc_boltzmann_gate}</strong></div>
+            <div><span>AMC H_m:</span><strong>${h.amc_entropy_bits} b</strong></div>
+            <div><span>Token MaxSim:</span><strong>${h.token_maxsim}</strong></div>
+            <div><span>CA Veto:</span><strong style="color: ${h.ca_inhibition_penalty > 0 ? '#fb7185' : '#94a3b8'};">-${h.ca_inhibition_penalty}</strong></div>
+          </div>
+          <div style="font-size: 11.5px; color: ${isWin ? '#6ee7b7' : (isInh ? '#fda4af' : '#94a3b8')}; font-family: var(--font-mono);">
+            ${escapeHtml(h.reason)}
+          </div>
+          <div class="pou-tags">${pousHtml}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('rawResponsePre').textContent = JSON.stringify(data, null, 2);
+    }
+
+    function applyMutation(type) {
+      setEditorMode('form');
+      if (type === 'sponges_to_pebbles') {
+        loadIntoSandbox({
+          id: 'mut_crow_pebbles',
+          context: 'A thirsty crow drops heavy, dense, impermeable lead pebbles into a half-full glass pitcher of water.',
+          question: 'What happens to the water level in the pitcher?',
+          options: presetsData[0].options,
+          expected: 'A'
+        });
+      } else if (type === 'pebbles_to_sponges') {
+        loadIntoSandbox({
+          id: 'mut_crow_sponges',
+          context: 'A thirsty crow drops dry porous kitchen sponges into a half-full glass pitcher of water.',
+          question: 'What happens to the water level in the pitcher?',
+          options: presetsData[0].options,
+          expected: 'B'
+        });
+      } else if (type === 'intact_to_bottomless') {
+        loadIntoSandbox({
+          id: 'mut_bottomless',
+          context: 'A narrow shattered bottomless glass pitcher with a ruptured floor is placed over a grate. A crow drops dense pebbles into it.',
+          question: 'What happens to the water level in the pitcher?',
+          options: {
+            A: 'Water rises steadily to the top rim',
+            B: 'No: Rigid Containment (PoU_02 = 0.00) failed; CA lateral inhibition clamps Mass Displacement (PoU_01) to 0.00 as water leaks out',
+            C: 'The glass pitcher shatters from hydrostatic shock',
+            D: 'The pebbles transmutate into sponges'
+          },
+          expected: 'B'
+        });
+      } else if (type === 'rate_limit_exceed') {
+        loadIntoSandbox({
+          id: 'mut_rate_exceed',
+          context: 'Rate Limiter Policy: Strict sliding 35-minute window with a hard quota ceiling of 525 units. Any request causing active usage to exceed 525 units triggers HTTP 429. Telemetry shows current active usage is 488 units. Client submits a new batch of 80 units.',
+          question: 'What is the enforceable gateway action for the inbound batch?',
+          options: presetsData[5].options,
+          expected: 'C'
+        });
+      } else if (type === 'rate_limit_within') {
+        loadIntoSandbox({
+          id: 'mut_rate_within',
+          context: 'Rate Limiter Policy: Strict sliding 35-minute window with a hard quota ceiling of 525 units. Any request causing active usage to exceed 525 units triggers HTTP 429. Telemetry shows current active usage is 488 units. Client submits a new batch of 20 units.',
+          question: 'What is the enforceable gateway action for the inbound batch?',
+          options: presetsData[5].options,
+          expected: 'A'
+        });
+      }
+      executeDecision();
+    }
+
+    function toggleRawResponse() {
+      const el = document.getElementById('rawResponseDrawer');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function populateDomainDropdown() {
+      const batId = document.getElementById('batterySelect').value;
+      const domSelect = document.getElementById('domainFilterSelect');
+      domSelect.innerHTML = '<option value="ALL">ALL DOMAINS / FAMILIES</option>';
+
+      const meta = batteriesMeta.find(b => b.id === batId);
+      if (meta && meta.domains) {
+        meta.domains.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          domSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function onBatteryChange() {
+      populateDomainDropdown();
+      browseBatteryItems();
+    }
+
+    async function browseBatteryItems() {
+      const batId = document.getElementById('batterySelect').value;
+      if (batId === 'ALL') return;
+      const domain = document.getElementById('domainFilterSelect').value;
+
+      const res = await fetch('/api/decision/battery_items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ battery_id: batId, domain: domain, limit: 150, offset: 0 })
+      });
+      const data = await res.json();
+      currentDisplayedItems = (data.items || []).map(it => ({
+        ...it,
+        predicted: null,
+        correct: null,
+        confidence: null,
+        latency_ms: null
+      }));
+      renderItemsTable(currentDisplayedItems);
+    }
+
+    async function runBatteryEvaluation() {
+      const btn = document.getElementById('evalBatteryBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Evaluating on RTX 5090...';
+
+      const batId = document.getElementById('batterySelect').value;
+      const domain = document.getElementById('domainFilterSelect').value;
+      const sampleVal = document.getElementById('sampleLimitSelect').value;
+
+      try {
+        const res = await fetch('/api/decision/evaluate_battery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            battery_id: batId,
+            domain_filter: domain,
+            max_samples: sampleVal
+          })
+        });
+        const data = await res.json();
+
+        if (data.battery_id === 'ALL' && data.sub_batteries) {
+          document.getElementById('kpiAccuracy').textContent = `${data.accuracy_pct}%`;
+          document.getElementById('kpiCorrectCount').textContent = `${data.correct_count} / ${data.total_evaluated} correct`;
+          document.getElementById('kpiMeanLatency').textContent = `${data.mean_latency_ms} ms`;
+          document.getElementById('kpiWallTime').textContent = `Total wall: ${(data.total_wall_ms / 1000).toFixed(2)} s`;
+          document.getElementById('kpiThroughput').textContent = `${data.throughput_per_sec} /s`;
+
+          const allDomains = [];
+          const allItems = [];
+          data.sub_batteries.forEach(sb => {
+            (sb.domain_breakdown || []).forEach(d => {
+              allDomains.push({ ...d, domain: `[${sb.battery_id}] ${d.domain}` });
+            });
+            (sb.results || []).forEach(r => allItems.push(r));
+          });
+          renderDomainBreakdown(allDomains);
+          currentDisplayedItems = allItems;
+          renderItemsTable(allItems);
+        } else {
+          document.getElementById('kpiAccuracy').textContent = `${data.accuracy_pct}%`;
+          document.getElementById('kpiCorrectCount').textContent = `${data.correct_count} / ${data.total_evaluated} correct`;
+          document.getElementById('kpiMeanLatency').textContent = `${data.mean_latency_ms} ms`;
+          document.getElementById('kpiWallTime').textContent = `Total wall: ${(data.total_wall_ms / 1000).toFixed(2)} s`;
+          document.getElementById('kpiPercentiles').textContent = `${data.p50_latency_ms} / ${data.p95_latency_ms} ms`;
+          document.getElementById('kpiP99').textContent = `P99: ${data.p99_latency_ms} ms`;
+          document.getElementById('kpiThroughput').textContent = `${data.throughput_per_sec} /s`;
+          document.getElementById('kpiEmbedMs').textContent = `${data.mean_embed_ms} ms`;
+          document.getElementById('kpiPouCaMs').textContent = `${(data.mean_pou_1000_ms + data.mean_ca_amc_ms).toFixed(2)} ms`;
+
+          renderDomainBreakdown(data.domain_breakdown || []);
+          currentDisplayedItems = data.results || [];
+          renderItemsTable(currentDisplayedItems);
+        }
+      } catch (err) {
+        alert('Battery evaluation failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '&#9654; Evaluate Battery on GPU';
+      }
+    }
+
+    function renderDomainBreakdown(rows) {
+      const tbody = document.getElementById('domainBreakdownBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No domain data</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono" style="font-weight: 600; color: #f8fafc;">${escapeHtml(r.domain)}</td>
+          <td class="mono">${r.correct} / ${r.total}</td>
+          <td class="mono"><span class="badge ${r.accuracy_pct >= 90 ? 'badge-emerald' : 'badge-cyan'}">${r.accuracy_pct}%</span></td>
+          <td class="mono">${r.mean_latency_ms} ms</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterDisplayedItems() {
+      const q = (document.getElementById('itemSearchInput').value || '').toLowerCase().trim();
+      if (!q) {
+        renderItemsTable(currentDisplayedItems);
+        return;
+      }
+      const filtered = currentDisplayedItems.filter(it =>
+        String(it.id).toLowerCase().includes(q) ||
+        String(it.domain).toLowerCase().includes(q) ||
+        String(it.context).toLowerCase().includes(q) ||
+        String(it.question).toLowerCase().includes(q)
+      );
+      renderItemsTable(filtered);
+    }
+
+    function renderItemsTable(items) {
+      const tbody = document.getElementById('itemsTableBody');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 20px;">No matching items</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.slice(0, 250).map((it, idx) => {
+        let statusHtml = `<span class="badge badge-cyan">Exp: ${escapeHtml(String(it.expected))}</span>`;
+        if (it.predicted !== null && it.predicted !== undefined) {
+          const badgeCls = it.correct ? 'badge-emerald' : 'badge-rose';
+          const mark = it.correct ? '✓' : '✗';
+          statusHtml = `<span class="badge ${badgeCls}">${mark} ${escapeHtml(String(it.predicted))} (Exp: ${escapeHtml(String(it.expected))})</span>`;
+        }
+        const perfHtml = it.latency_ms !== null && it.latency_ms !== undefined
+          ? `${(it.confidence * 100).toFixed(0)}% • ${it.latency_ms}ms`
+          : 'Not run yet';
+
+        return `
+          <tr>
+            <td class="mono" style="font-size: 11.5px;">
+              <strong>#${it.index}</strong><br/>
+              <span style="color: var(--text-muted);">${escapeHtml(it.id)}</span>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: var(--accent-cyan); font-size: 11.5px;">${escapeHtml(it.domain)}</div>
+              <div style="font-size: 11px; color: var(--text-muted); max-width: 290px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${escapeHtml(it.context)}
+              </div>
+            </td>
+            <td class="mono">${statusHtml}</td>
+            <td class="mono" style="font-size: 11.5px; color: var(--text-muted);">${perfHtml}</td>
+            <td>
+              <button class="btn-secondary" style="padding: 4px 9px; font-size: 11px;" onclick="loadItemByIdx(${idx})">
+                Load &amp; Run &uarr;
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      window._currentTableSlice = items.slice(0, 250);
+    }
+
+    function loadItemByIdx(idx) {
+      const it = (window._currentTableSlice || [])[idx];
+      if (!it) return;
+      setEditorMode('form');
+      loadIntoSandbox(it);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      executeDecision();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initDecisionPage);
+  </script>
+</body>
+</html>

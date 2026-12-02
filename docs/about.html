@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Project LUMEN — White-Box Concept-Bottleneck Reasoning Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07080c;
+      --bg-panel: #0d1018;
+      --bg-card: #121624;
+      --bg-card-alt: #171c2e;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-bright: rgba(148, 163, 184, 0.32);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #00f2fe;
+      --cyan-soft: rgba(0, 242, 254, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --violet: #a855f7;
+      --violet-soft: rgba(168, 85, 247, 0.15);
+      --scrollbar-track: #0d1018;
+      --scrollbar-thumb: #334155;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 16px;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+      *::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      z-index: 250;
+      padding: 0.65rem 1rem;
+      border-radius: 0.6rem;
+      background: var(--cyan);
+      color: #041017;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, [tabindex="0"]):focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(900px 520px at 8% -5%, rgba(0, 242, 254, 0.12), transparent 65%),
+        radial-gradient(850px 520px at 95% 15%, rgba(168, 85, 247, 0.12), transparent 65%),
+        radial-gradient(900px 540px at 50% 100%, rgba(16, 185, 129, 0.08), transparent 65%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      padding-bottom: 80px;
+    }
+
+    /* Scroll Progress Indicator (modern-web-guidance: scroll-progress-indicator) */
+    #scroll-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--emerald));
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        #scroll-progress {
+          animation: grow-progress auto linear;
+          animation-timeline: scroll();
+        }
+      }
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      background: rgba(7, 8, 12, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-orb {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #22d3ee, #0284c7 60%, #1e1b4b);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+    }
+
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .chapter-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chapter-nav a:hover,
+    .chapter-nav a:focus-visible {
+      color: #fff;
+      background: var(--bg-card);
+      border-color: var(--border-bright);
+      outline: none;
+    }
+
+    .tour-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: var(--cyan);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    }
+
+    .btn.is-active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: #67e8f9;
+    }
+
+    /* Layout Container */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      line-height: 1.15;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      max-width: 720px;
+      margin: 0 auto 30px;
+      font-size: 1.12rem;
+      color: var(--text-muted);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .stat-card {
+      background: linear-gradient(180deg, rgba(23, 28, 46, 0.78), rgba(13, 16, 24, 0.92));
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      text-align: left;
+      box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.8);
+    }
+
+    .stat-card:nth-child(2) { border-top-color: var(--violet); }
+    .stat-card:nth-child(3) { border-top-color: var(--amber); }
+    .stat-card:nth-child(4) { border-top-color: var(--emerald); }
+
+    .stat-card .stat-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Step Sections */
+    .step-section {
+      margin-top: 56px;
+      background: linear-gradient(180deg, rgba(18, 22, 36, 0.75), rgba(13, 16, 24, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(22px, 4vw, 38px);
+      position: relative;
+      scroll-margin-top: 84px;
+      box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.8);
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .badge-cyan { background: var(--cyan-soft); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.35); }
+    .badge-violet { background: var(--violet-soft); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35); }
+    .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-emerald { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-rose { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .step-section h2 {
+      font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+      color: #f8fafc;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .step-intro {
+      font-size: 1.04rem;
+      color: var(--text-main);
+      max-width: 820px;
+      margin-bottom: 22px;
+    }
+
+    .analogy-box {
+      background: rgba(6, 182, 212, 0.07);
+      border-left: 4px solid var(--cyan);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+      color: #cbd5e1;
+    }
+
+    .analogy-box strong {
+      color: #67e8f9;
+    }
+
+    /* Interactive Stage Box */
+    .stage-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .controls-label {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    /* Step 1 Pipeline SVG wrapper */
+    .svg-frame {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Step 2: 1000 PoUs Matrix */
+    .pou-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .pou-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pou-grid-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .tier-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .tier-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .pou-matrix {
+      display: grid;
+      grid-template-columns: repeat(40, 1fr);
+      gap: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .pou-matrix {
+        grid-template-columns: repeat(25, 1fr);
+      }
+    }
+
+    .pou-cell {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: #172238;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .pou-cell.t1 { background: #16243d; }
+    .pou-cell.t2 { background: #19223a; }
+    .pou-cell.t3 { background: #1a1f36; }
+
+    .pou-cell.lit-high {
+      background: #22d3ee;
+      box-shadow: 0 0 6px rgba(34, 211, 238, 0.8);
+    }
+
+    .pou-cell.lit-mid {
+      background: #38bdf8;
+      opacity: 0.7;
+    }
+
+    .pou-cell.lit-warn {
+      background: #f43f5e;
+      box-shadow: 0 0 6px rgba(244, 63, 94, 0.85);
+    }
+
+    .pou-cell.lit-cartridge {
+      background: #facc15;
+      box-shadow: 0 0 7px rgba(250, 204, 21, 0.9);
+    }
+
+    .pou-inspector {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .pou-inspector h3 {
+      font-size: 1rem;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .pou-inspector p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .switch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .switch-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .switch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .switch-bar-bg {
+      height: 8px;
+      background: #09101d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .switch-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* Step 3: 5-Tick CA Lattice */
+    .ca-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .ca-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tick-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tick-pill[aria-pressed="true"] {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: #ddd6fe;
+      font-weight: 700;
+    }
+
+    .ca-log {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .ca-log-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .ca-log p {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .ca-mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Step 4: Tabs (modern-web-guidance: tabs) */
+    .tabs-container {
+      margin-top: 12px;
+    }
+
+    .tablist-scroll {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    [role="tab"]:hover {
+      color: #f8fafc;
+    }
+
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: -2px;
+      border-radius: 6px;
+    }
+
+    /* Style selected tab from aria-selected with border-block-end on ::after (no dimension change, forced-colors safe) */
+    [role="tab"][aria-selected="true"] {
+      color: #67e8f9;
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 3px solid var(--cyan);
+    }
+
+    /* Note: No padding/border/background on [role="tabpanel"] itself because of hidden="until-found" */
+    [role="tabpanel"] {
+      outline: none;
+    }
+
+    .tabpanel-inner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .tabpanel-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* Step 5: Fusion Calculator */
+    .fusion-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .fusion-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .formula-chip {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .slider-group {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .fusion-bars {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .choice-card.winner {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .choice-card.vetoed {
+      border-color: var(--rose);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .choice-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .choice-breakdown {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Step 6: Benefits Grid */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .benefit-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .benefit-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .benefit-card h3 {
+      font-size: 1.05rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .benefit-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Tour highlight ring */
+    .tour-focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.3);
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 48px auto 0;
+      padding: 20px 24px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* Responsive Accessible Table (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      background: var(--bg-panel);
+      container-type: inline-size;
+      margin-bottom: 22px;
+    }
+
+    .table-wrapper table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .table-wrapper caption {
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrapper thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .table-wrapper thead th {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-bright);
+      white-space: nowrap;
+    }
+
+    .table-wrapper tbody th,
+    .table-wrapper tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .table-wrapper tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg-panel);
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .table-wrapper tbody tr:last-child th,
+    .table-wrapper tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    @container (width < 680px) {
+      .table-wrapper table,
+      .table-wrapper thead,
+      .table-wrapper tbody,
+      .table-wrapper tr,
+      .table-wrapper th,
+      .table-wrapper td {
+        display: block;
+      }
+
+      .table-wrapper thead {
+        display: none;
+      }
+
+      .table-wrapper tbody tr {
+        margin: 12px;
+        border: 1px solid var(--border-bright);
+        border-radius: 12px;
+        background: var(--bg-card);
+        overflow: hidden;
+      }
+
+      .table-wrapper tbody th {
+        position: static;
+        background: var(--bg-card-alt);
+        border-bottom: 1px solid var(--border);
+        white-space: normal;
+      }
+
+      .table-wrapper tbody td {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .table-wrapper table {
+        --label-2: "Stockfish MLE Elo";
+        --label-3: "Total (300g)";
+        --label-4: "vs SF 2600";
+        --label-5: "vs SF 2800";
+        --label-6: "vs SF 3000";
+        --label-7: "Avg BT4 Evals/Move";
+      }
+
+      .table-wrapper td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--text-muted); }
+      .table-wrapper td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--text-muted); }
+      .table-wrapper td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--text-muted); }
+      .table-wrapper td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--text-muted); }
+      .table-wrapper td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; color: var(--text-muted); }
+      .table-wrapper td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; color: var(--text-muted); }
+    }
+
+    /* Cartridge Catalog & Code Cards */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .catalog-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .catalog-card h3 {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .catalog-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .code-card {
+      background: #0a0d14;
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      min-block-size: 32px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Animated flow pulse on SVG paths (only when motion is allowed) */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -24; }
+      }
+      .flow-line {
+        stroke-dasharray: 6 6;
+        animation: dashFlow 1.4s linear infinite;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#main-content" class="brand">
+        <div class="brand-orb" aria-hidden="true">L</div>
+        <div class="brand-text">
+          <strong>Project LUMEN</strong>
+          <span>White-Box Invariant Engine</span>
+        </div>
+      </a>
+
+      <nav class="chapter-nav" aria-label="Primary">
+        <a href="#step-1">1. Input</a>
+        <a href="#step-2">2. 1,000 PoUs</a>
+        <a href="#step-3">3. 5-Tick CA</a>
+        <a href="#step-4">4. Cartridges</a>
+        <a href="#step-5">5. Gemma 4</a>
+        <a href="#accomplishments">Milestones</a>
+        <a href="#cartridges-catalog">10 Cartridges</a>
+        <a href="#quickstart">Quick Start</a>
+      </nav>
+
+      <div class="tour-controls">
+        <button type="button" id="tour-toggle" class="btn btn-primary">
+          <span aria-hidden="true">&#9654;</span> Play Walkthrough
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="sr-status" class="visually-hidden" aria-live="polite"></div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">White-Box Concept-Bottleneck Engine &bull; No PhD Required</div>
+      <h1 id="main-content" tabindex="-1">How <span class="highlight">LUMEN</span> Gives AI a Fact-Checking Brain</h1>
+      <p class="lead">
+        Normal AI chatbots guess the next word by gut feeling. <strong>Project LUMEN</strong> pairs
+        <strong>Gemma 4 26B A4B</strong> with <strong>1,000 verifiable PoU rule-checkers</strong>,
+        <strong>5-tick Cellular Automata vetoes</strong>, and <strong>10 hot-swappable skill cartridges</strong>
+        on Hugging Face (<code>solvingSteve/LUMEN</code>)—in under 2 milliseconds.
+      </p>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-num" style="color: var(--cyan);">1,000 PoUs</div>
+          <div class="stat-label"><strong>Batched BF16 Bank</strong> (<code>pou_bank_1000.safetensors</code>) running in &lt; 2.0 ms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color: var(--violet);">3069+ Elo</div>
+          <div class="stat-label"><strong>Chess Blindspots</strong> defeated Stockfish <code>UCI_Elo 3000</code> in 900-game gauntlet</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color: var(--amber);">10 Packs</div>
+          <div class="stat-label"><strong>Domain Cartridges</strong> hosted on Hugging Face (<code>solvingSteve/LUMEN</code>)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color: var(--emerald);">90.83% Acc</div>
+          <div class="stat-label"><strong>Gevva0 Tier 1 Fusion</strong> on JevBench v1.6.1 (<code>0.0509</code> ECE) &amp; <code>65.89</code> DI 0.3</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: INPUT & CONTEXT -->
+    <section id="step-1" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-cyan">Step 1 of 6</span>
+        <h2>Turning Words &amp; Game States into a Meaning Map</h2>
+      </div>
+      <p class="step-intro">
+        Before LUMEN can check any rules, it needs to read the situation. Whether you ask a science question
+        or feed it a live frame from Pac-Man, an encoder called <strong>EmbeddingGemma 2</strong> turns every
+        word or clue into a list of numbers (called <em>tokens</em>) that capture meaning.
+      </p>
+      <div class="analogy-box">
+        <strong>Think of it like a radar scan:</strong> Instead of reading one word at a time from left to right,
+        LUMEN turns the whole scene into a 3D map of clues. All 1,000 rule-checkers look at that map at the exact same instant!
+      </div>
+
+      <div class="stage-box">
+        <div class="svg-frame">
+          <svg viewBox="0 0 920 220" role="img" aria-label="Diagram showing Input text turning into EmbeddingGemma tokens and fanning out to 1000 PoUs and Gemma 4 26B A4B">
+            <defs>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4" />
+              </marker>
+              <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b5cf6" />
+              </marker>
+            </defs>
+
+            <!-- Box 1: Input -->
+            <rect x="16" y="48" width="195" height="124" rx="14" fill="#0d1424" stroke="#2e4775" stroke-width="2" />
+            <text x="113" y="82" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="700" font-family="monospace">1. INPUT / CONTEXT</text>
+            <text x="113" y="108" text-anchor="middle" fill="#e2e8f0" font-size="13">"Ghost 1 tile UP,</text>
+            <text x="113" y="128" text-anchor="middle" fill="#e2e8f0" font-size="13">no power pellet,</text>
+            <text x="113" y="148" text-anchor="middle" fill="#e2e8f0" font-size="13">dots path LEFT"</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="215" y1="110" x2="275" y2="110" stroke="#06b6d4" stroke-width="2.5" class="flow-line" marker-end="url(#arrow-cyan)" />
+
+            <!-- Box 2: EmbeddingGemma 2 -->
+            <rect x="282" y="48" width="205" height="124" rx="14" fill="#0d1424" stroke="#06b6d4" stroke-width="2" />
+            <text x="384" y="82" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="700" font-family="monospace">2. MEANING TOKENS</text>
+            <text x="384" y="106" text-anchor="middle" fill="#cbd5e1" font-size="12">EmbeddingGemma 2</text>
+            <!-- Mini token bars -->
+            <rect x="308" y="122" width="32" height="28" rx="5" fill="#164e63" stroke="#22d3ee" />
+            <rect x="348" y="122" width="32" height="28" rx="5" fill="#164e63" stroke="#22d3ee" />
+            <rect x="388" y="122" width="32" height="28" rx="5" fill="#164e63" stroke="#22d3ee" />
+            <rect x="428" y="122" width="32" height="28" rx="5" fill="#164e63" stroke="#22d3ee" />
+            <text x="324" y="140" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="monospace">T1</text>
+            <text x="364" y="140" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="monospace">T2</text>
+            <text x="404" y="140" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="monospace">T3</text>
+            <text x="444" y="140" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="monospace">T4</text>
+
+            <!-- Split Arrows -->
+            <path d="M 490 95 C 535 95, 535 55, 585 55" fill="none" stroke="#06b6d4" stroke-width="2.5" class="flow-line" marker-end="url(#arrow-cyan)" />
+            <path d="M 490 125 C 535 125, 535 165, 585 165" fill="none" stroke="#8b5cf6" stroke-width="2.5" class="flow-line" marker-end="url(#arrow-violet)" />
+
+            <!-- Box 3A: 1000 PoUs -->
+            <rect x="592" y="18" width="310" height="78" rx="14" fill="#131c31" stroke="#06b6d4" stroke-width="2" />
+            <text x="747" y="47" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="700">LUMEN White-Box Brain</text>
+            <text x="747" y="70" text-anchor="middle" fill="#cbd5e1" font-size="12.5">1,000 PoUs + Active Cartridge (&lt; 2 ms)</text>
+
+            <!-- Box 3B: Gemma 4 -->
+            <rect x="592" y="124" width="310" height="78" rx="14" fill="#131c31" stroke="#8b5cf6" stroke-width="2" />
+            <text x="747" y="153" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="700">Gemma 4 26B A4B Backbone</text>
+            <text x="747" y="176" text-anchor="middle" fill="#cbd5e1" font-size="12.5">Scored Heads rate candidate choices</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: 1,000 POUs -->
+    <section id="step-2" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-cyan">Step 2 of 6</span>
+        <h2>1,000 PoUs: The "Dimmer Switch" Brain</h2>
+      </div>
+      <p class="step-intro">
+        A <strong>PoU (Point of Understanding)</strong> is a tiny neural sensor trained to look for one specific idea—like
+        <em>"Is the container sealed?"</em> or <em>"Is a ghost right above me?"</em>.
+        LUMEN packs <strong>1,000 PoUs</strong> organized from Pre-K physics all the way to Grade 12 logic.
+      </p>
+      <div class="analogy-box">
+        <strong>Think of a giant soundboard with 1,000 dimmer switches:</strong> Each switch slides from
+        <strong>0.00 (OFF)</strong> to <strong>1.00 (FULL ON)</strong>. Click a scenario below to watch which
+        clusters out of all 1,000 PoUs light up!
+      </div>
+
+      <div class="stage-box">
+        <div class="controls-row">
+          <span class="controls-label">Pick Input Scenario:</span>
+          <button type="button" class="btn is-active" data-pou-preset="jar">Broken Jar + Water</button>
+          <button type="button" class="btn" data-pou-preset="pacman">Pac-Man: Ghost 1 Tile Up!</button>
+          <button type="button" class="btn" data-pou-preset="washer">Washer Door Open</button>
+          <button type="button" class="btn" data-pou-preset="cups">Swapping 3 Cups</button>
+        </div>
+
+        <div class="pou-layout">
+          <div class="pou-grid-wrap">
+            <div class="tier-legend">
+              <span><i class="dot-swatch" style="background:#22d3ee;"></i> Lit PoU (Active)</span>
+              <span><i class="dot-swatch" style="background:#f43f5e;"></i> Broken / Hazard</span>
+              <span><i class="dot-swatch" style="background:#facc15;"></i> Cartridge PoU</span>
+              <span><i class="dot-swatch" style="background:#172238; border:1px solid #314b7a;"></i> Quiet</span>
+            </div>
+            <div id="pou-matrix" class="pou-matrix" aria-label="1000 PoU activation grid"></div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-dim); font-family:var(--font-mono); margin-top:8px;">
+              <span>PoU 1–50: Pre-K–G3 Physics</span>
+              <span>PoU 51–300: G4–G8 Mechanics</span>
+              <span>PoU 301–1000: G9–G12 Logic</span>
+            </div>
+          </div>
+
+          <div class="pou-inspector">
+            <h3 id="pou-scene-title">Scenario: Broken Jar + Water</h3>
+            <p id="pou-scene-desc">
+              You pour water into a jar that has a cracked, broken bottom. Watch which switches fire:
+            </p>
+            <div id="pou-switch-list" class="switch-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: 5-TICK CELLULAR AUTOMATA -->
+    <section id="step-3" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-violet">Step 3 of 6</span>
+        <h2>The 5-Tick Cellular Automata: 5 Rounds of Fact-Checking</h2>
+      </div>
+      <p class="step-intro">
+        In Step 2, two switches might disagree! For example, the <em>"Water Rises"</em> switch might flicker ON (0.95)
+        just because the prompt mentions water and a jar—even though the <em>"Jar Intact"</em> switch is OFF (0.05).
+        Before LUMEN speaks, the switches talk to their neighbors for <strong>5 quick ticks</strong>.
+      </p>
+      <div class="analogy-box">
+        <strong>The Golden Rule of Neighbors:</strong> A Cellular Automaton (CA) is just a grid of cells following simple neighbor rules.
+        Here, the rule is: <em>"If a basic requirement is broken, shut down every idea that depends on it!"</em>
+        Water cannot rise inside a shattered jar—so in 5 ticks, the impossible switch gets clamped to <strong>0.00</strong>.
+      </div>
+
+      <div class="stage-box">
+        <div class="controls-row">
+          <span class="controls-label">CA Mind Loop:</span>
+          <div class="tick-pills" role="group" aria-label="Select CA tick">
+            <button type="button" class="tick-pill" data-tick="0" aria-pressed="true">Tick 0 (Raw)</button>
+            <button type="button" class="tick-pill" data-tick="1" aria-pressed="false">Tick 1</button>
+            <button type="button" class="tick-pill" data-tick="2" aria-pressed="false">Tick 2</button>
+            <button type="button" class="tick-pill" data-tick="3" aria-pressed="false">Tick 3</button>
+            <button type="button" class="tick-pill" data-tick="4" aria-pressed="false">Tick 4</button>
+            <button type="button" class="tick-pill" data-tick="5" aria-pressed="false">Tick 5 (Locked)</button>
+          </div>
+          <button type="button" id="ca-run-btn" class="btn" style="margin-left:auto;">&#9654; Step Through 5 Ticks</button>
+        </div>
+
+        <div class="ca-grid">
+          <div class="svg-frame">
+            <svg viewBox="0 0 460 250" role="img" aria-label="Cellular Automata lateral inhibition graph">
+              <defs>
+                <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                </marker>
+              </defs>
+
+              <!-- Node A: Containment (Broken) -->
+              <rect id="ca-node-a" x="24" y="34" width="165" height="74" rx="12" fill="#1f1220" stroke="#f43f5e" stroke-width="2.5" />
+              <text x="106" y="60" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700" font-family="monospace">PoU_02: Jar Intact</text>
+              <text id="ca-val-a" x="106" y="88" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="monospace">0.05 (BROKEN)</text>
+
+              <!-- Inhibitory Link -->
+              <line id="ca-inhibit-line" x1="194" y1="71" x2="262" y2="71" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#arrow-red)" />
+              <text x="228" y="56" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700" font-family="monospace">VETO (-1.0)</text>
+
+              <!-- Node B: Displacement -->
+              <rect id="ca-node-b" x="270" y="34" width="165" height="74" rx="12" fill="#131c31" stroke="#22d3ee" stroke-width="2.5" />
+              <text x="352" y="60" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700" font-family="monospace">PoU_01: Water Rises</text>
+              <text id="ca-val-b" x="352" y="88" text-anchor="middle" fill="#22d3ee" font-size="18" font-weight="800" font-family="monospace">0.95</text>
+
+              <!-- Node C: Gravity -->
+              <rect id="ca-node-c" x="145" y="148" width="170" height="74" rx="12" fill="#0f2422" stroke="#10b981" stroke-width="2.5" />
+              <text x="230" y="174" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700" font-family="monospace">PoU_03: Gravity Pull</text>
+              <text id="ca-val-c" x="230" y="202" text-anchor="middle" fill="#34d399" font-size="18" font-weight="800" font-family="monospace">0.88</text>
+            </svg>
+          </div>
+
+          <div class="ca-log">
+            <div class="ca-log-title" id="ca-tick-title">Tick 0: Initial Raw Scores</div>
+            <p id="ca-tick-desc">
+              Right after reading the text, <strong>Water Rises</strong> mistakenly reads <strong>0.95</strong>.
+              Meanwhile, <strong>Jar Intact</strong> is only <strong>0.05</strong> (broken!). Click Tick 1 to see the CA react.
+            </p>
+            <div class="ca-mini-bars" id="ca-mini-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: CARTRIDGES & SPACE-WEIGHT PROGRAMMING -->
+    <section id="step-4" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-amber">Step 4 of 6</span>
+        <h2>Modular Cartridges &amp; Space-Weight Programming</h2>
+      </div>
+      <p class="step-intro">
+        What if you want LUMEN to master a brand-new topic—like hospital rules, a robot arm, or playing <strong>Pac-Man</strong>?
+        Instead of pasting a 50-page manual into every prompt (slow and forgetful!), LUMEN uses
+        <strong>Space-Weight Programming</strong> to compile a document into a tiny, plug-and-play <strong>Cartridge</strong> (~24 MB).
+      </p>
+      <div class="analogy-box">
+        <strong>Just like a retro game console:</strong> Plug in the <strong>Pac-Man Cartridge</strong>, and LUMEN instantly snaps in
+        12 specialized PoU rules (like <em>"Never walk toward a non-blue ghost within 2 tiles"</em> and <em>"Don't enter dead-end pincers"</em>).
+        Unplug it, and the base brain stays clean!
+      </div>
+
+      <div class="stage-box">
+        <div class="tabs-container">
+          <div class="tablist-scroll" role="tablist" aria-label="Pac-Man Cartridge Comparison">
+            <button type="button" role="tab" id="tab-no-cart" aria-selected="true">
+              Without Cartridge (Level 3 Cap)
+            </button>
+            <button type="button" role="tab" id="tab-with-cart" aria-selected="false">
+              With Pac-Man Cartridge (Passes Level 13+)
+            </button>
+            <button type="button" role="tab" id="tab-how-built" aria-selected="false">
+              How a Document Becomes a Cartridge
+            </button>
+          </div>
+
+          <!-- Panel 1: Visible by default -->
+          <div role="tabpanel" id="panel-no-cart" aria-labelledby="tab-no-cart" tabindex="0">
+            <div class="tabpanel-inner">
+              <div>
+                <span class="score-pill" style="background:var(--rose-soft); color:#fda4af; border:1px solid rgba(244,63,94,0.4);">
+                  Result: Gets stuck at Level 3
+                </span>
+                <h3 style="color:#f8fafc; margin-bottom:8px;">General Intuition Isn't Enough for Fast Mazes</h3>
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:12px;">
+                  Without a cartridge, the AI relies on general word guessing. In Level 1 and 2, ghosts are slow enough
+                  that guessing works. By <strong>Level 3</strong>, ghosts speed up and coordinate pincers:
+                </p>
+                <ul style="padding-left:18px; color:#cbd5e1; font-size:0.93rem; display:grid; gap:6px;">
+                  <li>It sees dots nearby and steps into a <strong>dead-end corridor</strong> while Blinky blocks the exit.</li>
+                  <li>It oscillates back and forth (<em>ping-ponging</em>) between two tiles until trapped.</li>
+                  <li>It forgets whether a Power Pellet timer is about to expire.</li>
+                </ul>
+              </div>
+              <div class="svg-frame">
+                <svg viewBox="0 0 320 220" role="img" aria-label="Pac-Man trapped in a dead end without cartridge">
+                  <rect x="8" y="8" width="304" height="204" rx="12" fill="#070b14" stroke="#1e2d4a" stroke-width="2" />
+                  <!-- Maze walls -->
+                  <rect x="30" y="30" width="260" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="30" y="174" width="260" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="30" y="46" width="16" height="128" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="130" y="96" width="160" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <!-- Dots -->
+                  <circle cx="80" cy="72" r="4" fill="#fde68a" />
+                  <circle cx="110" cy="72" r="4" fill="#fde68a" />
+                  <!-- Pac-Man -->
+                  <path d="M 90 140 L 106 130 A 16 16 0 1 0 106 150 Z" fill="#facc15" />
+                  <!-- Ghost blocking exit -->
+                  <path d="M 190 152 L 190 132 A 14 14 0 0 1 218 132 L 218 152 L 211 146 L 204 152 L 197 146 Z" fill="#f43f5e" />
+                  <circle cx="199" cy="132" r="3" fill="#fff" />
+                  <circle cx="209" cy="132" r="3" fill="#fff" />
+                  <!-- Bad path arrow -->
+                  <path d="M 114 140 L 178 140" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5 4" />
+                  <text x="160" y="205" text-anchor="middle" fill="#fda4af" font-size="11" font-family="monospace">TRAP! Walked toward ghost (Lvl 3)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Hidden until selected, searchable via hidden="until-found" -->
+          <div role="tabpanel" id="panel-with-cart" aria-labelledby="tab-with-cart" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div>
+                <span class="score-pill" style="background:var(--emerald-soft); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);">
+                  Result: Passes Level 13+!
+                </span>
+                <h3 style="color:#f8fafc; margin-bottom:8px;">12 Space-Weighted PoUs Enforce Optimal Survival</h3>
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:12px;">
+                  With <code>PacMan_Strategy</code> snapped in, LUMEN checks 12 tactical laws in parallel before every single move:
+                </p>
+                <ul style="padding-left:18px; color:#cbd5e1; font-size:0.93rem; display:grid; gap:6px;">
+                  <li><strong>Threat Clamps (PoU 1–4):</strong> Any direction with a ghost &lt; 2 tiles away gets instantly vetoed (0.00).</li>
+                  <li><strong>Dead-End Pincer Veto (PoU 5):</strong> Refuses corridors where a ghost can reach the exit before Pac-Man.</li>
+                  <li><strong>Polarity Flip (PoU 6):</strong> When ghosts turn blue, flips from <em>flee</em> to <em>hunt</em>!</li>
+                </ul>
+              </div>
+              <div class="svg-frame">
+                <svg viewBox="0 0 320 220" role="img" aria-label="Pac-Man safely escaping upward using cartridge veto">
+                  <rect x="8" y="8" width="304" height="204" rx="12" fill="#070b14" stroke="#10b981" stroke-width="2" />
+                  <!-- Maze walls -->
+                  <rect x="30" y="30" width="260" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="30" y="174" width="260" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="30" y="46" width="16" height="128" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <rect x="130" y="96" width="160" height="16" rx="4" fill="#1d4ed8" opacity="0.65" />
+                  <!-- Dots -->
+                  <circle cx="90" cy="72" r="4" fill="#fde68a" />
+                  <circle cx="130" cy="72" r="4" fill="#fde68a" />
+                  <circle cx="170" cy="72" r="4" fill="#fde68a" />
+                  <!-- Pac-Man -->
+                  <path d="M 90 140 L 80 124 A 16 16 0 1 0 100 124 Z" fill="#facc15" />
+                  <!-- Ghost -->
+                  <path d="M 190 152 L 190 132 A 14 14 0 0 1 218 132 L 218 152 L 211 146 L 204 152 L 197 146 Z" fill="#f43f5e" />
+                  <circle cx="199" cy="132" r="3" fill="#fff" />
+                  <circle cx="209" cy="132" r="3" fill="#fff" />
+                  <!-- Veto X on Right -->
+                  <text x="150" y="145" text-anchor="middle" fill="#f43f5e" font-size="14" font-weight="800" font-family="monospace">X VETO</text>
+                  <!-- Safe path UP -->
+                  <path d="M 90 116 L 90 72 L 175 72" fill="none" stroke="#10b981" stroke-width="3.5" />
+                  <text x="160" y="205" text-anchor="middle" fill="#6ee7b7" font-size="11" font-family="monospace">SAFE ESCAPE! Clears Level 13+</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Space-Weight Programming -->
+          <div role="tabpanel" id="panel-how-built" aria-labelledby="tab-how-built" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div>
+                <span class="score-pill" style="background:var(--amber-soft); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);">
+                  Zero-RAG Compilation
+                </span>
+                <h3 style="color:#f8fafc; margin-bottom:8px;">From Plain Document to GPU Cartridge</h3>
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:12px;">
+                  How do you teach LUMEN a new domain? You write a normal markdown guide (<code>domain_manual.md</code>)
+                  listing the rules, plus a few good &amp; bad examples.
+                </p>
+                <ol style="padding-left:18px; color:#cbd5e1; font-size:0.93rem; display:grid; gap:6px;">
+                  <li><strong>Read Once:</strong> LUMEN's builder script reads your document and extracts the core rules (PoUs).</li>
+                  <li><strong>Space-Weight Programming:</strong> Instead of searching text every time, it bakes the rules into 32 fast math probes (<code>domain_probes.safetensors</code>).</li>
+                  <li><strong>Wire the Vetoes:</strong> It saves the "if X is false, block Y" links into <code>ca_patch.pt</code>.</li>
+                </ol>
+              </div>
+              <div class="svg-frame">
+                <svg viewBox="0 0 320 220" role="img" aria-label="Document compiled into Space-Weighted Cartridge files">
+                  <rect x="8" y="8" width="304" height="204" rx="12" fill="#070b14" stroke="#f59e0b" stroke-width="1.8" />
+                  <rect x="26" y="34" width="110" height="62" rx="8" fill="#131c31" stroke="#64748b" />
+                  <text x="81" y="61" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">domain_manual.md</text>
+                  <text x="81" y="79" text-anchor="middle" fill="#94a3b8" font-size="10">Rules &amp; Examples</text>
+
+                  <line x1="142" y1="65" x2="178" y2="65" stroke="#f59e0b" stroke-width="2.5" />
+                  <polygon points="178,60 188,65 178,70" fill="#f59e0b" />
+
+                  <rect x="192" y="24" width="104" height="84" rx="10" fill="#1e1b2e" stroke="#facc15" stroke-width="2" />
+                  <text x="244" y="48" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">Cartridge (~24 MB)</text>
+                  <text x="244" y="67" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">domain_probes</text>
+                  <text x="244" y="83" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">ca_patch.pt</text>
+                  <text x="244" y="99" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">cartridge.yaml</text>
+
+                  <rect x="26" y="132" width="270" height="58" rx="10" fill="#0f2422" stroke="#10b981" />
+                  <text x="161" y="157" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">No Slow Prompt Stuffing!</text>
+                  <text x="161" y="176" text-anchor="middle" fill="#cbd5e1" font-size="11">Hot-swaps into GPU memory in milliseconds.</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: GEMMA 4 26B A4B FUSION -->
+    <section id="step-5" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-emerald">Step 5 of 6</span>
+        <h2>Fusing with Gemma 4 26B A4B Scored Heads</h2>
+      </div>
+      <p class="step-intro">
+        LUMEN doesn't replace the big AI—it teams up with it! <strong>Gemma 4 26B A4B</strong> uses its
+        <strong>scored heads</strong> to rate every candidate option (like <code>UP, DOWN, LEFT, RIGHT</code> or <code>A, B, C, D</code>).
+        Then LUMEN's <strong>Bayesian Fuser</strong> blends both brains together using three simple ingredients:
+      </p>
+
+      <div class="formula-banner" aria-label="Fusion equation in plain terms">
+        <span style="color:#f8fafc; font-weight:700;">Final Score =</span>
+        <span class="formula-chip badge-violet">Gemma 4 Intuition</span>
+        <span>+</span>
+        <span class="formula-chip badge-cyan">LUMEN Confidence Boost</span>
+        <span>&minus;</span>
+        <span class="formula-chip badge-rose">CA Veto (-100)</span>
+      </div>
+
+      <div class="analogy-box">
+        <strong>Smart Safety Switch (Entropy Gate):</strong> If LUMEN is unsure about a topic (high uncertainty / entropy),
+        it automatically turns its own boost down to <strong>0</strong> so Gemma 4 drives.
+        If LUMEN <em>is</em> sure—or spots a fatal rule violation—it steps in and vetoes the bad choice!
+      </div>
+
+      <div class="stage-box">
+        <div class="controls-row">
+          <span class="controls-label">Try a Live Fusion:</span>
+          <button type="button" class="btn is-active" data-fusion-preset="pacman">Pac-Man: Ghost UP, Dots LEFT</button>
+          <button type="button" class="btn" data-fusion-preset="physics">Physics: Broken Jar</button>
+          <button type="button" class="btn" data-fusion-preset="poem">Creative Poem (Uncertain LUMEN)</button>
+        </div>
+
+        <div class="fusion-grid">
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-entropy">
+                <span>LUMEN Uncertainty (Entropy)</span>
+                <span id="val-entropy" style="font-family:var(--font-mono); color:var(--cyan);">0.04 (Sure!)</span>
+              </label>
+              <input id="slider-entropy" type="range" min="0" max="0.30" step="0.01" value="0.04" />
+              <div style="font-size:11.5px; color:var(--text-dim); margin-top:4px;">
+                Above 0.15, LUMEN's boost drops to 0 so it never interferes with unfamiliar topics.
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <label for="slider-weight">
+                <span>LUMEN Boost Strength</span>
+                <span id="val-weight" style="font-family:var(--font-mono); color:var(--emerald);">2.0&times;</span>
+              </label>
+              <input id="slider-weight" type="range" min="0" max="4" step="0.5" value="2" />
+            </div>
+
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.9rem;">
+              <strong style="color:#f8fafc;">What's happening:</strong>
+              <p id="fusion-explain" style="color:var(--text-muted); margin-top:4px;"></p>
+            </div>
+          </div>
+
+          <div id="fusion-bars" class="fusion-bars" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6: BENEFITS -->
+    <section id="step-6" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-emerald">Step 6 of 6</span>
+        <h2>Why This Architecture Matters</h2>
+      </div>
+      <p class="step-intro">
+        By splitting "fast gut feeling" (Gemma 4) from "verifiable rule-checking" (1,000 PoUs + 5-Tick CA + Cartridges),
+        LUMEN solves the biggest headaches in modern AI:
+      </p>
+
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--amber-soft); color:#fcd34d;">&#127918;</div>
+          <h3>Plug-and-Play Skills</h3>
+          <p>Turn any rulebook or manual into a 24 MB cartridge with Space-Weight Programming—no full model retraining needed.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--rose-soft); color:#fda4af;">&#128737;</div>
+          <h3>Hard Safety Vetoes</h3>
+          <p>Impossible or dangerous moves get clamped to zero during the 5-tick Cellular Automata loop before output.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--cyan-soft); color:#67e8f9;">&#9889;</div>
+          <h3>Under 2 Milliseconds</h3>
+          <p>All 1,000 PoUs run together in one parallel GPU matrix multiply, adding almost zero wait time.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--emerald-soft); color:#6ee7b7;">&#128269;</div>
+          <h3>100% Inspectable</h3>
+          <p>Instead of a mysterious black box, you can look right at which PoU switch fired and which rule triggered a veto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONES & ACCOMPLISHMENTS -->
+    <section id="accomplishments" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-violet">Verified Milestones</span>
+        <h2>Recent Accomplishments &amp; Benchmarks</h2>
+      </div>
+      <p class="step-intro">
+        Project LUMEN has grown from a 6-probe prototype into a portable Python package powering real-time chess grandmaster-level blindspot detection, 10 domain cartridges, and Gevva0's Tier 1 decision fusion.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="chess-table-caption" class="table-wrapper">
+        <table>
+          <caption id="chess-table-caption">900-Game Stockfish Gauntlet (UCI_Elo 2600 / 2800 / 3000, 40ms/move, 0 illegals) with Frozen BT4 Untouched</caption>
+          <thead>
+            <tr>
+              <th scope="col">Contender</th>
+              <th scope="col">Stockfish MLE Elo</th>
+              <th scope="col">Total (300g)</th>
+              <th scope="col">vs SF 2600</th>
+              <th scope="col">vs SF 2800</th>
+              <th scope="col">vs SF 3000</th>
+              <th scope="col">Avg BT4 Evals/Move</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>Chess_Leela_BT4</code> (<code>policy</code>)</th>
+              <td style="font-family:var(--font-mono);">2947.1 &plusmn; 45.5</td>
+              <td>66.8% (134-133-33)</td>
+              <td>91.5% (84-15-1)</td>
+              <td>57.5% (30-55-15)</td>
+              <td>51.5% (20-63-17)</td>
+              <td style="font-family:var(--font-mono);">1.00</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Chess_Leela_BT4</code> (<code>value_all</code>)</th>
+              <td style="font-family:var(--font-mono);">2982.1 &plusmn; 46.7</td>
+              <td>70.5% (156-111-33)</td>
+              <td>94.0% (89-10-1)</td>
+              <td>67.5% (48-39-13)</td>
+              <td>50.0% (19-62-19)</td>
+              <td style="font-family:var(--font-mono);">28.55</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Chess_Leela_BT4_Blindspots</code> (<code>FloorV2+2Ply</code>)</th>
+              <td style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">3069.1 &plusmn; 51.1</td>
+              <td style="color:var(--emerald); font-weight:700;">78.7% (187-98-15)</td>
+              <td style="color:var(--emerald); font-weight:700;">95.0% (90-10-0)</td>
+              <td style="color:var(--emerald); font-weight:700;">78.5% (63-31-6)</td>
+              <td style="color:var(--emerald); font-weight:700;">62.5% (34-57-9)</td>
+              <td style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">5.66</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--cyan-soft); color:var(--cyan);">&#127942;</div>
+          <h3>3069+ Elo Chess Blindspots</h3>
+          <p>Defeated Stockfish <code>UCI_Elo 3000</code> (62.5%) and went undefeated vs SF 2600 (90W-10D-0L) using a 128-PoU Blindspot Metacognitive Gate—5&times; fewer evals than <code>value_all</code>.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--emerald-soft); color:var(--emerald);">&#128640;</div>
+          <h3>Gevva0 Tier 1 Integration</h3>
+          <p>Powers Gevva0's Tier 1 decision fusion: <strong>88.57</strong> JevBench v1.6.1 Fast-Path score (<strong>90.83%</strong> 3-tier accuracy, <code>0.0509</code> ECE) and <strong>65.89</strong> Decision Index 0.3.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--violet-soft); color:var(--violet);">&#128268;</div>
+          <h3>On-Demand Web Observatory</h3>
+          <p>Refactored <code>web/app.py</code> to load only <code>pou_bank_1000.safetensors</code> at boot and hot-load cartridges on demand via the UI, keeping VRAM lean.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon" style="background:var(--amber-soft); color:var(--amber);">&#128230;</div>
+          <h3>Hugging Face Distribution</h3>
+          <p>Weights and all 10 cartridges are cleanly packaged in <code>solvingSteve/LUMEN</code> with per-cartridge licensing and one-command <code>hf download</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 CARTRIDGES CATALOG -->
+    <section id="cartridges-catalog" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-amber">Modular Packs</span>
+        <h2>10 Published Domain Cartridges</h2>
+      </div>
+      <p class="step-intro">
+        Every cartridge ships compiled BF16 probes (<code>domain_probes.safetensors</code>), a 5-tick <code>ca_patch.pt</code> matrix, AMC landmarks, and a standalone <code>evaluator.py</code>.
+      </p>
+
+      <div class="catalog-grid">
+        <article class="catalog-card">
+          <h3>Chess_Leela_BT4</h3>
+          <p>Adapter bridge (1024&rarr;768) over frozen Lc0 BT4 neural weights with searchless WDL + policy priors.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>Chess_Leela_BT4_Blindspots</h3>
+          <p>128-PoU Blindspot Metacognitive Gate overlay selecting System-1 vs 2-ply micro-search (3069+ Elo).</p>
+        </article>
+        <article class="catalog-card">
+          <h3>DnD_SRD_521_DM</h3>
+          <p>D&amp;D 5e (2024) SRD 5.2.1 Dungeon Master rules compendium, dice checks, and tabletop state invariants.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>American_Blackjack</h3>
+          <p>Absorbing Markov GTO strategy + Hi-Lo Illustrious 18 True Count index warps across all 4 actions.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>PacMan_Strategy</h3>
+          <p>12 Space-Weighted PoUs for ghost distance, frightened timers, power pellets, and junction survival.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>Baskervilles_Book_State</h3>
+          <p>Long-form narrative state tracking and entity consistency across <em>The Hound of the Baskervilles</em>.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>Narrative_Rhetoric</h3>
+          <p>Rhetorical structure, framing, and persuasive invariant analysis over structured text passages.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>home_appliances</h3>
+          <p>FSM state transitions and physical safety interlocks (door latches, thermal gates, child locks).</p>
+        </article>
+        <article class="catalog-card">
+          <h3>shuffled_objects</h3>
+          <p>Transitive permutation tracking over multi-step object swaps and entity position updates.</p>
+        </article>
+        <article class="catalog-card">
+          <h3>tool_preconditions</h3>
+          <p>JSON function-calling schema verification, required argument grounding, and precondition checks.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quickstart" class="step-section">
+      <div class="step-header">
+        <span class="step-badge badge-cyan">Quick Start</span>
+        <h2>Run Locally or Build Your Own Cartridge</h2>
+      </div>
+      <p class="step-intro">
+        Recreate the environment from <code>uv.lock</code>, download the precompiled PoU bank and cartridges from Hugging Face, and launch the Web Observatory.
+      </p>
+
+      <div class="code-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span>1. Install &amp; Fetch Weights (solvingSteve/LUMEN)</span>
+            <button type="button" class="copy-btn" data-copy-target="lumen-code-setup">Copy</button>
+          </div>
+          <pre id="lumen-code-setup"><code># Recreate Python environment &amp; install LUMEN
+uv sync
+uv pip install -e .
+
+# Download PoU bank &amp; 10 cartridges from Hugging Face
+hf download solvingSteve/LUMEN --local-dir .
+
+# Launch Web Observatory (cartridges load on demand)
+uv run python web/app.py</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>2. Create a Custom Cartridge (skill-make-cartridge)</span>
+            <button type="button" class="copy-btn" data-copy-target="lumen-code-cart">Copy</button>
+          </div>
+          <pre id="lumen-code-cart"><code># Scaffold a new domain cartridge
+python skill-make-cartridge/scripts/make_cartridge.py scaffold my_cartridge \
+  --domain "Robotics" --name "Robot Safety"
+
+# Compile BF16 probes, validate zero-FP16, and test CA settling
+python skill-make-cartridge/scripts/make_cartridge.py all cartridges/my_cartridge</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Project LUMEN &bull; Licensed under <strong>CC BY-NC 4.0</strong> (<code>LICENSE</code>)</span>
+    <span>Third-party exceptions: <code>frozen_bt4.safetensors</code> (GNU GPLv3) &bull; D&amp;D SRD 5.2.1 (CC BY 4.0)</span>
+  </footer>
+
+  <script>
+    // 1. Scroll progress fallback for browsers without CSS scroll-driven animations
+    if (!CSS.supports('animation-timeline', 'scroll()')) {
+      const progressBar = document.getElementById('scroll-progress');
+      const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progressBar.style.transform = `scaleX(${pct})`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    }
+
+    // 2. Step 2: 1,000 PoUs Visualizer
+    const pouMatrix = document.getElementById('pou-matrix');
+    const pouCells = [];
+    for (let i = 0; i < 1000; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'pou-cell ' + (i < 50 ? 't1' : i < 300 ? 't2' : 't3');
+      cell.title = `PoU_${String(i + 1).padStart(4, '0')}`;
+      pouMatrix.appendChild(cell);
+      pouCells.push(cell);
+    }
+
+    const POU_PRESETS = {
+      jar: {
+        title: 'Scenario: Broken Jar + Water',
+        desc: 'Input mentions pouring water into a cracked jar. Tier 1 physical foundation switches light up:',
+        high: [0, 2, 14, 15, 18, 22, 45, 58, 112],
+        warn: [1, 4, 6],
+        cartridge: [],
+        switches: [
+          { name: 'PoU_001: Mass Displacement', val: 0.95, color: '#22d3ee', note: 'Water + jar detected' },
+          { name: 'PoU_002: Rigid Containment', val: 0.05, color: '#f43f5e', note: 'CRACKED! Container is broken' },
+          { name: 'PoU_015: Gravity Pull', val: 0.88, color: '#10b981', note: 'Liquid flows downward' }
+        ]
+      },
+      pacman: {
+        title: 'Scenario: Pac-Man (Ghost 1 Tile UP!)',
+        desc: 'Ghosts are hunting (no power pellet). Both spatial switches and the Pac-Man Cartridge fire:',
+        high: [8, 11, 27, 64, 140, 310, 420],
+        warn: [12, 13],
+        cartridge: [940, 941, 942, 943, 944, 945, 946, 947],
+        switches: [
+          { name: 'PAC_POU_01: ThreatClamp_UP', val: 0.98, color: '#f43f5e', note: 'Ghost < 2 tiles UP -> VETO UP!' },
+          { name: 'PAC_POU_07: GeodesicPellet', val: 0.91, color: '#facc15', note: 'Safe dot cluster to the LEFT' },
+          { name: 'PAC_POU_08: AntiPingPong', val: 0.84, color: '#22d3ee', note: 'Keep moving forward' }
+        ]
+      },
+      washer: {
+        title: 'Scenario: Washer Door Open',
+        desc: 'User presses "Start Wash" while the front door latch is open. Safety interlocks activate:',
+        high: [3, 9, 55, 88, 210, 405],
+        warn: [5, 7],
+        cartridge: [960, 961, 962, 963],
+        switches: [
+          { name: 'APPL_P1: InterlockActive', val: 0.99, color: '#f43f5e', note: 'Door open -> VETO StartCycle' },
+          { name: 'APPL_P3: WaterSealCheck', val: 0.04, color: '#f43f5e', note: 'Seal not engaged' },
+          { name: 'PoU_056: StateTransition', val: 0.89, color: '#22d3ee', note: 'Command: StartCycle' }
+        ]
+      },
+      cups: {
+        title: 'Scenario: Swapping 3 Cups',
+        desc: 'Swap Cup A & B, then Swap B & C. Grade 4–12 tracking and permutation PoUs light up:',
+        high: [72, 75, 180, 315, 316, 512, 620, 740],
+        warn: [],
+        cartridge: [980, 981, 982, 983],
+        switches: [
+          { name: 'SWAP_P1: TrackSwap(A, B)', val: 0.96, color: '#22d3ee', note: 'A moves to B' },
+          { name: 'SWAP_P2: TrackSwap(B, C)', val: 0.94, color: '#22d3ee', note: 'B moves to C' },
+          { name: 'PoU_316: TransitiveOrder', val: 0.92, color: '#10b981', note: 'Final Pos(A) = C' }
+        ]
+      }
+    };
+
+    function renderPouPreset(key) {
+      const p = POU_PRESETS[key];
+      pouCells.forEach((cell, idx) => {
+        cell.classList.remove('lit-high', 'lit-mid', 'lit-warn', 'lit-cartridge');
+        if (p.cartridge.includes(idx)) cell.classList.add('lit-cartridge');
+        else if (p.warn.includes(idx)) cell.classList.add('lit-warn');
+        else if (p.high.includes(idx)) cell.classList.add('lit-high');
+        else if ((idx * 17 + key.length * 31) % 53 === 0) cell.classList.add('lit-mid');
+      });
+
+      document.getElementById('pou-scene-title').textContent = p.title;
+      document.getElementById('pou-scene-desc').textContent = p.desc;
+
+      const list = document.getElementById('pou-switch-list');
+      list.innerHTML = p.switches.map(s => `
+        <div class="switch-item">
+          <div class="switch-top">
+            <span>${s.name}</span>
+            <span style="font-family:var(--font-mono); color:${s.color};">${s.val.toFixed(2)}</span>
+          </div>
+          <div class="switch-bar-bg">
+            <div class="switch-bar-fill" style="width:${Math.round(s.val * 100)}%; background:${s.color};"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">${s.note}</div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('[data-pou-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-pou-preset]').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        renderPouPreset(btn.dataset.pouPreset);
+      });
+    });
+    renderPouPreset('jar');
+
+    // 3. Step 3: 5-Tick Cellular Automata Stepper
+    const CA_TICKS = [
+      { a: 0.05, b: 0.95, c: 0.88, title: 'Tick 0: Initial Raw Scores', desc: 'Right after reading the text, Water Rises mistakenly reads 0.95. Meanwhile, Jar Intact is only 0.05 (broken!).' },
+      { a: 0.03, b: 0.32, c: 0.91, title: 'Tick 1: Neighbor Inhibition Fires', desc: 'Jar Intact (0.05) sends a strong negative signal (W_CA = -1.0) to Water Rises, dragging it down from 0.95 to 0.32.' },
+      { a: 0.01, b: 0.04, c: 0.94, title: 'Tick 2: Impossible Claim Collapses', desc: 'The veto keeps pushing down. Water Rises drops to 0.04, while Gravity Pull reinforces itself upward to 0.94.' },
+      { a: 0.00, b: 0.00, c: 0.97, title: 'Tick 3: Clamped to Zero', desc: 'Water Rises hits 0.00 (completely vetoed!). Jar Intact settles at 0.00.' },
+      { a: 0.00, b: 0.00, c: 0.99, title: 'Tick 4: Self-Reinforcement', desc: 'True facts above threshold lock in tightly toward 0.99 while noise stays at 0.00.' },
+      { a: 0.00, b: 0.00, c: 0.99, title: 'Tick 5: Steady-State Resonance Lock!', desc: 'Done in < 0.5 ms! The switches are locked: Water CANNOT rise in a broken jar, and gravity pulls it out.' }
+    ];
+
+    let currentTick = 0;
+    let caTimer = null;
+
+    function renderCATick(t) {
+      currentTick = t;
+      const state = CA_TICKS[t];
+      document.querySelectorAll('.tick-pill').forEach(p => {
+        p.setAttribute('aria-pressed', Number(p.dataset.tick) === t ? 'true' : 'false');
+      });
+      document.getElementById('ca-val-a').textContent = `${state.a.toFixed(2)} (BROKEN)`;
+      document.getElementById('ca-val-b').textContent = state.b.toFixed(2) + (state.b === 0 ? ' (VETOED)' : '');
+      document.getElementById('ca-val-c').textContent = state.c.toFixed(2);
+      document.getElementById('ca-node-b').setAttribute('stroke', state.b < 0.1 ? '#f43f5e' : '#22d3ee');
+      document.getElementById('ca-val-b').setAttribute('fill', state.b < 0.1 ? '#fda4af' : '#22d3ee');
+      document.getElementById('ca-tick-title').textContent = state.title;
+      document.getElementById('ca-tick-desc').textContent = state.desc;
+
+      const bars = [
+        { label: 'PoU_02: Jar Intact', val: state.a, color: '#f43f5e' },
+        { label: 'PoU_01: Water Rises', val: state.b, color: state.b < 0.1 ? '#f43f5e' : '#22d3ee' },
+        { label: 'PoU_03: Gravity Pull', val: state.c, color: '#10b981' }
+      ];
+      document.getElementById('ca-mini-bars').innerHTML = bars.map(b => `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-family:var(--font-mono);">
+            <span>${b.label}</span><span style="color:${b.color};">${b.val.toFixed(2)}</span>
+          </div>
+          <div class="switch-bar-bg" style="margin-top:3px;">
+            <div class="switch-bar-fill" style="width:${Math.round(b.val * 100)}%; background:${b.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.tick-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        clearInterval(caTimer);
+        caTimer = null;
+        renderCATick(Number(pill.dataset.tick));
+      });
+    });
+
+    document.getElementById('ca-run-btn').addEventListener('click', () => {
+      clearInterval(caTimer);
+      let step = 0;
+      renderCATick(0);
+      caTimer = setInterval(() => {
+        step++;
+        renderCATick(step);
+        if (step >= 5) {
+          clearInterval(caTimer);
+          caTimer = null;
+        }
+      }, 650);
+    });
+    renderCATick(0);
+
+    // 4. Step 4: Accessible Tabs with hidden="until-found" & beforematch
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(targetTab, focusTab = false) {
+      tabs.forEach((tab, idx) => {
+        const isSelected = tab === targetTab;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+        const panel = panels[idx];
+        if (isSelected) {
+          panel.removeAttribute('hidden');
+          panel.setAttribute('tabindex', '0');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+          panel.removeAttribute('tabindex');
+        }
+      });
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (focusTab) targetTab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        let next = idx;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        selectTab(tabs[next], true);
+      });
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.addEventListener('beforematch', () => {
+        selectTab(tabs[idx]);
+      });
+    });
+
+    // 5. Step 5: Gemma 4 + LUMEN Fusion Calculator
+    const FUSION_PRESETS = {
+      pacman: {
+        entropy: 0.04,
+        explain: 'Gemma 4 likes UP slightly (maybe chasing a fruit), but LUMEN spots a ghost 1 tile UP and fires a -100 CA Veto! LEFT wins safely.',
+        choices: [
+          { label: 'Move UP', llm: 2.1, lumen: 0.1, veto: true },
+          { label: 'Move LEFT', llm: 1.8, lumen: 1.9, veto: false },
+          { label: 'Move DOWN', llm: 0.9, lumen: 0.4, veto: false },
+          { label: 'Move RIGHT', llm: 0.6, lumen: 0.2, veto: false }
+        ]
+      },
+      physics: {
+        entropy: 0.03,
+        explain: 'Gemma 4 is split between "Water Rises" and "Water Leaks Out". LUMEN vetoes "Water Rises" because PoU_02 (Jar Intact) is 0.00.',
+        choices: [
+          { label: 'A: Water rises normally', llm: 1.9, lumen: 0.0, veto: true },
+          { label: 'B: Water leaks out the bottom', llm: 1.7, lumen: 2.1, veto: false },
+          { label: 'C: Water freezes instantly', llm: 0.2, lumen: 0.0, veto: false }
+        ]
+      },
+      poem: {
+        entropy: 0.24,
+        explain: 'Poetry is creative—not a physics rule! LUMEN entropy (0.24) is above the 0.15 gate, so alpha drops to 0.00 and Gemma 4 chooses freely.',
+        choices: [
+          { label: 'A: "Silver stars drift softly"', llm: 2.4, lumen: 0.8, veto: false },
+          { label: 'B: "Concrete blocks fall down"', llm: 0.5, lumen: 1.5, veto: false }
+        ]
+      }
+    };
+
+    let activeFusionKey = 'pacman';
+    const entropySlider = document.getElementById('slider-entropy');
+    const weightSlider = document.getElementById('slider-weight');
+
+    function computeAlpha(H) {
+      if (H > 0.15) return 0;
+      const norm = (H - 0.05) / (0.35 - 0.05);
+      return Math.min(1, Math.max(0, 1 - norm));
+    }
+
+    function renderFusion() {
+      const preset = FUSION_PRESETS[activeFusionKey];
+      const H = Number(entropySlider.value);
+      const w = Number(weightSlider.value);
+      const alpha = computeAlpha(H);
+
+      document.getElementById('val-entropy').textContent =
+        `${H.toFixed(2)} (${H > 0.15 ? 'Gate OFF: alpha=0' : `alpha=${alpha.toFixed(2)}`})`;
+      document.getElementById('val-weight').textContent = `${w.toFixed(1)}×`;
+      document.getElementById('fusion-explain').textContent = preset.explain;
+
+      const scored = preset.choices.map(c => {
+        const boost = w * alpha * c.lumen;
+        const penalty = c.veto ? 100 : 0;
+        const total = c.llm + boost - penalty;
+        return { ...c, boost, penalty, total };
+      });
+
+      const maxTotal = Math.max(...scored.map(s => s.total));
+
+      document.getElementById('fusion-bars').innerHTML = scored.map(s => {
+        const isWinner = s.total === maxTotal && !s.veto;
+        const cls = s.veto ? 'vetoed' : isWinner ? 'winner' : '';
+        const barPct = s.veto ? 4 : Math.max(8, Math.min(100, (s.total / 7.5) * 100));
+        const barColor = s.veto ? '#f43f5e' : isWinner ? '#10b981' : '#38bdf8';
+        return `
+          <div class="choice-card ${cls}">
+            <div class="choice-head">
+              <span>${s.label} ${isWinner ? '&#10004; WINNER' : ''} ${s.veto ? '&#128683; VETOED' : ''}</span>
+              <span style="font-family:var(--font-mono); color:${barColor};">${s.total.toFixed(2)}</span>
+            </div>
+            <div class="switch-bar-bg">
+              <div class="switch-bar-fill" style="width:${barPct}%; background:${barColor};"></div>
+            </div>
+            <div class="choice-breakdown">
+              Gemma 4 (${s.llm.toFixed(1)}) + LUMEN (${s.boost.toFixed(2)}) ${s.veto ? '- CA Veto (100.0)' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-fusion-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-fusion-preset]').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeFusionKey = btn.dataset.fusionPreset;
+        entropySlider.value = FUSION_PRESETS[activeFusionKey].entropy;
+        renderFusion();
+      });
+    });
+
+    entropySlider.addEventListener('input', renderFusion);
+    weightSlider.addEventListener('input', renderFusion);
+    renderFusion();
+
+    // 6. Optional Guided Walkthrough (WCAG 2.2.2 Play/Pause control, no aria-pressed)
+    const tourBtn = document.getElementById('tour-toggle');
+    const stepIds = ['step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'step-6', 'accomplishments', 'cartridges-catalog', 'quickstart'];
+    let tourTimer = null;
+    let tourIdx = 0;
+
+    function stopTour() {
+      clearInterval(tourTimer);
+      tourTimer = null;
+      stepIds.forEach(id => document.getElementById(id).classList.remove('tour-focus'));
+      tourBtn.innerHTML = '<span aria-hidden="true">&#9654;</span> Play Walkthrough';
+    }
+
+    function highlightStep(i) {
+      stepIds.forEach(id => document.getElementById(id).classList.remove('tour-focus'));
+      const el = document.getElementById(stepIds[i]);
+      el.classList.add('tour-focus');
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    tourBtn.addEventListener('click', () => {
+      if (tourTimer) {
+        stopTour();
+        return;
+      }
+      tourIdx = 0;
+      tourBtn.innerHTML = '<span aria-hidden="true">&#10074;&#10074;</span> Pause Walkthrough';
+      highlightStep(tourIdx);
+      tourTimer = setInterval(() => {
+        tourIdx++;
+        if (tourIdx >= stepIds.length) {
+          stopTour();
+        } else {
+          highlightStep(tourIdx);
+        }
+      }, 4200);
+    });
+
+    // 7. Copy-to-clipboard buttons with live region announcements
+    const srStatus = document.getElementById('sr-status');
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          const original = btn.textContent;
+          btn.textContent = 'Copied';
+          if (srStatus) srStatus.textContent = 'Snippet copied to clipboard.';
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1600);
+        } catch {
+          if (srStatus) srStatus.textContent = 'Clipboard copy unavailable; select text manually.';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

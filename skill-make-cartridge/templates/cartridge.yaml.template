@@ -1,0 +1,92 @@
+id: {{CARTRIDGE_ID}}
+display_name: {{DISPLAY_NAME}}
+version: 1.0.0
+domain: {{DOMAIN_NAME}}
+benchmark_ref: {{BENCHMARK_REF}}
+solves: {{SOLVES_SUMMARY}}
+description: {{DESCRIPTION}}
+num_pous: {{NUM_POUS}}
+storage_probes: 32
+scribe_mode: diagnostic            # Options: diagnostic | action_selection | generative_artifact
+artifact_format: null              # Optional format hint (e.g., abc, json, mermaid)
+suppress_base_tiers: []            # Optional base 1,000-PoU tiers/domains to inhibit (e.g., [1, 20])
+entry_thresholds:
+  min_domain_similarity: 0.30
+  min_probe_resonance: 0.42
+  ca_veto_threshold: 0.50
+  trigger_keywords:
+    - {{KEYWORD_1}}
+    - {{KEYWORD_2}}
+    - {{KEYWORD_3}}
+ui_badge:
+  label: {{BADGE_LABEL}}
+  icon: {{BADGE_ICON}}
+  color: "{{BADGE_COLOR}}"
+  bg_color: "{{BADGE_BG_COLOR}}"
+  border_color: "{{BADGE_BORDER_COLOR}}"
+pous:
+  - pou_id: "{{CARTRIDGE_ID_UPPER}}_POU_01"
+    symbol: "P1"
+    name: "{{POU_1_NAME}}"
+    role: "sensor"
+    description: "{{POU_1_DESC}}"
+    positive_examples:
+      - "{{POU_1_POS_EX1}}"
+      - "{{POU_1_POS_EX2}}"
+    negative_examples:
+      - "{{POU_1_NEG_EX1}}"
+    veto_targets:
+      - "{{VETO_TARGET_1}}"
+    slot_index: 0
+  - pou_id: "{{CARTRIDGE_ID_UPPER}}_POU_02"
+    symbol: "P2"
+    name: "{{POU_2_NAME}}"
+    role: "precondition"
+    description: "{{POU_2_DESC}}"
+    positive_examples:
+      - "{{POU_2_POS_EX1}}"
+    negative_examples:
+      - "{{POU_2_NEG_EX1}}"
+    veto_targets:
+      - "{{VETO_TARGET_2}}"
+    slot_index: 1
+  - pou_id: "{{CARTRIDGE_ID_UPPER}}_POU_03"
+    symbol: "P3"
+    name: "{{POU_3_NAME}}"
+    role: "inhibitor"
+    description: "{{POU_3_DESC}}"
+    positive_examples:
+      - "{{POU_3_POS_EX1}}"
+    negative_examples:
+      - "{{POU_3_NEG_EX1}}"
+    veto_targets:
+      - "{{VETO_TARGET_3}}"
+    slot_index: 2
+  - pou_id: "{{CARTRIDGE_ID_UPPER}}_POU_04"
+    symbol: "P4"
+    name: "{{POU_4_NAME}}"
+    role: "invariant"
+    description: "{{POU_4_DESC}}"
+    positive_examples:
+      - "{{POU_4_POS_EX1}}"
+    negative_examples:
+      - "{{POU_4_NEG_EX1}}"
+    veto_targets: []
+    slot_index: 3
+ca_rules:
+  - rule_id: "CA_RULE_{{CARTRIDGE_ID_UPPER}}_01"
+    trigger: "P1 ({{POU_1_NAME}}) >= 0.55"
+    inhibit_actions:
+      - "{{VETO_TARGET_1}}"
+    promote_actions:
+      - "{{SAFE_FALLBACK_1}}"
+    v_ca_validity: 0.00
+    v_ca_veto: 1.00
+    formula: "If P1 active => Veto {{{VETO_TARGET_1}}} -> Lock {{SAFE_FALLBACK_1}}"
+files:
+  probes: "domain_probes.safetensors"
+  ca_patch: "ca_patch.pt"
+  image: "cartridge.jpg"
+  landmarks: "domain-landmarks.json"
+  manual: "domain_manual.md"
+  evaluator: "evaluator.py"

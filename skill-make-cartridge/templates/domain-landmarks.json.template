@@ -1,0 +1,27 @@
+{
+  "cartridge_id": "{{CARTRIDGE_ID}}",
+  "transient_landmarks": [
+    {
+      "id": "{{CARTRIDGE_ID_UPPER}}_T01",
+      "name": "PreconditionSensor",
+      "description": "Evaluates initial state preconditions and physical bounds"
+    },
+    {
+      "id": "{{CARTRIDGE_ID_UPPER}}_T02",
+      "name": "InterlockDetector",
+      "description": "Detects active safety interlocks and conflicting constraints"
+    }
+  ],
+  "absorbing_landmarks": [
+    {
+      "id": "{{CARTRIDGE_ID_UPPER}}_A01",
+      "decision": "{{ABSORBING_SUCCESS_ACTION}}",
+      "description": "Verified execution state satisfying all domain invariants"
+    },
+    {
+      "id": "{{CARTRIDGE_ID_UPPER}}_A02",
+      "decision": "{{ABSORBING_VETO_ACTION}}",
+      "description": "Absorbing safety veto sink blocking unsafe or ungrounded execution"
+    }
+  ]
+}

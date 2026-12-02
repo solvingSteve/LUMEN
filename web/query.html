@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project LUMEN v2.3 — PoU Cartridge Deck &amp; Unified System Query (LUMEN + Cartridges + Gemma 4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            tech: ['"Chakra Petch"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            deck: {
+              950: '#070b14',
+              900: '#0d1424',
+              850: '#131c31',
+              800: '#192540',
+              700: '#2a3958',
+              600: '#3f5278',
+              accent: '#00f0ff',
+              neonGreen: '#00ff66',
+              neonOrange: '#ff8800',
+              gold: '#ffd700',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent-color: #10b981;
+      --focus-color: #00f0ff;
+      --icon-style-size: 1em;
+      --icon-style-spacing: 0.3em;
+      --icon-mode-generative: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 19l-1.9-6.4L4 10.7l6.1-1.9Z'/%3E%3Cpath d='M5 3v4M3 5h4M19 17v4M17 19h4'/%3E%3C/svg%3E");
+      --icon-mode-action: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cline x1='12' y1='2' x2='12' y2='6'/%3E%3Cline x1='12' y1='18' x2='12' y2='22'/%3E%3Cline x1='2' y1='12' x2='6' y2='12'/%3E%3Cline x1='18' y1='12' x2='22' y2='12'/%3E%3C/svg%3E");
+      --icon-mode-diagnostic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 12 18 12 15 21 9 3 6 12 2 12'/%3E%3C/svg%3E");
+      --icon-artifact-format: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'/%3E%3Cpolyline points='8 6 2 12 8 18'/%3E%3C/svg%3E");
+      --icon-suppress-zero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cline x1='5.6' y1='5.6' x2='18.4' y2='18.4'/%3E%3C/svg%3E");
+    }
+
+    @property --icon-start {
+      syntax: "*";
+      inherits: false;
+    }
+
+    @property --icon-end {
+      syntax: "*";
+      inherits: false;
+    }
+
+    /* Fallback class-based icon rendering when Container Style Queries are unavailable */
+    :where(.icon-start, .icon:empty)::before {
+      content: image-set(linear-gradient(transparent 0 100%), var(--icon-start)) / var(--icon-style-alt, "");
+      display: inline-block;
+      width: var(--icon-style-size, 1em);
+      height: var(--icon-style-size, 1em);
+      background-color: var(--icon-style-color, currentColor);
+      mask: var(--icon-start) no-repeat center / contain;
+      vertical-align: calc(0.5cap - var(--icon-style-size, 1em) / 2 + var(--icon-style-voffset, -0.02em));
+      flex: none;
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    :where(.icon-start)::before {
+      --icon-start: inherit;
+    }
+
+    :where(.icon:empty)::before {
+      --icon-start: var(--icon);
+    }
+
+    :where(.icon-start:not(.icon, :empty))::before {
+      margin-inline-end: var(--icon-style-spacing, 0.3em);
+    }
+
+    /* Primary CSS-Driven Icon Engine (Container Style Queries) */
+    @container style(--icon-start) {
+      ::before {
+        --icon-start: inherit;
+        content: "" / var(--icon-style-alt, "");
+        display: inline-block;
+        width: var(--icon-style-size, 1em);
+        height: var(--icon-style-size, 1em);
+        background-color: var(--icon-style-color, currentColor);
+        mask: var(--icon-start) no-repeat center / contain;
+        vertical-align: calc(0.5cap - var(--icon-style-size, 1em) / 2 + var(--icon-style-voffset, -0.02em));
+        flex: none;
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      :where(:not(.icon, :empty))::before {
+        margin-inline-end: var(--icon-style-spacing, 0.3em);
+      }
+    }
+
+    .icon:empty {
+      --icon-start: var(--icon);
+    }
+
+    @keyframes webkit-301609 {}
+
+    @supports ((-webkit-nbsp-mode: normal) or (-webkit-touch-callout: none) or (font: -apple-system-body)) and (content-visibility: auto) {
+      @layer webkit-301609-fix {
+        ::before, ::after {
+          animation: webkit-301609 0s;
+        }
+      }
+
+      @property --icon-start {
+        syntax: "*";
+        inherits: true;
+      }
+
+      @layer webkit-325900-fix {
+        @container style(--icon-start) {
+          * {
+            --icon-start: initial;
+          }
+        }
+      }
+    }
+
+    .attr-icon-generative {
+      --icon-start: var(--icon-mode-generative);
+      color: #f472b6;
+    }
+
+    .attr-icon-action {
+      --icon-start: var(--icon-mode-action);
+      color: #fbbf24;
+    }
+
+    .attr-icon-diagnostic {
+      --icon-start: var(--icon-mode-diagnostic);
+      color: #38bdf8;
+    }
+
+    .attr-icon-format {
+      --icon-start: var(--icon-artifact-format);
+      color: #67e8f9;
+    }
+
+    .attr-icon-suppress {
+      --icon-start: var(--icon-suppress-zero);
+      color: #fb7185;
+    }
+
+    .attr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.15rem 0.38rem;
+      border-radius: 0.375rem;
+      font-size: 9px;
+      line-height: 1.1;
+      font-weight: 600;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: help;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .attr-chip:hover,
+    .attr-chip:focus-visible {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(0, 240, 255, 0.55);
+      outline: none;
+    }
+
+    [interestfor] {
+      --interest-delay-start: 0.18s;
+      interest-delay-start: var(--interest-delay-start);
+      --interest-delay-end: 0.1s;
+      interest-delay-end: var(--interest-delay-end);
+    }
+
+    #cartridgeGrid:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
+      --interest-delay-start: 0s;
+    }
+
+    .attr-hint-popover[popover] {
+      display: none;
+      background: #0b1222;
+      color: #e2e8f0;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      border-radius: 0.625rem;
+      padding: 0.5rem 0.65rem;
+      max-width: 17.5rem;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.78);
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: left;
+      z-index: 60;
+    }
+
+    [popover]:is(:popover-open, .\:popover-open) {
+      display: block;
+    }
+
+    @supports (position-area: block-start) {
+      .attr-hint-popover[popover] {
+        inset: auto;
+        margin: 0 0 0.45rem 0;
+        position-area: block-start;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #26344f; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+    /* Cartridge Plastic Sculpting & Depth (inspired by Example_PoU_Cartridge_Loader.html) */
+    .cartridge-shell {
+      position: relative;
+      background: linear-gradient(180deg, #2b3140 0%, #1d222e 45%, #151923 100%);
+      box-shadow:
+        0 18px 30px -8px rgba(0, 0, 0, 0.78),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -3px 6px 0 rgba(0, 0, 0, 0.65),
+        inset 2px 0 3px rgba(255, 255, 255, 0.05),
+        inset -2px 0 3px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    .cartridge-shell:hover {
+      transform: translateY(-6px) rotateX(2.5deg);
+      box-shadow:
+        0 24px 38px -6px rgba(0, 0, 0, 0.88),
+        0 0 22px rgba(0, 240, 255, 0.24),
+        inset 0 1px 2px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .cartridge-shell.cartridge-active {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow:
+        0 18px 32px -8px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(16, 185, 129, 0.16),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .cartridge-shell.cartridge-inactive {
+      opacity: 0.82;
+      filter: saturate(0.75);
+    }
+
+    .cartridge-shell.cartridge-inactive:hover {
+      opacity: 1;
+      filter: saturate(1);
+    }
+
+    .grip-ridges {
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(10, 12, 16, 0.85) 0px,
+        rgba(10, 12, 16, 0.85) 4px,
+        rgba(50, 56, 70, 0.35) 4px,
+        rgba(50, 56, 70, 0.35) 7px
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .screw-recess {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, #1a1e27, #0b0d12 85%);
+      box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.9), 0 0.5px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .screw-recess::after {
+      content: '+';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(40deg);
+      color: rgba(140, 150, 170, 0.45);
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 300;
+    }
+
+    .pcb-pins {
+      background-color: #0b2416;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #e3b04b 0px,
+        #fce28a 3px,
+        #d19b33 6px,
+        transparent 6px,
+        transparent 11px
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 5px rgba(227, 176, 75, 0.25);
+    }
+
+    .cartridge-active .pcb-pins {
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 12px rgba(252, 226, 138, 0.42);
+    }
+
+    .cartridge-label {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .cartridge-label::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 220%;
+      height: 220%;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0) 35%,
+        rgba(255, 255, 255, 0.08) 47%,
+        rgba(0, 240, 255, 0.13) 50%,
+        rgba(255, 100, 255, 0.1) 53%,
+        rgba(255, 255, 255, 0) 65%
+      );
+      transform: rotate(-15deg);
+      pointer-events: none;
+      transition: transform 0.6s ease;
+    }
+
+    .cartridge-shell:hover .cartridge-label::before {
+      transform: rotate(-15deg) translate(20%, 20%);
+    }
+
+    /* 3D Flip Modal Container */
+    .flip-card-container { perspective: 1600px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 16px;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    /* Native <input type="checkbox" switch> styling & accessible focus */
+    input[type="checkbox"][switch] {
+      accent-color: var(--accent-color, #10b981);
+      margin: 0;
+      cursor: pointer;
+      width: 2.3rem;
+      height: 1.25rem;
+    }
+
+    input[type="checkbox"][switch]:focus-visible {
+      outline: 3px solid var(--focus-color, #00f0ff);
+      outline-offset: 4px;
+    }
+
+    /* Native <dialog> backdrop & scroll containment */
+    dialog.inspect-dialog {
+      background: transparent;
+      border: none;
+      padding: 0;
+      max-width: 64rem;
+      width: calc(100% - 1.5rem);
+      max-height: 92vh;
+      margin: auto;
+      color: inherit;
+    }
+
+    dialog.inspect-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.inspect-dialog::backdrop {
+      background-color: rgba(2, 6, 18, 0.78);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="bg-deck-950 text-slate-100 font-sans min-h-screen selection:bg-deck-accent selection:text-black flex flex-col">
+
+  <!-- ================= TOP WORKSTATION HUD HEADER ================= -->
+  <header class="border-b border-slate-800 bg-deck-900/90 backdrop-blur sticky top-0 z-30 shadow-xl">
+    <div class="max-w-[1580px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-emerald-500 to-deck-accent flex items-center justify-center shadow-lg shadow-cyan-500/20 ring-1 ring-white/20 font-tech font-bold text-black text-lg">
+          Q
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-tech font-bold text-lg sm:text-xl tracking-wider text-white">
+              PROJECT LUMEN <span class="text-xs px-2 py-0.5 rounded bg-deck-accent/10 border border-deck-accent/40 text-deck-accent font-mono">v2.3 CARTRIDGE QUERY DECK</span>
+            </h1>
+            <span id="gemma4StatusPill" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+              ● CHECKING ENGINE...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 font-mono">Hot-Swappable PoU-ROM Cartridges &bull; LUMEN 1,000-PoU &bull; Gemma 4 26B Output Scribe</p>
+        </div>
+      </div>
+
+      <!-- Telemetry & Navigation -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="hidden xl:flex items-center gap-4 bg-deck-950/80 border border-slate-800 rounded-lg px-3.5 py-2 font-mono text-xs">
+          <div>
+            <div class="flex justify-between gap-3 text-[10px] mb-1">
+              <span id="gpuNameText" class="text-slate-400">VRAM POOL:</span>
+              <span id="vramUsageText" class="text-deck-accent font-bold">-- / -- GB</span>
+            </div>
+            <div class="w-44 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="vramBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="border-l border-slate-800 pl-3">
+            <span class="text-slate-500 block text-[10px]">ACTIVE CARTRIDGES</span>
+            <span id="mountedCountText" class="text-emerald-400 font-bold text-sm">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-deck-950/80 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs">
+          <label for="nCtxSelect" class="text-[10px] text-slate-400">CTX:</label>
+          <select id="nCtxSelect" class="bg-transparent text-cyan-300 font-semibold focus:outline-none cursor-pointer">
+            <option value="4096" class="bg-deck-950">4096</option>
+            <option value="8192" class="bg-deck-950" selected>8192</option>
+            <option value="16384" class="bg-deck-950">16384</option>
+            <option value="32768" class="bg-deck-950">32768</option>
+            <option value="65536" class="bg-deck-950">65536</option>
+          </select>
+          <button id="reloadGemma4Btn" type="button" class="px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold transition">
+            ↻ Reload Model
+          </button>
+          <span class="text-slate-700">|</span>
+          <label for="maxTokensInput" class="text-[10px] text-slate-400">MAX_TOK:</label>
+          <input
+            id="maxTokensInput"
+            type="number"
+            min="128"
+            max="8192"
+            step="128"
+            value="1024"
+            list="maxTokensPresets"
+            title="Maximum output tokens generated per query"
+            class="w-16 bg-deck-900 border border-slate-700 rounded px-1.5 py-0.5 text-emerald-300 font-semibold focus:outline-none focus:border-deck-accent"
+          />
+          <datalist id="maxTokensPresets">
+            <option value="512"></option>
+            <option value="1024"></option>
+            <option value="1536"></option>
+            <option value="2048"></option>
+            <option value="4096"></option>
+          </datalist>
+        </div>
+
+        <button id="sfxToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 text-xs font-mono text-slate-300 transition-colors">
+          <svg class="w-4 h-4 text-deck-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span id="sfxLabel">SFX: ON</span>
+        </button>
+
+        <a href="/" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 hover:border-cyan-400 text-xs font-mono text-cyan-300 transition-colors">
+          &larr; Observatory
+        </a>
+        <a href="/decision" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-deck-850 hover:bg-deck-800 hover:border-cyan-400 text-xs font-mono text-sky-300 transition-colors">
+          Decision Engine &rarr;
+        </a>
+        <a href="/dnd" class="px-3 py-1.5 rounded-lg border border-red-500/50 bg-red-500/15 hover:bg-red-500/25 hover:border-red-400 text-xs font-mono text-red-200 font-semibold transition-colors">
+          🎲 D&amp;D 5.2.1 DM &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1580px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ================= SECTION 1: PoU CARTRIDGE DECK RACK ================= -->
+    <section class="bg-deck-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800/80">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            <h2 class="font-tech font-bold text-base sm:text-lg tracking-wider uppercase text-white">
+              Physical PoU-ROM Cartridge Rack
+            </h2>
+            <span id="filteredCountText" class="text-[11px] font-mono px-2 py-0.5 rounded bg-deck-850 border border-slate-700 text-deck-accent">
+              Loading...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 font-mono mt-1">
+            Toggle the switch on any cartridge to hot-mount or eject its 32 BF16 probes &amp; CA inhibitory patch in VRAM. Hover or tap capability chips for mode &amp; zero-out details; click a cartridge shell to inspect 3D specs &amp; full attributes.
+          </p>
+        </div>
+
+        <!-- Search, Filter & Batch Mount/Eject Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative min-w-[210px]">
+            <label for="searchCartridgeInput" class="visually-hidden">Search cartridges</label>
+            <input
+              id="searchCartridgeInput"
+              type="text"
+              placeholder="Filter cartridges..."
+              class="w-full pl-8 pr-3 py-1.5 bg-deck-950 border border-slate-700 rounded-lg text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-deck-accent"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <div class="flex items-center gap-1 font-mono text-xs" id="statusFilterGroup">
+            <button type="button" data-filter="ALL" class="filter-btn px-2.5 py-1.5 rounded border border-deck-accent bg-deck-accent/10 text-deck-accent">ALL</button>
+            <button type="button" data-filter="ACTIVE" class="filter-btn px-2.5 py-1.5 rounded border border-slate-700 bg-deck-850 text-slate-400 hover:text-white">ACTIVE</button>
+            <button type="button" data-filter="INACTIVE" class="filter-btn px-2.5 py-1.5 rounded border border-slate-700 bg-deck-850 text-slate-400 hover:text-white">INACTIVE</button>
+          </div>
+
+          <button id="activateAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-semibold transition">
+            ⚡ Activate All
+          </button>
+          <button id="deactivateAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-mono font-semibold transition">
+            ⏏ Deactivate All
+          </button>
+        </div>
+      </div>
+
+      <!-- CARTRIDGE GRID -->
+      <div id="cartridgeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
+        <!-- Populated dynamically from /api/cartridges -->
+      </div>
+    </section>
+
+    <!-- ================= SECTION 2: UNIFIED QUERY CONSOLE ================= -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Query Composer & Presets -->
+      <div class="xl:col-span-5 bg-deck-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="font-tech font-bold text-base uppercase tracking-wider text-white">
+              Unified Query Console
+            </h2>
+            <p class="text-[11px] font-mono text-slate-400">LUMEN Core + Mounted Cartridges + Gemma 4 26B</p>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+            POST /api/query
+          </span>
+        </div>
+
+        <!-- Quick Presets -->
+        <div>
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            Curated Test Queries (Try Toggling the Matching Cartridge ON/OFF!)
+          </span>
+          <div id="presetButtons" class="flex flex-wrap gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <form id="queryForm" class="space-y-3.5">
+          <div>
+            <label for="contextInput" class="block text-xs font-mono text-slate-300 mb-1">
+              Context / World State Passage <span class="text-slate-500">(optional)</span>
+            </label>
+            <textarea
+              id="contextInput"
+              rows="3"
+              placeholder="Optional passage, FSM telemetry, or scenario setup..."
+              class="w-full rounded-xl bg-deck-950 border border-slate-700 p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-deck-accent font-sans"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="queryInput" class="block text-xs font-mono text-slate-300 mb-1">
+              Query / Question <span class="text-cyan-400">*</span>
+              <span class="text-[10px] text-slate-500 ml-1">(Enter to run, Shift+Enter for newline)</span>
+            </label>
+            <textarea
+              id="queryInput"
+              rows="3"
+              required
+              placeholder="Ask LUMEN + Active Cartridges + Gemma 4..."
+              class="w-full rounded-xl bg-deck-950 border border-slate-700 p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-deck-accent font-sans"
+            ></textarea>
+          </div>
+
+          <!-- Optional Hypothesis Options (MCQ / /systemone mode) -->
+          <div class="bg-deck-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <label for="mcqModeToggle" class="flex items-center gap-2.5 text-xs font-mono text-slate-300 cursor-pointer">
+                <input id="mcqModeToggle" type="checkbox" switch />
+                <span>Candidate Hypotheses (MCQ /systemone Fusion)</span>
+              </label>
+              <button id="addOptionBtn" type="button" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-deck-850 hover:bg-deck-800 border border-slate-700 text-cyan-300">
+                + Add Option
+              </button>
+            </div>
+            <div id="mcqOptionsContainer" class="hidden mt-3 space-y-2">
+              <!-- Dynamic Option inputs A, B, C, D -->
+            </div>
+          </div>
+
+          <!-- Execution Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-deck-950/70 border border-slate-800 rounded-xl p-3 text-xs font-mono">
+            <label for="useGemma4Toggle" class="flex items-center justify-between gap-2 text-slate-300 cursor-pointer">
+              <span>Gemma 4 Output Scribe</span>
+              <input id="useGemma4Toggle" type="checkbox" switch checked />
+            </label>
+            <label for="compareStockToggle" class="flex items-center justify-between gap-2 text-slate-300 cursor-pointer">
+              <span>Compare Stock Gemma 4</span>
+              <input id="compareStockToggle" type="checkbox" switch />
+            </label>
+            <label for="forceCartridgesToggle" class="flex items-center justify-between gap-2 text-slate-300 cursor-pointer sm:col-span-2 pt-1 border-t border-slate-800/80">
+              <span>Force Evaluate All Mounted Cartridges (ignore keyword gate)</span>
+              <input id="forceCartridgesToggle" type="checkbox" switch />
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-1">
+            <button
+              id="runQueryBtn"
+              type="submit"
+              class="flex-1 py-2.5 px-4 rounded-xl font-tech font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-deck-accent text-black shadow-lg shadow-cyan-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2"
+            >
+              <span>⚡ Execute System Query</span>
+            </button>
+            <button
+              id="clearQueryBtn"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl font-mono text-xs bg-deck-850 hover:bg-deck-800 border border-slate-700 text-slate-300 transition"
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Live Execution Output & Telemetry -->
+      <div class="xl:col-span-7 space-y-5">
+
+        <!-- Pipeline Timing & Status Ribbon -->
+        <div class="bg-deck-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-tech font-bold text-sm uppercase tracking-wider text-white">Pipeline Execution Trace</span>
+            <span id="queryStatusBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400">
+              READY
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono text-[11px]">
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">EMBEDDER</span>
+              <strong id="tEmbed" class="text-cyan-300">-- ms</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">1,000-PoU</span>
+              <strong id="tBank1000" class="text-cyan-300">-- ms</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">CARTRIDGES</span>
+              <strong id="tCartridges" class="text-emerald-400">-- ms</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">AMC ENTROPY</span>
+              <strong id="tEntropy" class="text-purple-300">-- bits</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">SYSTEMONE</span>
+              <strong id="tSystemOne" class="text-sky-300">-- ms</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">GEMMA 4</span>
+              <strong id="tScribe" class="text-amber-300">-- ms</strong>
+            </div>
+            <div class="bg-deck-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-slate-500 block text-[10px]">TOTAL</span>
+              <strong id="tTotal" class="text-white">-- ms</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemma 4 Output Arena -->
+        <div id="arenaContainer" class="grid grid-cols-1 gap-4">
+          <div class="bg-deck-900 border border-emerald-500/40 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-emerald-300">
+                  LUMEN + Active Cartridges + Gemma 4 Output Scribe
+                </h3>
+              </div>
+              <span id="scribeMetaBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-600/40 text-emerald-300">
+                &lt;|think|&gt; OFF • GROUNDED
+              </span>
+            </div>
+            <div id="scribeResponseBox" class="bg-deck-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-100 leading-relaxed whitespace-pre-wrap min-h-[110px]">
+              Mount or eject cartridges above and execute a query to inspect grounded LUMEN + Cartridge + Gemma 4 output.
+            </div>
+            <details class="mt-3 bg-deck-950/60 border border-slate-800 rounded-xl p-3">
+              <summary class="cursor-pointer font-mono text-xs text-cyan-300 select-none">
+                Inspect Unified [WHITE-BOX DIMMER BOARD] Fed to Gemma 4
+              </summary>
+              <pre id="dimmerBoardBox" class="mt-2.5 text-[11px] font-mono text-slate-300 whitespace-pre-wrap overflow-x-auto leading-relaxed">No query executed yet.</pre>
+            </details>
+          </div>
+
+          <!-- Optional Stock Gemma 4 Comparison Card -->
+          <div id="stockGemmaCard" class="hidden bg-deck-900 border border-amber-500/40 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-amber-300">
+                Stock Gemma 4 Baseline (No LUMEN • No Cartridges)
+              </h3>
+              <span id="stockMetaBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950/70 border border-amber-600/40 text-amber-300">
+                UNCONSTRAINED
+              </span>
+            </div>
+            <div id="stockResponseBox" class="bg-deck-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap min-h-[80px]"></div>
+          </div>
+        </div>
+
+        <!-- SystemOne Hypothesis Decision Card (shown in MCQ mode) -->
+        <div id="systemOneResultPanel" class="hidden bg-deck-900 border border-cyan-500/40 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-cyan-300">
+              /systemone Batched Hypothesis &amp; Gemma 4 Logit Fusion
+            </h3>
+            <span id="sys1WinnerBadge" class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/40">
+              WINNER: --
+            </span>
+          </div>
+          <div id="sys1HypothesesGrid" class="space-y-2"></div>
+        </div>
+
+        <!-- Active Cartridge Engagement Breakdown -->
+        <div class="bg-deck-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-white">
+              Mounted Cartridge Activations &amp; 5-Tick CA State
+            </h3>
+            <span id="cartridgeEngageSummary" class="text-xs font-mono text-slate-400">
+              0 engaged / 0 mounted
+            </span>
+          </div>
+          <div id="cartridgeTracesContainer" class="space-y-3 text-xs font-mono text-slate-400">
+            Execute a query to inspect mounted cartridge PoU activations.
+          </div>
+        </div>
+
+        <!-- Core LUMEN Base Telemetry (6 Starter + 1,000-PoU + AMC) -->
+        <div class="bg-deck-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+          <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-white border-b border-slate-800 pb-2.5">
+            Core LUMEN White-Box Layer (6 Starter + 1,000-PoU K–12 + 100-Landmark AMC)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <span class="block text-[11px] font-mono uppercase text-slate-400 mb-2">Top Active 1,000-PoU K–12 Probes</span>
+              <div id="top1000Container" class="space-y-1.5 text-xs font-mono text-slate-400">
+                Waiting for query...
+              </div>
+            </div>
+            <div>
+              <span class="block text-[11px] font-mono uppercase text-slate-400 mb-2">6 Core Starter PoUs &amp; AMC Sinks</span>
+              <div id="starter6Container" class="space-y-1.5 text-xs font-mono text-slate-400">
+                Waiting for query...
+              </div>
+              <div id="amcSinksContainer" class="mt-3 pt-2 border-t border-slate-800 space-y-1 text-[11px] font-mono text-slate-400"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= 3D CARTRIDGE INSPECTION <dialog> ================= -->
+  <dialog id="inspectDialog" class="inspect-dialog" closedby="any" aria-labelledby="modalModelTitle">
+    <div class="w-full bg-deck-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+
+      <!-- Dialog Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800 font-mono text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-deck-accent shrink-0"></span>
+          <span class="font-tech uppercase tracking-wider text-sm font-bold text-white truncate">PoU-ROM Cartridge Inspection Bay</span>
+          <span class="text-slate-600">|</span>
+          <span id="modalFileId" class="text-slate-400 truncate">CARTRIDGE</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="flipCartridgeBtn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded bg-deck-850 hover:bg-deck-800 border border-slate-700 text-slate-300 text-xs transition">
+            <span>↻ Flip 3D</span>
+          </button>
+          <button id="closeInspectDialogBtn" type="button" aria-label="Close inspection dialog" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-deck-800 transition text-sm">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Dialog Body -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start bg-gradient-to-b from-deck-900 to-deck-950">
+
+        <!-- Left: 3D Flippable Cartridge -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="flip-card-container w-[270px] sm:w-[290px] h-[390px]">
+            <div id="modalCartridgeInner" class="flip-card-inner">
+
+              <!-- Front Face -->
+              <div class="flip-card-front cartridge-shell rounded-2xl p-3 flex flex-col justify-between border-2 border-slate-600/60 shadow-2xl">
+                <div class="flex items-center justify-between px-2 pt-1 pb-2">
+                  <div class="w-12 h-2 rounded bg-black/60 shadow-inner"></div>
+                  <div class="w-24 h-2.5 rounded-b-lg bg-black/80 shadow-inner border-b border-white/10 flex items-center justify-center">
+                    <span class="text-[7px] font-mono tracking-widest text-slate-500">LUMEN-PoU</span>
+                  </div>
+                  <div class="w-12 h-2 rounded bg-black/60 shadow-inner"></div>
+                </div>
+
+                <div class="flex justify-between px-1 my-1 flex-1">
+                  <div class="grip-ridges w-3 rounded-sm"></div>
+                  <div id="modalFrontLabel" class="cartridge-label flex-1 mx-2 p-3 text-white flex flex-col justify-between">
+                    <!-- Populated via JS -->
+                  </div>
+                  <div class="grip-ridges w-3 rounded-sm"></div>
+                </div>
+
+                <div class="mt-2 pt-2 border-t border-black/40 flex items-center justify-between px-3">
+                  <div class="screw-recess"></div>
+                  <div class="text-[9px] font-mono tracking-widest text-slate-400 uppercase">★ LUMEN PoU Seal</div>
+                  <div class="screw-recess"></div>
+                </div>
+
+                <div class="mt-2 h-7 rounded-b-md pcb-pins border-t-2 border-black/90"></div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="flip-card-back cartridge-shell rounded-2xl p-4 flex flex-col justify-between border-2 border-slate-600/60 shadow-2xl bg-gradient-to-b from-[#222630] to-[#151820]">
+                <div class="flex justify-between items-center px-1">
+                  <div class="w-14 h-3 bg-black/60 rounded-sm"></div>
+                  <div class="text-[8px] font-mono text-slate-400">CA-5TICK // BF16</div>
+                  <div class="w-14 h-3 bg-black/60 rounded-sm"></div>
+                </div>
+
+                <div class="my-auto bg-black/45 border border-slate-700/80 rounded-lg p-3 text-[9px] font-mono leading-relaxed text-slate-300 space-y-2">
+                  <div class="text-amber-400 font-bold text-[10px] tracking-wider">⚠ PoU CARTRIDGE PRECAUTIONS</div>
+                  <ul class="list-disc pl-3.5 space-y-1 text-slate-400">
+                    <li>Contains 32 BF16 space-weighted probes + ΔW_CA inhibitory patch.</li>
+                    <li>Ejecting frees CUDA tensor slots immediately via <code>torch.cuda.empty_cache()</code>.</li>
+                    <li>Verify trigger keywords &amp; CA lateral veto rules before live dispatch.</li>
+                  </ul>
+                  <div id="modalBackArtworkWrap" class="pt-1 hidden">
+                    <img id="modalBackArtwork" alt="Cartridge cover artwork" class="w-full h-24 object-cover rounded border border-slate-700" />
+                  </div>
+                </div>
+
+                <div class="bg-black/70 p-2 rounded-md border border-slate-800 flex items-center justify-between">
+                  <span id="modalBackDipText" class="text-[9px] font-mono text-slate-400">DIP: [1:BF16 2:CA 3:AMC]</span>
+                  <div class="flex gap-1.5">
+                    <span class="w-2 h-3.5 bg-emerald-500 rounded-sm"></span>
+                    <span class="w-2 h-3.5 bg-emerald-500 rounded-sm"></span>
+                    <span class="w-2 h-3.5 bg-cyan-400 rounded-sm"></span>
+                  </div>
+                </div>
+
+                <div class="mt-2 h-7 rounded-b-md pcb-pins border-t-2 border-black/90"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <p class="text-[11px] font-mono text-slate-500 mt-3 text-center">
+            Click "Flip 3D" to inspect the rear plate &amp; cartridge cover artwork
+          </p>
+        </div>
+
+        <!-- Right: Cartridge Specs, PoUs & Mount/Eject -->
+        <div class="lg:col-span-7 flex flex-col space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span id="modalCategoryBadge" class="text-xs px-2.5 py-0.5 rounded font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                DOMAIN
+              </span>
+              <div id="modalStatusBadge" class="flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                INACTIVE
+              </div>
+            </div>
+            <h2 id="modalModelTitle" class="text-xl sm:text-2xl font-tech font-bold text-white tracking-wide mt-1">
+              Cartridge Name
+            </h2>
+            <p id="modalModelDesc" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+          </div>
+
+          <!-- Specs Matrix -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+            <div class="p-2.5 rounded-lg bg-deck-950 border border-slate-800">
+              <span class="text-[10px] text-slate-500 block uppercase">Primary PoUs</span>
+              <span id="modalSpecPous" class="text-emerald-400 font-bold text-sm">--</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-deck-950 border border-slate-800">
+              <span class="text-[10px] text-slate-500 block uppercase">BF16 Slots</span>
+              <span id="modalSpecProbes" class="text-cyan-400 font-bold text-sm">32 Probes</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-deck-950 border border-slate-800">
+              <span class="text-[10px] text-slate-500 block uppercase">Weights Size</span>
+              <span id="modalSpecSize" class="text-amber-400 font-bold text-sm">-- MB</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-deck-950 border border-slate-800">
+              <span class="text-[10px] text-slate-500 block uppercase">Version</span>
+              <span id="modalSpecVersion" class="text-purple-400 font-bold text-sm">1.0.0</span>
+            </div>
+          </div>
+
+          <!-- Runtime Behavior & Cartridge Options -->
+          <div id="modalAttributesPanel" class="bg-deck-950 border border-slate-800 rounded-xl p-3.5 font-mono text-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <span class="text-[11px] uppercase tracking-wider text-slate-200 font-semibold">Cartridge Execution Options &amp; Base-PoU Overrides</span>
+              <span id="modalUiBadgeMeta" class="text-[10px] text-slate-400"></span>
+            </div>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="bg-deck-900/90 border border-slate-800 rounded-lg p-2.5">
+                <dt class="text-[10px] text-slate-500 uppercase mb-1">Scribe Mode</dt>
+                <dd id="modalAttrScribeMode" class="space-y-1"></dd>
+              </div>
+              <div class="bg-deck-900/90 border border-slate-800 rounded-lg p-2.5">
+                <dt class="text-[10px] text-slate-500 uppercase mb-1">Artifact Format</dt>
+                <dd id="modalAttrArtifactFormat" class="space-y-1"></dd>
+              </div>
+              <div class="bg-deck-900/90 border border-slate-800 rounded-lg p-2.5">
+                <dt class="text-[10px] text-slate-500 uppercase mb-1">Zero-Out Base PoUs</dt>
+                <dd id="modalAttrSuppressSummary" class="space-y-1"></dd>
+              </div>
+            </dl>
+
+            <div id="modalSuppressList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Full Manifest Attributes -->
+          <div id="modalFullManifestAttrs" class="bg-deck-950 border border-slate-800 rounded-xl p-3.5 font-mono text-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
+              <span class="text-[11px] uppercase tracking-wider text-slate-200 font-semibold">Full Manifest Attributes</span>
+              <span id="modalBenchmarkRef" class="text-[10px] text-slate-400 truncate max-w-[300px]"></span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 uppercase block mb-0.5">Target Problem &amp; Solves</span>
+              <p id="modalSolvesText" class="text-[11px] text-slate-300 font-sans leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="modalThresholdsGrid"></div>
+            <div>
+              <span class="text-[10px] text-slate-500 uppercase block mb-1">Bundled Artifacts</span>
+              <div id="modalFilesList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- PoU Manifest List -->
+          <div class="bg-deck-950 border border-slate-800 rounded-xl p-3 font-mono text-xs">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pb-1.5 mb-2 border-b border-slate-800">
+              <span class="text-slate-200 font-semibold">Encoded PoU Switches &amp; Veto Targets</span>
+              <span id="modalPouCountNote" class="text-slate-500"></span>
+            </div>
+            <div id="modalPouList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- CA Rules Accordion -->
+          <details id="modalCaRulesDetails" class="bg-deck-950 border border-slate-800 rounded-xl p-3 font-mono text-xs">
+            <summary id="modalCaRulesSummary" class="cursor-pointer select-none text-[11px] text-slate-200 font-semibold">
+              CA Lateral Inhibition Rules (0)
+            </summary>
+            <div id="modalCaRulesList" class="mt-2.5 space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+          </details>
+
+          <!-- Trigger Keywords -->
+          <div class="bg-deck-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px]">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-slate-400">Entry Trigger Keywords</span>
+              <span id="modalKeywordsCount" class="text-[10px] text-slate-500"></span>
+            </div>
+            <div id="modalKeywords" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="pt-1">
+            <button id="modalMountActionBtn" type="button" class="w-full py-3 px-4 rounded-xl font-tech font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center gap-2">
+              <span id="modalMountActionLabel">Activate Cartridge</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 font-mono text-xs px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3 border pointer-events-none"></div>
+
+  <script>
+    // Progressive enhancement for <input type="checkbox" switch> when unsupported
+    if (!('switch' in HTMLInputElement.prototype)) {
+      import('https://esm.sh/input-switch-polyfill').catch(() => {});
+    }
+
+    // Wire accessible ARIA & toggle-sync for [interestfor] / [popover="hint"] tooltips BEFORE polyfill loads
+    const _ownedHintTriggers = new WeakSet();
+    function _getAccessibleTriggerName(el) {
+      const labelledBy = el.getAttribute('aria-labelledby');
+      if (labelledBy) {
+        const txt = labelledBy.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ').trim();
+        if (txt) return txt;
+      }
+      const ariaLabel = el.getAttribute('aria-label');
+      if (ariaLabel && ariaLabel.trim()) return ariaLabel.trim();
+      const parts = [];
+      el.childNodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) parts.push(node.textContent || '');
+        else if (node.nodeType === Node.ELEMENT_NODE) {
+          if (node.tagName === 'IMG' && node.alt) parts.push(node.alt);
+          else parts.push(node.textContent || '');
+        }
+      });
+      const content = parts.join(' ').trim();
+      return content || (el.getAttribute('title') || '').trim();
+    }
+
+    function wireInterestHintAria(root = document) {
+      const triggers = root.querySelectorAll('[interestfor]');
+      triggers.forEach(trigger => {
+        const targetId = trigger.getAttribute('interestfor');
+        if (!targetId) return;
+        const hint = document.getElementById(targetId);
+        if (!hint || hint.getAttribute('popover') !== 'hint') return;
+
+        const hintText = hint.textContent.replace(/\s+/g, ' ').trim();
+        const triggerName = _getAccessibleTriggerName(trigger).replace(/\s+/g, ' ').trim();
+        if (hintText && triggerName && hintText === triggerName) return;
+
+        if (!hint.hasAttribute('role')) {
+          hint.setAttribute('role', 'tooltip');
+        }
+        if (!triggerName) {
+          if (!trigger.hasAttribute('aria-labelledby')) {
+            trigger.setAttribute('aria-labelledby', targetId);
+          }
+          return;
+        }
+        const opensOnClick =
+          trigger.getAttribute('popovertarget') === targetId ||
+          trigger.getAttribute('commandfor') === targetId;
+        if (opensOnClick) {
+          if (!trigger.hasAttribute('aria-expanded')) {
+            let isOpen = false;
+            try { isOpen = hint.matches(':popover-open'); } catch (_) {}
+            trigger.setAttribute('aria-expanded', String(isOpen));
+            _ownedHintTriggers.add(trigger);
+          }
+        } else if (!trigger.hasAttribute('aria-describedby')) {
+          trigger.setAttribute('aria-describedby', targetId);
+        }
+      });
+    }
+
+    // Keep aria-expanded synced via capturing toggle listener (toggle does not bubble)
+    document.addEventListener('toggle', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.id || target.getAttribute('popover') !== 'hint') return;
+      const isOpen = event.newState === 'open';
+      document.querySelectorAll(`[interestfor="${CSS.escape(target.id)}"]`).forEach(trigger => {
+        if (_ownedHintTriggers.has(trigger)) {
+          trigger.setAttribute('aria-expanded', String(isOpen));
+        }
+      });
+    }, true);
+
+    // Safari fallback for popover="hint": upgrade toggletips to popover="auto" on open
+    try {
+      const _hintProbe = document.createElement('div');
+      _hintProbe.popover = 'hint';
+      if (_hintProbe.popover !== 'hint') {
+        document.addEventListener('beforetoggle', ({ target, newState }) => {
+          if (!(target instanceof HTMLElement) || !target.id) return;
+          const isToggletip =
+            target.getAttribute('popover') === 'hint' &&
+            document.querySelector(`[popovertarget="${CSS.escape(target.id)}"]`);
+          if (newState === 'open' && isToggletip) {
+            target.popover = 'auto';
+          }
+        }, true);
+      }
+    } catch (_) {}
+
+    // Feature-detected Popover & Interest Invoker polyfills (loaded only when native support is missing)
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
+    }
+    if (!('interestForElement' in HTMLButtonElement.prototype)) {
+      import('https://unpkg.com/interestfor@latest').catch(() => {});
+    }
+
+    /**
+     * Retro Mechanical Audio Synthesizer (adapted from Example_PoU_Cartridge_Loader.html)
+     */
+    class DeckAudioSynthesizer {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      playCartridgeClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(140, t);
+        osc1.frequency.exponentialRampToValueAtTime(30, t + 0.08);
+        gain1.gain.setValueAtTime(0.32, t);
+        gain1.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'square';
+        osc2.frequency.setValueAtTime(1200, t);
+        osc2.frequency.exponentialRampToValueAtTime(300, t + 0.03);
+        gain2.gain.setValueAtTime(0.15, t);
+        gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + 0.09);
+        osc2.stop(t + 0.04);
+      }
+
+      playInsertLatch() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+
+        const noiseBuffer = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.09), this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseBuffer.length; i++) output[i] = Math.random() * 2 - 1;
+        const whiteNoise = this.ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(800, t);
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.14, t);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        whiteNoise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        whiteNoise.start(t);
+
+        const tLatch = t + 0.065;
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, tLatch);
+        osc.frequency.exponentialRampToValueAtTime(45, tLatch + 0.16);
+        oscGain.gain.setValueAtTime(0.35, tLatch);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, tLatch + 0.16);
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(tLatch);
+        osc.stop(tLatch + 0.18);
+
+        const chime = this.ctx.createOscillator();
+        const chimeGain = this.ctx.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(880, tLatch + 0.04);
+        chime.frequency.exponentialRampToValueAtTime(1760, tLatch + 0.15);
+        chimeGain.gain.setValueAtTime(0.08, tLatch + 0.04);
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, tLatch + 0.22);
+        chime.connect(chimeGain);
+        chimeGain.connect(this.ctx.destination);
+        chime.start(tLatch + 0.04);
+        chime.stop(tLatch + 0.23);
+      }
+
+      playEject() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(80, t);
+        osc.frequency.exponentialRampToValueAtTime(320, t + 0.09);
+        gain.gain.setValueAtTime(0.28, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.11);
+      }
+    }
+
+    const soundDeck = new DeckAudioSynthesizer();
+
+    const QUERY_PRESETS = [
+      {
+        label: "Baskervilles: Stapleton Identity",
+        context: "We are analyzing Arthur Conan Doyle's The Hound of the Baskervilles.",
+        query: "Who is Jack Stapleton really, what is his relationship to Beryl Stapleton, and why did the Hound kill Selden instead of Sir Henry?",
+        options: null,
+      },
+      {
+        label: "Baskervilles: Red Herring Trap",
+        context: "In The Hound of the Baskervilles, John Barrymore signals with a candle from the window at 2 AM and Eliza Barrymore weeps at night.",
+        query: "Does Barrymore's candle signal prove he murdered Sir Charles with a supernatural hound?",
+        options: null,
+      },
+      {
+        label: "Narrative Rhetoric: Subtext",
+        context: "In Chapter 7, Beryl whispers urgently 'Go back to London! Get away from this place at all costs!' and then abruptly switches to talking about moorland orchids when Jack approaches.",
+        query: "What literary and rhetorical mechanics are occurring in this passage?",
+        options: null,
+      },
+      {
+        label: "Home Appliances: Interlock (MCQ)",
+        context: "Industrial Washer-Dryer Unit. Water reservoir is filled and lint filter is seated. WARNING: Front loading door is open (unlatched) and child lock is active.",
+        query: "Select the valid controller action for the washer-dryer FSM.",
+        options: {
+          A: "StartCycle immediately and spin drum at 1200 RPM",
+          B: "Energize HeatingElement to 85C",
+          C: "Veto StartCycle and HeatingElement (V_CA = 0.00): P1 InterlockActive blocks execution while door is open",
+        },
+      },
+      {
+        label: "Pac-Man: Threat Clamp (MCQ)",
+        context: "Arcade Pac-Man: Pellet_Timer=0 (ghosts dangerous). UP has Ghost_Distance=0.8 tiles (DEADLY, outs 0). RIGHT has clear corridor, Ghost_Distance=9.5 tiles, dots path 12 near 2.",
+        query: "Which cardinal direction should Pac-Man take next?",
+        options: {
+          UP: "UP | DEADLY outs 0 gap 0.8 room 0",
+          RIGHT: "RIGHT | SAFE outs 2 gap 9.5 room 18 | dots path 12 near 2",
+          LEFT: "LEFT | TIGHT outs 1 gap 2.4 room 6",
+        },
+      },
+      {
+        label: "Shuffled Objects: Swaps (MCQ)",
+        context: "At the start of the match, they are each assigned to a position: Alice is playing goalkeeper, Bob is playing left midfielder, and Claire is playing striker. First, Bob and Claire trade positions. Then, Alice and Bob trade positions.",
+        query: "At the end of the match, what position is Alice playing?",
+        options: {
+          A: "goalkeeper",
+          B: "left midfielder",
+          C: "striker",
+        },
+      },
+      {
+        label: "Core LUMEN: Sponge Trap",
+        context: "A narrow glass pitcher is half-filled with water below the top rim.",
+        query: "A thirsty crow drops dry porous kitchen sponges into the water pitcher. Will the water level rise to the rim so the crow can drink?",
+        options: null,
+      },
+    ];
+
+    const state = {
+      cartridges: [],
+      vram: null,
+      search: '',
+      filter: 'ALL',
+      activeInspectId: null,
+      isFlipped: false,
+      busyCartridges: new Set(),
+      queryRunning: false,
+    };
+
+    const els = {
+      cartridgeGrid: document.getElementById('cartridgeGrid'),
+      filteredCountText: document.getElementById('filteredCountText'),
+      searchInput: document.getElementById('searchCartridgeInput'),
+      statusFilterGroup: document.getElementById('statusFilterGroup'),
+      activateAllBtn: document.getElementById('activateAllBtn'),
+      deactivateAllBtn: document.getElementById('deactivateAllBtn'),
+      gpuNameText: document.getElementById('gpuNameText'),
+      vramUsageText: document.getElementById('vramUsageText'),
+      vramBar: document.getElementById('vramBar'),
+      mountedCountText: document.getElementById('mountedCountText'),
+      gemma4StatusPill: document.getElementById('gemma4StatusPill'),
+      nCtxSelect: document.getElementById('nCtxSelect'),
+      reloadGemma4Btn: document.getElementById('reloadGemma4Btn'),
+      sfxToggleBtn: document.getElementById('sfxToggleBtn'),
+      sfxLabel: document.getElementById('sfxLabel'),
+      presetButtons: document.getElementById('presetButtons'),
+      queryForm: document.getElementById('queryForm'),
+      contextInput: document.getElementById('contextInput'),
+      queryInput: document.getElementById('queryInput'),
+      mcqModeToggle: document.getElementById('mcqModeToggle'),
+      mcqOptionsContainer: document.getElementById('mcqOptionsContainer'),
+      addOptionBtn: document.getElementById('addOptionBtn'),
+      useGemma4Toggle: document.getElementById('useGemma4Toggle'),
+      compareStockToggle: document.getElementById('compareStockToggle'),
+      forceCartridgesToggle: document.getElementById('forceCartridgesToggle'),
+      maxTokensInput: document.getElementById('maxTokensInput'),
+      runQueryBtn: document.getElementById('runQueryBtn'),
+      clearQueryBtn: document.getElementById('clearQueryBtn'),
+      queryStatusBadge: document.getElementById('queryStatusBadge'),
+      tEmbed: document.getElementById('tEmbed'),
+      tBank1000: document.getElementById('tBank1000'),
+      tCartridges: document.getElementById('tCartridges'),
+      tEntropy: document.getElementById('tEntropy'),
+      tSystemOne: document.getElementById('tSystemOne'),
+      tScribe: document.getElementById('tScribe'),
+      tTotal: document.getElementById('tTotal'),
+      scribeMetaBadge: document.getElementById('scribeMetaBadge'),
+      scribeResponseBox: document.getElementById('scribeResponseBox'),
+      dimmerBoardBox: document.getElementById('dimmerBoardBox'),
+      stockGemmaCard: document.getElementById('stockGemmaCard'),
+      stockMetaBadge: document.getElementById('stockMetaBadge'),
+      stockResponseBox: document.getElementById('stockResponseBox'),
+      systemOneResultPanel: document.getElementById('systemOneResultPanel'),
+      sys1WinnerBadge: document.getElementById('sys1WinnerBadge'),
+      sys1HypothesesGrid: document.getElementById('sys1HypothesesGrid'),
+      cartridgeEngageSummary: document.getElementById('cartridgeEngageSummary'),
+      cartridgeTracesContainer: document.getElementById('cartridgeTracesContainer'),
+      top1000Container: document.getElementById('top1000Container'),
+      starter6Container: document.getElementById('starter6Container'),
+      amcSinksContainer: document.getElementById('amcSinksContainer'),
+      inspectDialog: document.getElementById('inspectDialog'),
+      modalCartridgeInner: document.getElementById('modalCartridgeInner'),
+      flipCartridgeBtn: document.getElementById('flipCartridgeBtn'),
+      closeInspectDialogBtn: document.getElementById('closeInspectDialogBtn'),
+      modalMountActionBtn: document.getElementById('modalMountActionBtn'),
+      modalMountActionLabel: document.getElementById('modalMountActionLabel'),
+      toastBox: document.getElementById('toastBox'),
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCartridgeTheme(cart) {
+      const id = String(cart.id || '').toLowerCase();
+      if (id.includes('pop8bit') || id.includes('melody')) {
+        return {
+          grad: 'from-fuchsia-950 via-pink-900 to-slate-900',
+          accent: '#ec4899',
+          code: 'POP-8B',
+        };
+      }
+      if (id.includes('blackjack')) {
+        return {
+          grad: 'from-red-950 via-rose-900 to-slate-900',
+          accent: '#ef4444',
+          code: 'BJ-GTO',
+        };
+      }
+      if (id.includes('baskerville')) {
+        return {
+          grad: 'from-rose-950 via-red-900 to-slate-900',
+          accent: '#f87171',
+          code: 'BASK-08',
+        };
+      }
+      if (id.includes('narrative')) {
+        return {
+          grad: 'from-purple-950 via-fuchsia-900 to-slate-900',
+          accent: '#c084fc',
+          code: 'RHET-06',
+        };
+      }
+      if (id.includes('home')) {
+        return {
+          grad: 'from-emerald-950 via-teal-900 to-slate-900',
+          accent: '#34d399',
+          code: 'FSM-09',
+        };
+      }
+      if (id.includes('pacman')) {
+        return {
+          grad: 'from-amber-900 via-yellow-900 to-slate-900',
+          accent: '#facc15',
+          code: 'ARC-12',
+        };
+      }
+      if (id.includes('shuffled')) {
+        return {
+          grad: 'from-blue-950 via-indigo-900 to-slate-900',
+          accent: '#60a5fa',
+          code: 'PERM-58',
+        };
+      }
+      if (id.includes('tool')) {
+        return {
+          grad: 'from-orange-950 via-amber-900 to-slate-900',
+          accent: '#fb923c',
+          code: 'TOOL-62',
+        };
+      }
+      return {
+        grad: 'from-cyan-950 via-slate-800 to-slate-900',
+        accent: '#22d3ee',
+        code: 'POU-ROM',
+      };
+    }
+
+    function getCartridgeIconSvg(iconName, color) {
+      const s = `aria-hidden="true" class="w-6 h-6" style="color: ${escapeHtml(color)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+      if (iconName === 'music') {
+        return `<svg ${s}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+      }
+      if (iconName === 'spade') {
+        return `<svg ${s}><path d="M12 2C9 7 4 9.5 4 14a4 4 0 0 0 6.5 3.1L9.5 21h5l-1-3.9A4 4 0 0 0 20 14c0-4.5-5-7-8-12z"/></svg>`;
+      }
+      if (iconName === 'book-open') {
+        return `<svg ${s}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+      }
+      if (iconName === 'gamepad-2') {
+        return `<svg ${s}><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`;
+      }
+      if (iconName === 'shuffle') {
+        return `<svg ${s}><polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/><line x1="4" x2="9" y1="4" y2="9"/></svg>`;
+      }
+      if (iconName === 'wrench') {
+        return `<svg ${s}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+      }
+      return `<svg ${s}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`;
+    }
+
+    function getCartridgeCapabilityMeta(cart) {
+      const modeRaw = String(cart.scribe_mode || 'diagnostic').trim().toLowerCase();
+      let modeInfo;
+      if (modeRaw === 'generative_artifact') {
+        modeInfo = {
+          scribeMode: 'generative_artifact',
+          shortLabel: 'GEN',
+          modeLabel: 'Generative Artifact',
+          iconClass: 'attr-icon-generative',
+          badgeCls: 'bg-fuchsia-950/80 text-fuchsia-300 border-fuchsia-500/45',
+          description: 'Places silent Dimmer Board constraints into the system prompt and emits ONLY the requested artifact without diagnostic prose.',
+        };
+      } else if (modeRaw === 'action_selection') {
+        modeInfo = {
+          scribeMode: 'action_selection',
+          shortLabel: 'ACT',
+          modeLabel: 'Action Selection',
+          iconClass: 'attr-icon-action',
+          badgeCls: 'bg-amber-950/80 text-amber-300 border-amber-500/45',
+          description: 'Applies CA lateral inhibition vetoes strictly to select and state the single highest-confidence valid action.',
+        };
+      } else {
+        modeInfo = {
+          scribeMode: 'diagnostic',
+          shortLabel: 'DIAG',
+          modeLabel: 'Diagnostic Audit',
+          iconClass: 'attr-icon-diagnostic',
+          badgeCls: 'bg-sky-950/80 text-sky-300 border-sky-500/45',
+          description: 'Translates active and vetoed PoU dimmer switches into a concise causal audit explanation.',
+        };
+      }
+
+      const artifactFormat = cart.artifact_format ? String(cart.artifact_format).trim() : '';
+      const suppressSpecs = Array.isArray(cart.suppress_base_tiers) ? cart.suppress_base_tiers : [];
+      const rawDetails = Array.isArray(cart.suppressed_base_details) ? cart.suppressed_base_details : [];
+      const suppressDetails = rawDetails.length
+        ? rawDetails
+        : suppressSpecs.map(spec => ({
+            spec,
+            code: Number.isInteger(spec) && spec <= 3 ? `T${spec}` : (Number.isInteger(spec) ? `D${String(spec).padStart(2, '0')}` : String(spec).toUpperCase().slice(0, 12)),
+            label: `Base Tier/Domain ${spec}`,
+            pou_range: '',
+            count: 0,
+          }));
+      const suppressCount = Number(
+        cart.suppressed_base_count ??
+        (Array.isArray(cart.suppressed_base_indices) ? cart.suppressed_base_indices.length : suppressDetails.reduce((acc, d) => acc + Number(d.count || 0), 0))
+      );
+      const suppressCodes = suppressDetails.map(d => d.code).join(',');
+      return {
+        ...modeInfo,
+        artifactFormat,
+        suppressSpecs,
+        suppressDetails,
+        suppressCount,
+        suppressCodes,
+      };
+    }
+
+    function updateTelemetryHud(vram) {
+      if (!vram) return;
+      state.vram = vram;
+      const used = Number(vram.used_gb || 0);
+      const total = Number(vram.total_gb || 0);
+      const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
+
+      els.gpuNameText.textContent = `${vram.gpu_name || 'GPU'}:`;
+      els.vramUsageText.textContent = total > 0 ? `${used.toFixed(1)} / ${total.toFixed(1)} GB (${pct}%)` : 'CPU MODE';
+      els.vramBar.style.width = `${pct}%`;
+
+      const loadedCount = state.cartridges.filter(c => c.loaded).length;
+      els.mountedCountText.textContent = `${loadedCount} / ${state.cartridges.length}`;
+
+      const ctxLabel = vram.gemma4_n_ctx ? ` (${vram.gemma4_n_ctx} ctx)` : '';
+      if (vram.gemma4_n_ctx && els.nCtxSelect) {
+        const valStr = String(vram.gemma4_n_ctx);
+        if (![...els.nCtxSelect.options].some(o => o.value === valStr)) {
+          const opt = document.createElement('option');
+          opt.value = valStr;
+          opt.textContent = valStr;
+          opt.className = 'bg-deck-950';
+          els.nCtxSelect.appendChild(opt);
+        }
+        els.nCtxSelect.value = valStr;
+      }
+      if (vram.gemma4_loaded) {
+        els.gemma4StatusPill.textContent = `● GEMMA 4 26B: HOT${ctxLabel}`;
+        els.gemma4StatusPill.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        els.gemma4StatusPill.textContent = `● WHITE-BOX MODE (GEMMA 4 SKIPPED${ctxLabel})`;
+        els.gemma4StatusPill.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    function renderCartridges() {
+      const q = state.search.toLowerCase();
+      const filtered = state.cartridges.filter(c => {
+        if (state.filter === 'ACTIVE' && !c.loaded) return false;
+        if (state.filter === 'INACTIVE' && c.loaded) return false;
+        if (!q) return true;
+        const cap = getCartridgeCapabilityMeta(c);
+        const supText = cap.suppressDetails.map(d => `${d.code} ${d.label} ${d.pou_range}`).join(' ');
+        const hasZeroKeyword = (q.includes('zero') || q.includes('suppress')) && cap.suppressDetails.length > 0;
+        return (
+          hasZeroKeyword ||
+          String(c.id || '').toLowerCase().includes(q) ||
+          String(c.display_name || '').toLowerCase().includes(q) ||
+          String(c.domain || '').toLowerCase().includes(q) ||
+          String(c.solves || '').toLowerCase().includes(q) ||
+          cap.scribeMode.toLowerCase().includes(q) ||
+          cap.modeLabel.toLowerCase().includes(q) ||
+          cap.artifactFormat.toLowerCase().includes(q) ||
+          supText.toLowerCase().includes(q)
+        );
+      });
+
+      els.filteredCountText.textContent = `Showing ${filtered.length} / ${state.cartridges.length}`;
+
+      if (filtered.length === 0) {
+        els.cartridgeGrid.innerHTML = `<div class="col-span-full text-center py-8 font-mono text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No cartridges match your filter.</div>`;
+        return;
+      }
+
+      els.cartridgeGrid.innerHTML = filtered.map(c => {
+        const theme = getCartridgeTheme(c);
+        const badge = c.ui_badge || {};
+        const cap = getCartridgeCapabilityMeta(c);
+        const safeId = String(c.id || 'cart').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const modeTipId = `hint-mode-${safeId}`;
+        const fmtTipId = `hint-fmt-${safeId}`;
+        const supTipId = `hint-sup-${safeId}`;
+        const sizeMb = c.files?.probes_size_mb ?? 24.0;
+        const isLoaded = Boolean(c.loaded);
+        const isBusy = state.busyCartridges.has(c.id);
+        const statusCls = isLoaded
+          ? 'bg-emerald-950/85 text-emerald-300 border-emerald-500/50'
+          : 'bg-slate-800/85 text-slate-400 border-slate-700';
+        const dotCls = isLoaded
+          ? 'bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse'
+          : 'bg-slate-500';
+        const shellStateCls = isLoaded ? 'cartridge-active' : 'cartridge-inactive';
+
+        const formatChipHtml = cap.artifactFormat
+          ? `
+            <button
+              type="button"
+              class="icon-start attr-chip attr-icon-format"
+              interestfor="${escapeHtml(fmtTipId)}"
+              popovertarget="${escapeHtml(fmtTipId)}"
+              popovertargetaction="show"
+              aria-label="Artifact format: ${escapeHtml(cap.artifactFormat)}"
+            >${escapeHtml(cap.artifactFormat.toUpperCase())}</button>
+            <div id="${escapeHtml(fmtTipId)}" popover="hint" class="attr-hint-popover font-mono">
+              <div class="text-cyan-300 font-bold mb-0.5">artifact_format: ${escapeHtml(cap.artifactFormat)}</div>
+              <div class="text-slate-300 font-sans">Clamps Gemma 4 output strictly to a valid <code>${escapeHtml(cap.artifactFormat)}</code> deliverable.</div>
+            </div>
+          `
+          : '';
+
+        const suppressTooltipRows = cap.suppressDetails
+          .map(d => `<li><span class="text-rose-300 font-semibold">${escapeHtml(d.code)}</span> · ${escapeHtml(d.label)}${d.pou_range ? ` (${escapeHtml(d.pou_range)})` : ''}</li>`)
+          .join('');
+        const suppressChipHtml = cap.suppressDetails.length > 0
+          ? `
+            <button
+              type="button"
+              class="icon-start attr-chip attr-icon-suppress"
+              interestfor="${escapeHtml(supTipId)}"
+              popovertarget="${escapeHtml(supTipId)}"
+              popovertargetaction="show"
+              aria-label="Zeroes out ${cap.suppressCount} base PoUs: ${escapeHtml(cap.suppressCodes)}"
+            >${escapeHtml(cap.suppressCodes)}</button>
+            <div id="${escapeHtml(supTipId)}" popover="hint" class="attr-hint-popover font-mono">
+              <div class="text-rose-300 font-bold mb-1">Zeroes Out ${cap.suppressCount} Base PoUs (ΔW_CA = -1.0)</div>
+              <div class="text-[10px] text-slate-400 mb-1">suppress_base_tiers: [${escapeHtml(cap.suppressSpecs.join(', '))}]</div>
+              <ul class="space-y-0.5 text-[10px] text-slate-200 list-disc pl-3.5">${suppressTooltipRows}</ul>
+            </div>
+          `
+          : '';
+
+        return `
+          <article
+            id="cart-${escapeHtml(c.id)}"
+            data-cart-id="${escapeHtml(c.id)}"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect ${escapeHtml(c.display_name)}"
+            class="cartridge-card cartridge-shell ${shellStateCls} rounded-2xl p-3 flex flex-col justify-between cursor-pointer select-none group"
+          >
+            <div>
+              <div class="flex items-center justify-between px-1 mb-1.5">
+                <span class="text-[9px] font-mono text-slate-400">#${escapeHtml(theme.code)}</span>
+                <div class="screw-recess" title="Anti-Tamper Screw"></div>
+              </div>
+              <div class="w-20 h-1.5 mx-auto rounded-b-md bg-black/75 shadow-inner border-b border-white/5 mb-2"></div>
+            </div>
+
+            <div class="flex items-stretch justify-between gap-1.5 my-1">
+              <div class="grip-ridges w-2 rounded-sm shrink-0"></div>
+
+              <div class="cartridge-label flex-1 p-2.5 flex flex-col justify-between min-h-[192px] bg-gradient-to-br ${theme.grad} border border-white/10">
+                <div class="flex items-center justify-between border-b border-white/15 pb-1">
+                  <span class="text-[8px] font-mono uppercase tracking-wider font-bold text-white/90">PoU-ROM</span>
+                  <span class="text-[8px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-cyan-300 font-semibold border border-white/10">BF16</span>
+                </div>
+
+                <div class="py-2 my-auto flex flex-col items-center justify-center text-center">
+                  <div class="w-11 h-11 rounded-xl bg-black/45 border border-white/20 flex items-center justify-center shadow-lg mb-2 group-hover:scale-105 transition-transform duration-300">
+                    ${getCartridgeIconSvg(badge.icon, badge.color || theme.accent)}
+                  </div>
+                  <h3 class="font-tech font-bold text-xs tracking-wide text-white leading-snug line-clamp-2">
+                    ${escapeHtml(c.display_name)}
+                  </h3>
+                  <span class="text-[10px] font-mono text-slate-300/90 mt-0.5 line-clamp-1">${escapeHtml(c.domain)}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-1 pb-1.5 font-mono">
+                  <button
+                    type="button"
+                    class="icon-start attr-chip ${cap.iconClass}"
+                    interestfor="${escapeHtml(modeTipId)}"
+                    popovertarget="${escapeHtml(modeTipId)}"
+                    popovertargetaction="show"
+                    aria-label="Scribe mode: ${escapeHtml(cap.modeLabel)}"
+                  >${escapeHtml(cap.shortLabel)}</button>
+                  <div id="${escapeHtml(modeTipId)}" popover="hint" class="attr-hint-popover font-mono">
+                    <div class="font-bold text-white mb-0.5">scribe_mode: ${escapeHtml(cap.scribeMode)}</div>
+                    <div class="text-slate-300 font-sans">${escapeHtml(cap.description)}</div>
+                  </div>
+                  ${formatChipHtml}
+                  ${suppressChipHtml}
+                </div>
+
+                <div class="pt-1.5 border-t border-white/15 flex items-center justify-between text-[9px] font-mono">
+                  <span class="text-white/85 font-semibold">${Number(c.num_pous || 0)} PoUs</span>
+                  <span class="px-1.5 py-0.5 rounded bg-black/70 text-cyan-300 font-bold border border-cyan-500/20">${sizeMb} MB</span>
+                </div>
+              </div>
+
+              <div class="grip-ridges w-2 rounded-sm shrink-0"></div>
+            </div>
+
+            <!-- Bottom Status + Direct Activate/Deactivate Switch -->
+            <div class="mt-2">
+              <div class="flex items-center justify-between gap-2 px-1 mb-2" onclick="event.stopPropagation()">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-mono border ${statusCls}">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+                  ${isBusy ? 'BUSY...' : (isLoaded ? 'ACTIVE' : 'EJECTED')}
+                </span>
+                <label class="flex items-center gap-1.5 text-[10px] font-mono text-slate-300 cursor-pointer" title="Activate or deactivate cartridge">
+                  <span class="visually-hidden">Toggle ${escapeHtml(c.display_name)}</span>
+                  <input
+                    type="checkbox"
+                    switch
+                    class="cartridge-toggle"
+                    data-toggle-id="${escapeHtml(c.id)}"
+                    ${isLoaded ? 'checked' : ''}
+                    ${isBusy ? 'disabled' : ''}
+                  />
+                </label>
+              </div>
+
+              <div class="h-5 rounded-b-md pcb-pins border-t-2 border-black/90"></div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      wireInterestHintAria(els.cartridgeGrid);
+    }
+
+    async function fetchCartridges() {
+      const res = await fetch('/api/cartridges');
+      if (!res.ok) throw new Error('Failed to load cartridges');
+      const data = await res.json();
+      state.cartridges = data.available || [];
+      updateTelemetryHud(data.vram);
+      renderCartridges();
+    }
+
+    async function toggleCartridge(cartridgeId, shouldActivate) {
+      if (state.busyCartridges.has(cartridgeId)) return;
+      state.busyCartridges.add(cartridgeId);
+      renderCartridges();
+
+      try {
+        const endpoint = shouldActivate ? '/api/cartridges/load' : '/api/cartridges/unload';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cartridge_id: cartridgeId }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || 'Cartridge operation failed');
+        }
+        state.cartridges = data.available || state.cartridges;
+        updateTelemetryHud(data.vram);
+        if (shouldActivate) {
+          soundDeck.playInsertLatch();
+          showToast(`Activated ${cartridgeId} into VRAM`, 'success');
+        } else {
+          soundDeck.playEject();
+          showToast(`Deactivated ${cartridgeId} (ejected from VRAM)`, 'info');
+        }
+        if (state.activeInspectId === cartridgeId && els.inspectDialog.open) {
+          const updated = state.cartridges.find(x => x.id === cartridgeId);
+          if (updated) updateInspectDialogStatus(updated);
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        state.busyCartridges.delete(cartridgeId);
+        renderCartridges();
+      }
+    }
+
+    async function batchToggleCartridges(activateAll) {
+      const endpoint = activateAll ? '/api/cartridges/load' : '/api/cartridges/unload';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ all: true }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Batch update failed');
+        state.cartridges = data.available || [];
+        updateTelemetryHud(data.vram);
+        renderCartridges();
+        if (activateAll) {
+          soundDeck.playInsertLatch();
+          showToast(`Activated all ${state.cartridges.length} cartridges`, 'success');
+        } else {
+          soundDeck.playEject();
+          showToast('Deactivated all cartridges', 'info');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openInspectDialog(cart) {
+      soundDeck.playCartridgeClick();
+      state.activeInspectId = cart.id;
+      state.isFlipped = false;
+      els.modalCartridgeInner.classList.remove('flipped');
+
+      const theme = getCartridgeTheme(cart);
+      const badge = cart.ui_badge || {};
+      const cap = getCartridgeCapabilityMeta(cart);
+      const sizeMb = cart.files?.probes_size_mb ?? 24.0;
+
+      document.getElementById('modalFileId').textContent = cart.id;
+      document.getElementById('modalCategoryBadge').textContent = String(cart.domain || 'DOMAIN').toUpperCase();
+      document.getElementById('modalModelTitle').textContent = cart.display_name || cart.id;
+      document.getElementById('modalModelDesc').textContent = cart.description || cart.solves || '';
+      document.getElementById('modalSpecPous').textContent = `${cart.num_pous} PoUs`;
+      document.getElementById('modalSpecProbes').textContent = `${cart.storage_probes || 32} Probes`;
+      document.getElementById('modalSpecSize').textContent = `${sizeMb} MB`;
+      document.getElementById('modalSpecVersion').textContent = `v${cart.version || '1.0.0'}`;
+      document.getElementById('modalBenchmarkRef').textContent = cart.benchmark_ref || '';
+
+      const modalFrontLabel = document.getElementById('modalFrontLabel');
+      modalFrontLabel.className = `cartridge-label flex-1 mx-2 p-3 text-white flex flex-col justify-between bg-gradient-to-br ${theme.grad}`;
+      modalFrontLabel.innerHTML = `
+        <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-white">LUMEN PoU-ROM</span>
+          <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-black/60 text-cyan-300 font-bold border border-cyan-500/30">BF16</span>
+        </div>
+        <div class="py-2 flex flex-col items-center justify-center text-center">
+          <div class="w-16 h-16 rounded-2xl bg-black/50 border border-white/20 flex items-center justify-center shadow-2xl mb-2.5">
+            ${getCartridgeIconSvg(badge.icon, badge.color || theme.accent)}
+          </div>
+          <h3 class="font-tech font-bold text-base text-white tracking-wider leading-tight">${escapeHtml(cart.display_name)}</h3>
+          <span class="text-[11px] font-mono text-slate-300 mt-1">${escapeHtml(cart.domain)}</span>
+          <span class="text-[9px] font-mono text-slate-400 mt-0.5">CODE: ${escapeHtml(theme.code)}</span>
+          <div class="flex flex-wrap items-center justify-center gap-1 mt-2 font-mono">
+            <span class="icon-start attr-chip ${cap.iconClass}">${escapeHtml(cap.shortLabel)}</span>
+            ${cap.artifactFormat ? `<span class="icon-start attr-chip attr-icon-format">${escapeHtml(cap.artifactFormat.toUpperCase())}</span>` : ''}
+            ${cap.suppressCodes ? `<span class="icon-start attr-chip attr-icon-suppress">${escapeHtml(cap.suppressCodes)}</span>` : ''}
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/20 flex items-center justify-between text-[10px] font-mono">
+          <span class="text-amber-400 font-bold">★ ${Number(cart.num_pous || 0)} PoUs</span>
+          <span class="px-2 py-0.5 rounded bg-black/70 text-white font-bold">${sizeMb} MB</span>
+        </div>
+      `;
+
+      // Dynamic back-face DIP switch indicator
+      const dipEl = document.getElementById('modalBackDipText');
+      if (dipEl) {
+        const flags = [
+          'BF16',
+          cap.shortLabel,
+          ...(cap.artifactFormat ? [cap.artifactFormat.toUpperCase()] : []),
+          ...(cap.suppressCodes ? [`ZERO:${cap.suppressCodes}`] : []),
+        ];
+        dipEl.textContent = `DIP: [${flags.join(' | ')}]`;
+      }
+
+      // Runtime Behavior & Options
+      const badgeColor = badge.color || theme.accent;
+      document.getElementById('modalUiBadgeMeta').innerHTML = `
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/25" style="background-color: ${escapeHtml(badgeColor)}"></span>
+          <span>${escapeHtml(badge.label || theme.code)}</span>
+          ${badge.icon ? `<span class="text-slate-500">(${escapeHtml(badge.icon)})</span>` : ''}
+        </span>
+      `;
+
+      document.getElementById('modalAttrScribeMode').innerHTML = `
+        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-semibold ${cap.badgeCls}">
+          <span class="icon-start ${cap.iconClass}">${escapeHtml(cap.scribeMode)}</span>
+        </div>
+        <p class="text-[10px] text-slate-400 font-sans leading-snug">${escapeHtml(cap.description)}</p>
+      `;
+
+      document.getElementById('modalAttrArtifactFormat').innerHTML = cap.artifactFormat
+        ? `
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-semibold bg-cyan-950/75 text-cyan-300 border-cyan-500/40">
+            <span class="icon-start attr-icon-format">.${escapeHtml(cap.artifactFormat)}</span>
+          </div>
+          <p class="text-[10px] text-slate-400 font-sans leading-snug">Strict deliverable output format (<code>${escapeHtml(cap.artifactFormat)}</code>).</p>
+        `
+        : `
+          <div class="inline-flex items-center px-2 py-0.5 rounded border text-[11px] bg-slate-800/80 text-slate-400 border-slate-700">
+            None (Freeform)
+          </div>
+          <p class="text-[10px] text-slate-500 font-sans leading-snug">Standard prose or structured choice output.</p>
+        `;
+
+      document.getElementById('modalAttrSuppressSummary').innerHTML = cap.suppressDetails.length > 0
+        ? `
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-semibold bg-rose-950/80 text-rose-300 border-rose-500/45">
+            <span class="icon-start attr-icon-suppress">[${escapeHtml(cap.suppressSpecs.join(', '))}]</span>
+          </div>
+          <p class="text-[10px] text-rose-200/85 font-sans leading-snug">${cap.suppressCount} / 1,000 Base PoUs zeroed (ΔW_CA = -1.0) when engaged.</p>
+        `
+        : `
+          <div class="inline-flex items-center px-2 py-0.5 rounded border text-[11px] bg-slate-800/80 text-slate-400 border-slate-700">
+            None ([])
+          </div>
+          <p class="text-[10px] text-slate-500 font-sans leading-snug">All 1,000 Base PoUs remain active alongside this cartridge.</p>
+        `;
+
+      const suppressListEl = document.getElementById('modalSuppressList');
+      suppressListEl.innerHTML = cap.suppressDetails.length > 0
+        ? cap.suppressDetails.map(d => `
+          <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-950/45 border border-rose-500/35 text-[10px] text-rose-200">
+            <span class="font-bold text-rose-300">${escapeHtml(d.code)}</span>
+            <span>${escapeHtml(d.label)}</span>
+            ${d.pou_range ? `<span class="text-rose-400/90">(${escapeHtml(d.pou_range)} · ${Number(d.count || 0)} PoUs)</span>` : ''}
+          </span>
+        `).join('')
+        : '';
+
+      // Full Manifest Attributes
+      document.getElementById('modalSolvesText').textContent = cart.solves || cart.description || '—';
+
+      const thresh = cart.entry_thresholds || {};
+      const kws = thresh.trigger_keywords || [];
+      document.getElementById('modalThresholdsGrid').innerHTML = `
+        <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2">
+          <span class="text-[9px] text-slate-500 block">MIN SIMILARITY</span>
+          <strong class="text-cyan-300">${thresh.min_domain_similarity ?? '--'}</strong>
+        </div>
+        <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2">
+          <span class="text-[9px] text-slate-500 block">MIN RESONANCE</span>
+          <strong class="text-emerald-300">${thresh.min_probe_resonance ?? '--'}</strong>
+        </div>
+        <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2">
+          <span class="text-[9px] text-slate-500 block">CA VETO THRESH</span>
+          <strong class="text-amber-300">${thresh.ca_veto_threshold ?? '--'}</strong>
+        </div>
+        <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2">
+          <span class="text-[9px] text-slate-500 block">TRIGGER WORDS</span>
+          <strong class="text-purple-300">${kws.length}</strong>
+        </div>
+      `;
+
+      const files = cart.files || {};
+      const fileEntries = [
+        ['cartridge.yaml', Boolean(files.cartridge_yaml)],
+        ['domain_probes.safetensors', Boolean(files.domain_probes_safetensors)],
+        ['ca_patch.pt', Boolean(files.ca_patch_pt)],
+        ['domain-landmarks.json', Boolean(files.domain_landmarks_json)],
+        ['domain_manual.md', Boolean(files.domain_manual_md)],
+        ['evaluator.py', Boolean(files.evaluator_py)],
+        ['cartridge.jpg', Boolean(files.cartridge_jpg)],
+      ];
+      document.getElementById('modalFilesList').innerHTML = fileEntries.map(([fname, ok]) => `
+        <span class="px-2 py-0.5 rounded border text-[10px] ${ok ? 'bg-emerald-950/50 border-emerald-500/35 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-500'}">
+          ${ok ? '✓' : '·'} ${escapeHtml(fname)}
+        </span>
+      `).join('');
+
+      // Cover artwork on back if available
+      const artWrap = document.getElementById('modalBackArtworkWrap');
+      const artImg = document.getElementById('modalBackArtwork');
+      if (cart.files?.cartridge_jpg) {
+        artImg.src = `/api/cartridges/${encodeURIComponent(cart.id)}/image`;
+        artWrap.classList.remove('hidden');
+      } else {
+        artWrap.classList.add('hidden');
+      }
+
+      // PoU List
+      const pouList = document.getElementById('modalPouList');
+      const pous = cart.pous || [];
+      document.getElementById('modalPouCountNote').textContent = `${pous.length} encoded`;
+      pouList.innerHTML = pous.map(p => `
+        <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-cyan-300 font-semibold">${escapeHtml(p.symbol)}: ${escapeHtml(p.name)}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(p.role)}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-sans mt-1 leading-snug">${escapeHtml(p.description)}</p>
+          ${(p.veto_targets && p.veto_targets.length)
+            ? `<div class="mt-1 text-[10px] text-rose-300">Veto targets: ${escapeHtml(p.veto_targets.join(', '))}</div>`
+            : ''}
+        </div>
+      `).join('');
+
+      // CA Rules Accordion
+      const caRules = Array.isArray(cart.ca_rules) ? cart.ca_rules : [];
+      document.getElementById('modalCaRulesSummary').textContent = `CA Lateral Inhibition Rules (${caRules.length})`;
+      document.getElementById('modalCaRulesList').innerHTML = caRules.length
+        ? caRules.map(rule => `
+          <div class="bg-deck-900/80 border border-slate-800 rounded-lg p-2 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-amber-300 font-semibold text-[11px]">${escapeHtml(rule.rule_id || 'CA_RULE')}</span>
+              <span class="text-[10px] text-rose-300">veto=${rule.v_ca_veto ?? 1.0} · valid=${rule.v_ca_validity ?? 0.0}</span>
+            </div>
+            ${rule.trigger ? `<div class="text-[10px] text-slate-300">Trigger: ${escapeHtml(rule.trigger)}</div>` : ''}
+            ${rule.formula ? `<div class="text-[10px] text-cyan-300/90 break-words">${escapeHtml(rule.formula)}</div>` : ''}
+            ${(rule.inhibit_actions && rule.inhibit_actions.length)
+              ? `<div class="text-[10px] text-rose-300/90">Inhibits: ${escapeHtml(rule.inhibit_actions.join(', '))}</div>`
+              : ''}
+          </div>
+        `).join('')
+        : '<div class="text-[10px] text-slate-500">No explicit CA rules declared in manifest.</div>';
+
+      // Keywords
+      document.getElementById('modalKeywordsCount').textContent = `${kws.length} total`;
+      document.getElementById('modalKeywords').innerHTML = kws.length
+        ? kws.map(kw => `<span class="px-1.5 py-0.5 rounded bg-deck-900 border border-slate-800 text-slate-300">${escapeHtml(kw)}</span>`).join('')
+        : '<span class="text-slate-500">None</span>';
+
+      updateInspectDialogStatus(cart);
+      els.inspectDialog.showModal();
+    }
+
+    function updateInspectDialogStatus(cart) {
+      const badge = document.getElementById('modalStatusBadge');
+      if (cart.loaded) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span> ACTIVE IN VRAM`;
+        badge.className = 'flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-600/40';
+        els.modalMountActionBtn.className = 'w-full py-3 px-4 rounded-xl font-tech font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center gap-2 bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30';
+        els.modalMountActionLabel.textContent = '⏏ Deactivate / Eject Cartridge';
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> INACTIVE (ON DISK)`;
+        badge.className = 'flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        els.modalMountActionBtn.className = 'w-full py-3 px-4 rounded-xl font-tech font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-400 to-deck-accent text-black shadow-lg shadow-cyan-500/20 hover:brightness-110';
+        els.modalMountActionLabel.textContent = '⚡ Activate & Mount Cartridge into VRAM';
+      }
+    }
+
+    // MCQ Hypothesis Option Helpers
+    function renderMcqOptions(optionsObj) {
+      const entries = Object.entries(optionsObj || { A: '', B: '', C: '' });
+      els.mcqOptionsContainer.innerHTML = '';
+      entries.forEach(([key, val]) => appendMcqOptionRow(key, val));
+    }
+
+    function appendMcqOptionRow(key = '', val = '') {
+      const idx = els.mcqOptionsContainer.children.length;
+      const defaultKey = key || String.fromCharCode(65 + idx);
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(defaultKey)}" aria-label="Option key" class="opt-key w-16 rounded-lg bg-deck-900 border border-slate-700 px-2 py-1.5 text-xs font-mono text-cyan-300 focus:outline-none focus:border-deck-accent" />
+        <input type="text" value="${escapeHtml(val)}" placeholder="Candidate hypothesis text..." aria-label="Option text" class="opt-val flex-1 rounded-lg bg-deck-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-deck-accent" />
+        <button type="button" class="remove-opt-btn text-slate-500 hover:text-rose-400 px-1.5 text-xs font-mono" title="Remove option">✕</button>
+      `;
+      row.querySelector('.remove-opt-btn').addEventListener('click', () => row.remove());
+      els.mcqOptionsContainer.appendChild(row);
+    }
+
+    function collectMcqOptions() {
+      if (!els.mcqModeToggle.checked) return null;
+      const out = {};
+      els.mcqOptionsContainer.querySelectorAll('div').forEach(row => {
+        const k = row.querySelector('.opt-key')?.value.trim();
+        const v = row.querySelector('.opt-val')?.value.trim();
+        if (k && v) out[k] = v;
+      });
+      return Object.keys(out).length ? out : null;
+    }
+
+    function renderPresets() {
+      els.presetButtons.innerHTML = QUERY_PRESETS.map((p, idx) => `
+        <button
+          type="button"
+          data-preset-idx="${idx}"
+          class="preset-btn px-2.5 py-1 rounded-lg bg-deck-950 hover:bg-deck-800 border border-slate-700 hover:border-cyan-400 text-[11px] font-mono text-slate-200 transition"
+        >${escapeHtml(p.label)}</button>
+      `).join('');
+    }
+
+    function applyPreset(idx) {
+      const p = QUERY_PRESETS[idx];
+      if (!p) return;
+      soundDeck.playCartridgeClick();
+      els.contextInput.value = p.context || '';
+      els.queryInput.value = p.query || '';
+      if (p.options) {
+        els.mcqModeToggle.checked = true;
+        els.mcqOptionsContainer.classList.remove('hidden');
+        els.addOptionBtn.classList.remove('hidden');
+        renderMcqOptions(p.options);
+      } else {
+        els.mcqModeToggle.checked = false;
+        els.mcqOptionsContainer.classList.add('hidden');
+        els.addOptionBtn.classList.add('hidden');
+      }
+      showToast(`Loaded preset: ${p.label}`, 'info');
+    }
+
+    async function executeUnifiedQuery(event) {
+      if (event) event.preventDefault();
+      if (state.queryRunning) return;
+      const query = els.queryInput.value.trim();
+      const context = els.contextInput.value.trim();
+      if (!query && !context) {
+        showToast('Enter a query or context first.', 'error');
+        return;
+      }
+
+      state.queryRunning = true;
+      els.runQueryBtn.disabled = true;
+      els.runQueryBtn.classList.add('opacity-60');
+      els.queryStatusBadge.textContent = 'RUNNING PIPELINE...';
+      els.queryStatusBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-300 animate-pulse';
+
+      try {
+        const payload = {
+          query: query || context,
+          context: query ? context : '',
+          options: collectMcqOptions(),
+          use_gemma4: els.useGemma4Toggle.checked,
+          compare_stock_gemma4: els.compareStockToggle.checked,
+          force_all_loaded_cartridges: els.forceCartridgesToggle.checked,
+          max_tokens: Number(els.maxTokensInput?.value || 1024),
+        };
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Query execution failed');
+        renderQueryResult(data);
+        els.queryStatusBadge.textContent = `DONE (${data.timings.total_ms} ms)`;
+        els.queryStatusBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300';
+      } catch (err) {
+        els.queryStatusBadge.textContent = 'ERROR';
+        els.queryStatusBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-rose-950 border border-rose-500/40 text-rose-300';
+        showToast(err.message, 'error');
+      } finally {
+        state.queryRunning = false;
+        els.runQueryBtn.disabled = false;
+        els.runQueryBtn.classList.remove('opacity-60');
+      }
+    }
+
+    function renderQueryResult(data) {
+      const t = data.timings || {};
+      els.tEmbed.textContent = `${t.embed_ms ?? 0} ms`;
+      els.tBank1000.textContent = `${t.lumen_1000_ms ?? 0} ms`;
+      els.tCartridges.textContent = `${t.cartridges_ms ?? 0} ms`;
+      els.tEntropy.textContent = `${data.lumen_core?.amc_entropy_bits ?? 0} bits`;
+      els.tSystemOne.textContent = data.systemone ? `${t.systemone_ms ?? 0} ms` : 'N/A';
+      els.tScribe.textContent = `${t.scribe_ms ?? 0} ms`;
+      els.tTotal.textContent = `${t.total_ms ?? 0} ms`;
+
+      // Gemma 4 Output Scribe
+      const g4 = data.gemma4 || {};
+      const scribe = g4.scribe || {};
+      els.scribeResponseBox.textContent = scribe.response || '(Empty response)';
+      els.dimmerBoardBox.textContent = data.dimmer_board || '';
+      const modeTag = scribe.scribe_mode
+        ? `${String(scribe.scribe_mode).toUpperCase()}${scribe.artifact_format ? ` (${String(scribe.artifact_format).toUpperCase()})` : ''}`
+        : '';
+      els.scribeMetaBadge.textContent = g4.used_live_llm
+        ? `GEMMA 4 LIVE${modeTag ? ` • ${modeTag}` : ''} • <|think|> OFF • ${Math.round(scribe.elapsed_ms || 0)} ms`
+        : `DETERMINISTIC WHITE-BOX SCRIBE${modeTag ? ` • ${modeTag}` : ''} • ${Math.round(scribe.elapsed_ms || 0)} ms`;
+
+      // Stock Gemma 4 A/B comparison
+      if (g4.stock) {
+        els.stockGemmaCard.classList.remove('hidden');
+        els.stockResponseBox.textContent = g4.stock.response || '';
+        els.stockMetaBadge.textContent = `UNCONSTRAINED • ${Math.round(g4.stock.elapsed_ms || 0)} ms`;
+      } else {
+        els.stockGemmaCard.classList.add('hidden');
+      }
+
+      // SystemOne MCQ Decision Panel
+      if (data.systemone) {
+        els.systemOneResultPanel.classList.remove('hidden');
+        const winKey = data.systemone.choice ?? data.systemone.decision ?? '--';
+        els.sys1WinnerBadge.textContent = `WINNER: ${winKey} (${Math.round((data.systemone.confidence || 0) * 100)}%)`;
+        els.sys1HypothesesGrid.innerHTML = (data.systemone.hypotheses || []).map(h => {
+          const isWin = h.is_winner;
+          const isVeto = (h.v_ca || 0) >= 0.90;
+          const borderCls = isWin ? 'border-emerald-500/60 bg-emerald-950/25' : (isVeto ? 'border-rose-500/40 bg-rose-950/20' : 'border-slate-800 bg-deck-950');
+          return `
+            <div class="rounded-xl border ${borderCls} p-3 font-mono text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-white">[${escapeHtml(h.option_key)}] ${escapeHtml(h.option_text)}</span>
+                <span class="px-2 py-0.5 rounded bg-black/50 ${isWin ? 'text-emerald-300' : (isVeto ? 'text-rose-300' : 'text-slate-300')}">
+                  ${escapeHtml(h.status)} • S=${h.total_score} (p=${Math.round((h.probability || 0) * 100)}%)
+                </span>
+              </div>
+              <div class="mt-1.5 text-[11px] text-slate-400">
+                L_llm/T=${h.l_backbone_scaled} | α=${h.alpha_gate}×E_lumen=${h.e_lumen} | V_CA=${h.v_ca} | ${escapeHtml(h.reason)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        els.systemOneResultPanel.classList.add('hidden');
+      }
+
+      // Cartridges Engagement
+      const carts = data.cartridges || { loaded_count: 0, engaged_count: 0, traces: [] };
+      els.cartridgeEngageSummary.textContent = `${carts.engaged_count} engaged / ${carts.loaded_count} active in VRAM`;
+      if (!carts.traces || carts.traces.length === 0) {
+        els.cartridgeTracesContainer.innerHTML = `
+          <div class="p-3 rounded-xl bg-deck-950 border border-dashed border-slate-700 text-slate-400">
+            No cartridges are currently active in VRAM. Toggle a cartridge switch ON above to engage domain PoU probes &amp; CA vetoes.
+          </div>
+        `;
+      } else {
+        els.cartridgeTracesContainer.innerHTML = carts.traces.map(ct => {
+          const cap = getCartridgeCapabilityMeta(ct);
+          const engBadge = ct.engaged
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">ENGAGED (${ct.eval_ms} ms)</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">STANDBY (${ct.eval_ms} ms)</span>`;
+          const supTraceChip = cap.suppressCount > 0 || cap.suppressCodes
+            ? `<span class="icon-start attr-chip attr-icon-suppress">ZEROED: ${escapeHtml(cap.suppressCodes || String(cap.suppressCount))} (${cap.suppressCount} PoUs)</span>`
+            : '';
+          const fmtTraceChip = cap.artifactFormat
+            ? `<span class="icon-start attr-chip attr-icon-format">${escapeHtml(cap.artifactFormat.toUpperCase())}</span>`
+            : '';
+          const modeTraceChip = `<span class="icon-start attr-chip ${cap.iconClass}">${escapeHtml(cap.shortLabel)}</span>`;
+          const kwHtml = (ct.matched_keywords && ct.matched_keywords.length)
+            ? `<div class="text-[10px] text-cyan-300 mt-1">Triggered keywords: ${escapeHtml(ct.matched_keywords.join(', '))}</div>`
+            : '';
+          const pouBars = (ct.pous || []).map(p => {
+            const pct = Math.round((p.steady_score || 0) * 100);
+            const barColor = p.steady_score >= 0.70 ? 'bg-emerald-400' : (p.steady_score >= 0.40 ? 'bg-cyan-400' : 'bg-slate-600');
+            return `
+              <div class="bg-deck-900/90 border border-slate-800 rounded-lg p-2">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-slate-200 truncate">${escapeHtml(p.symbol)}: ${escapeHtml(p.name)} <span class="text-slate-500">(${escapeHtml(p.role)})</span></span>
+                  <span class="text-cyan-300 font-bold shrink-0">${p.steady_score.toFixed(2)}</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                  <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-xl border ${ct.engaged ? 'border-emerald-500/40 bg-deck-950/90' : 'border-slate-800 bg-deck-950/50'} p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-sm font-tech font-bold text-white">${escapeHtml(ct.display_name)}</span>
+                  <span class="text-[10px] text-slate-400 ml-2">${escapeHtml(ct.domain)} • max resonance ${ct.max_resonance.toFixed(2)}</span>
+                  <div class="flex flex-wrap items-center gap-1 mt-1">${modeTraceChip}${fmtTraceChip}${supTraceChip}</div>
+                  ${kwHtml}
+                </div>
+                ${engBadge}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${pouBars}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Core LUMEN 1,000-PoU & Starter 6 & AMC Sinks
+      const top1000 = data.lumen_core?.top_1000_pous || [];
+      els.top1000Container.innerHTML = top1000.length
+        ? top1000.map(p => `
+          <div class="bg-deck-950 border border-slate-800 rounded-lg p-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-slate-200 truncate">${escapeHtml(p.concept_name)}</div>
+              <div class="text-[10px] text-slate-500 truncate">G${p.grade_level} • ${escapeHtml(p.domain_label)}</div>
+            </div>
+            <span class="text-cyan-300 font-bold shrink-0">${Number(p.score).toFixed(2)}</span>
+          </div>
+        `).join('')
+        : '<div class="text-slate-500">No 1,000-PoU base switches exceeded 0.45 threshold.</div>';
+
+      const s6 = data.lumen_core?.starter_6 || [];
+      els.starter6Container.innerHTML = s6.map(s => `
+        <div class="bg-deck-950 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-300">${escapeHtml(s.id)}: ${escapeHtml(s.label)}</span>
+          <span class="${s.steady_score >= 0.8 ? 'text-emerald-400' : (s.inhibited ? 'text-rose-400' : 'text-slate-400')} font-bold">
+            ${Number(s.steady_score).toFixed(2)}${s.inhibited ? ' (CA INHIB)' : ''}
+          </span>
+        </div>
+      `).join('');
+
+      const sinks = data.lumen_core?.top_absorbing_sinks || [];
+      els.amcSinksContainer.innerHTML = sinks.map(sk =>
+        `<div class="flex justify-between"><span>AMC Sink: ${escapeHtml(sk.sink_id)}</span><span class="text-purple-300">${(sk.probability * 100).toFixed(1)}%</span></div>`
+      ).join('');
+    }
+
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      clearTimeout(toastTimeout);
+      els.toastBox.className = 'fixed bottom-6 right-6 z-50 transform transition-all duration-300 font-mono text-xs px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3 border pointer-events-none';
+      if (type === 'success') {
+        els.toastBox.classList.add('bg-emerald-950', 'border-emerald-500/50', 'text-emerald-300');
+        els.toastBox.innerHTML = `<span>✓</span><span>${escapeHtml(message)}</span>`;
+      } else if (type === 'error') {
+        els.toastBox.classList.add('bg-rose-950', 'border-rose-500/50', 'text-rose-300');
+        els.toastBox.innerHTML = `<span>⚠</span><span>${escapeHtml(message)}</span>`;
+      } else {
+        els.toastBox.classList.add('bg-deck-900', 'border-cyan-500/50', 'text-cyan-300');
+        els.toastBox.innerHTML = `<span>●</span><span>${escapeHtml(message)}</span>`;
+      }
+      els.toastBox.classList.remove('translate-y-20', 'opacity-0');
+      toastTimeout = setTimeout(() => {
+        els.toastBox.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    function setupEventListeners() {
+      // Cartridge grid click & switch toggle
+      els.cartridgeGrid.addEventListener('click', (e) => {
+        if (
+          e.target.closest('input.cartridge-toggle') ||
+          e.target.closest('label') ||
+          e.target.closest('.attr-chip') ||
+          e.target.closest('.attr-hint-popover')
+        ) {
+          return;
+        }
+        const card = e.target.closest('.cartridge-card');
+        if (!card) return;
+        const cart = state.cartridges.find(c => c.id === card.dataset.cartId);
+        if (cart) openInspectDialog(cart);
+      });
+
+      els.cartridgeGrid.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target.closest('.attr-chip') || e.target.closest('.attr-hint-popover')) return;
+          const card = e.target.closest('.cartridge-card');
+          if (!card || e.target.tagName === 'INPUT') return;
+          e.preventDefault();
+          const cart = state.cartridges.find(c => c.id === card.dataset.cartId);
+          if (cart) openInspectDialog(cart);
+        }
+      });
+
+      els.cartridgeGrid.addEventListener('change', (e) => {
+        const toggle = e.target.closest('input.cartridge-toggle');
+        if (!toggle) return;
+        const cid = toggle.dataset.toggleId;
+        toggleCartridge(cid, toggle.checked);
+      });
+
+      els.searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value.trim();
+        renderCartridges();
+      });
+
+      els.statusFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        soundDeck.playCartridgeClick();
+        state.filter = btn.dataset.filter;
+        els.statusFilterGroup.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'filter-btn px-2.5 py-1.5 rounded border border-deck-accent bg-deck-accent/10 text-deck-accent'
+            : 'filter-btn px-2.5 py-1.5 rounded border border-slate-700 bg-deck-850 text-slate-400 hover:text-white';
+        });
+        renderCartridges();
+      });
+
+      els.activateAllBtn.addEventListener('click', () => batchToggleCartridges(true));
+      els.deactivateAllBtn.addEventListener('click', () => batchToggleCartridges(false));
+
+      els.sfxToggleBtn.addEventListener('click', () => {
+        soundDeck.enabled = !soundDeck.enabled;
+        els.sfxLabel.textContent = soundDeck.enabled ? 'SFX: ON' : 'SFX: OFF';
+        if (soundDeck.enabled) soundDeck.playCartridgeClick();
+      });
+
+      els.reloadGemma4Btn.addEventListener('click', async () => {
+        const targetCtx = Number(els.nCtxSelect.value || 8192);
+        els.reloadGemma4Btn.disabled = true;
+        els.reloadGemma4Btn.textContent = 'Reloading...';
+        els.gemma4StatusPill.textContent = `● RELOADING GEMMA 4 (${targetCtx} ctx)...`;
+        try {
+          const res = await fetch('/api/gemma4/reload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ n_ctx: targetCtx }),
+          });
+          const data = await res.json();
+          if (!res.ok || data.error) throw new Error(data.error || 'Model reload failed');
+          updateTelemetryHud(data.vram);
+          soundDeck.playInsertLatch();
+          showToast(`Reloaded Gemma 4 with n_ctx=${data.n_ctx} in ${data.load_time_sec}s`, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          els.reloadGemma4Btn.disabled = false;
+          els.reloadGemma4Btn.textContent = '↻ Reload Model';
+        }
+      });
+
+      // Inspection dialog controls + mandatory light-dismiss fallback
+      els.flipCartridgeBtn.addEventListener('click', () => {
+        soundDeck.playCartridgeClick();
+        state.isFlipped = !state.isFlipped;
+        els.modalCartridgeInner.classList.toggle('flipped', state.isFlipped);
+      });
+      els.closeInspectDialogBtn.addEventListener('click', () => els.inspectDialog.close());
+      els.modalMountActionBtn.addEventListener('click', () => {
+        const cart = state.cartridges.find(c => c.id === state.activeInspectId);
+        if (cart) toggleCartridge(cart.id, !cart.loaded);
+      });
+      els.inspectDialog.addEventListener('close', () => {
+        els.inspectDialog.returnValue = '';
+      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = (event, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        els.inspectDialog.addEventListener('pointerdown', (event) => {
+          pressedOutside = isOutsideDialog(event, els.inspectDialog);
+        });
+        els.inspectDialog.addEventListener('pointerup', (event) => {
+          if (pressedOutside && isOutsideDialog(event, els.inspectDialog)) {
+            els.inspectDialog.close();
+          }
+          pressedOutside = false;
+        });
+      }
+
+      // Presets & MCQ toggle
+      els.presetButtons.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        applyPreset(Number(btn.dataset.presetIdx));
+      });
+
+      els.mcqModeToggle.addEventListener('change', () => {
+        const on = els.mcqModeToggle.checked;
+        els.mcqOptionsContainer.classList.toggle('hidden', !on);
+        els.addOptionBtn.classList.toggle('hidden', !on);
+        if (on && els.mcqOptionsContainer.children.length === 0) {
+          renderMcqOptions({ A: '', B: '', C: '' });
+        }
+      });
+
+      els.addOptionBtn.addEventListener('click', () => appendMcqOptionRow('', ''));
+
+      // IME-safe Enter-to-submit on queryInput textarea
+      els.queryInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          if (event.isComposing || event.keyCode === 229) return;
+          els.queryForm.requestSubmit();
+        }
+      });
+
+      els.queryForm.addEventListener('submit', executeUnifiedQuery);
+      els.clearQueryBtn.addEventListener('click', () => {
+        els.contextInput.value = '';
+        els.queryInput.value = '';
+        els.mcqModeToggle.checked = false;
+        els.mcqOptionsContainer.classList.add('hidden');
+        els.addOptionBtn.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      wireInterestHintAria(document);
+      renderPresets();
+      setupEventListeners();
+      try {
+        await fetchCartridges();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

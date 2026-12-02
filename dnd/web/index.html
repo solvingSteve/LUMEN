@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMEN D&amp;D 5e — Single-Player Adventure Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            tech: ['"Chakra Petch"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            deck: { 950: '#070b14', 900: '#0d1424', 850: '#131c31', 800: '#192540' },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/dnd/shared/dnd-theme.css" />
+  <script defer src="/dnd/shared/dnd-client.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-deck-950 text-slate-100 font-sans">
+  <header class="border-b border-slate-800 bg-deck-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-yellow-300 flex items-center justify-center font-tech font-bold text-black shadow-lg shadow-amber-500/20">
+          D20
+        </div>
+        <div>
+          <h1 class="font-tech font-bold text-lg tracking-wide text-white whitespace-nowrap">LUMEN D&amp;D 5e Chronicle</h1>
+          <p class="text-[11px] font-mono text-slate-400 whitespace-nowrap">SRD 5.2.1 Guided Single-Player Adventure</p>
+        </div>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span id="hubCartridgePill" class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">● Checking Rules...</span>
+        <span id="hubGemmaPill" class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">● Checking Storyteller...</span>
+        <a href="/dnd/workbench" class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-cyan-300">Tabletop Workbench</a>
+        <a href="/" class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-slate-300">Observatory</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
+    <!-- Hero Intro -->
+    <section class="text-center space-y-3 max-w-2xl mx-auto">
+      <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs">
+        ✨ Explore Living Worlds — Zero D&amp;D Memorization Required
+      </p>
+      <h2 class="font-tech font-bold text-3xl sm:text-4xl text-white leading-tight">
+        An AI Dungeon Master That Never Breaks the Rules
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        Build a hero in five simple steps, bring along an AI partner or full party, and explore atmospheric worlds like a classic interactive adventure.
+        Click only the spells and actions legal for your character while <strong>LUMEN</strong> and the <strong>SRD 5.2.1 Cartridge</strong> enforce every rule automatically.
+      </p>
+    </section>
+
+    <!-- Continue Last Adventure Banner (if save or local campaign exists) -->
+    <section id="continueBanner" hidden class="dnd-card p-5 border-emerald-500/40 bg-gradient-to-r from-deck-900 to-emerald-950/20 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300">Ready to Continue</span>
+          <h3 id="continueTitle" class="font-tech font-bold text-xl text-white">--</h3>
+          <p id="continueMeta" class="text-xs font-mono text-slate-300">--</p>
+        </div>
+        <button id="continueBtn" type="button" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold uppercase tracking-wider text-sm shadow-lg shadow-emerald-600/20">
+          ▶ Resume Adventure
+        </button>
+      </div>
+    </section>
+
+    <!-- 3 Primary Destination Cards (modern-web-guidance: card) -->
+    <section aria-label="Adventure menu" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <article class="dnd-card dnd-adaptive-card h-full p-6 flex flex-col justify-between gap-4 border-amber-500/45 shadow-lg shadow-amber-500/5">
+        <div class="text-3xl" aria-hidden="true">✨</div>
+        <div>
+          <span class="inline-block mb-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono text-amber-300">START HERE</span>
+          <h3 class="font-tech font-bold text-lg text-amber-300">New Single-Player Adventure</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            Guided 5-step setup: pick a plain-English class, roll 4d6 dice or use starter stats, choose filtered spells, and recruit AI companions.
+          </p>
+        </div>
+        <footer class="pt-2">
+          <a href="/dnd/character-creation.html" class="block w-full text-center px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase tracking-wider text-xs shadow-lg shadow-amber-600/20">
+            Start Character Wizard →
+          </a>
+        </footer>
+      </article>
+
+      <article class="dnd-card dnd-adaptive-card h-full p-6 flex flex-col justify-between gap-4">
+        <div class="text-3xl" aria-hidden="true">📂</div>
+        <div>
+          <h3 class="font-tech font-bold text-lg text-cyan-300">Load Saved Game</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            Resume any saved checkpoint stored on the server (<strong id="hubSaveCount" class="text-white">0</strong> <span id="hubSaveWord">slots</span>) or import a <code>.dndsave.json</code> file.
+          </p>
+        </div>
+        <footer class="pt-2">
+          <button id="hubLoadBtn" type="button" class="w-full px-4 py-2.5 rounded-xl border border-cyan-500/45 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 font-tech font-bold uppercase tracking-wider text-xs">
+            Open Saved Games
+          </button>
+        </footer>
+      </article>
+
+      <article class="dnd-card dnd-adaptive-card h-full p-6 flex flex-col justify-between gap-4">
+        <div class="text-3xl" aria-hidden="true">⚙️</div>
+        <div>
+          <h3 class="font-tech font-bold text-lg text-purple-300">DM &amp; Rules Studio</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            Adjust world tone, companion chatter, AI DM telemetry, search the full SRD spell/monster catalog, or open the Workbench.
+          </p>
+        </div>
+        <footer class="pt-2">
+          <a href="/dnd/dm-settings.html" class="block w-full text-center px-4 py-2.5 rounded-xl border border-purple-500/45 bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 font-tech font-bold uppercase tracking-wider text-xs">
+            Configure DM Studio →
+          </a>
+        </footer>
+      </article>
+    </section>
+
+    <!-- Plain-English How It Works Strip -->
+    <section class="dnd-card p-5 space-y-3">
+      <h3 class="font-tech font-bold text-sm uppercase tracking-wider text-slate-300">How LUMEN Enforces the Rules Behind the Scenes</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
+        <div class="p-3 rounded-xl bg-deck-950 border border-slate-800 space-y-1">
+          <div class="font-mono font-semibold text-amber-300">1. Bundled SRD 5.2.1 Library</div>
+          <p>Holds <span id="hubCountsLine">all official SRD spells, monsters, gear &amp; classes</span> locally in Markdown so your game always checks real stats.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-deck-950 border border-slate-800 space-y-1">
+          <div class="font-mono font-semibold text-emerald-300">2. Click-Only Legal Actions</div>
+          <p>Only spells matching your class, level, slots, free hand, and the 1-slot-per-turn rule can be cast — no accidental cheating or rule errors.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-deck-950 border border-slate-800 space-y-1">
+          <div class="font-mono font-semibold text-cyan-300">3. Gemma 4 Storyteller</div>
+          <p>Focuses on mysteries, NPC conversations, puzzles, and party banter constrained by LUMEN's 16 D&amp;D rules probes and 1,000 physics laws.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-900 py-4 text-center text-[11px] font-mono text-slate-500">
+    Contains D&amp;D 5e System Reference Document 5.2.1 content (CC-BY-4.0, Wizards of the Coast LLC) • Powered by Project LUMEN
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const D = window.LumenDnD;
+      const saveModal = D.mountSaveLoadModal({
+        allowSave: false,
+        onCampaignLoaded: () => {
+          window.location.href = '/dnd/singleplayer.html';
+        },
+      });
+
+      D.$('hubLoadBtn').addEventListener('click', () => saveModal.open('load'));
+
+      try {
+        const [cat, savesData] = await Promise.all([D.fetchCatalog(), D.listSaves()]);
+        const dndLoaded = (cat.loaded_cartridges || []).some((c) => c.id === 'DnD_SRD_521_DM');
+        const cPill = D.$('hubCartridgePill');
+        cPill.textContent = dndLoaded ? '● SRD 5.2.1 Rules Active' : '○ Rules Cartridge Unloaded';
+        cPill.className = dndLoaded
+          ? 'whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+          : 'whitespace-nowrap px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300';
+
+        const gLoaded = Boolean(cat.vram?.gemma4_loaded);
+        const gPill = D.$('hubGemmaPill');
+        gPill.textContent = gLoaded ? '● Gemma 4 Storyteller Ready' : '● Deterministic Rules DM';
+        gPill.className = gLoaded
+          ? 'whitespace-nowrap px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300'
+          : 'whitespace-nowrap px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300';
+
+        if (cat.counts) {
+          D.$('hubCountsLine').textContent = `${cat.counts.spells} spells, ${cat.counts.monsters} creatures, ${cat.counts.magic_items} magic items & ${cat.counts.classes} classes`;
+        }
+
+        const saves = savesData.saves || [];
+        D.$('hubSaveCount').textContent = String(saves.length);
+        if (D.$('hubSaveWord')) D.$('hubSaveWord').textContent = saves.length === 1 ? 'slot' : 'slots';
+        if (saves.length > 0) {
+          D.$('hubLoadBtn').className = 'w-full px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase tracking-wider text-xs';
+        }
+
+        const localCamp = D.getActiveCampaign();
+        if (saves.length > 0) {
+          const top = saves[0];
+          const partyStr = (top.party_summary || []).map((h) => `${h.name} (L${h.level})`).join(', ');
+          D.$('continueTitle').textContent = top.slot_name || top.campaign_title;
+          D.$('continueMeta').textContent = `${top.campaign_title} • Round ${top.round} • ${partyStr}`;
+          D.$('continueBanner').hidden = false;
+          D.$('continueBtn').addEventListener('click', async () => {
+            const bundle = await D.loadFromServer(top.save_id);
+            D.applyLoadedSaveBundle(bundle);
+            window.location.href = '/dnd/singleplayer.html';
+          });
+        } else if (localCamp) {
+          const partyStr = (localCamp.party || []).map((h) => `${h.name} (L${h.level})`).join(', ');
+          D.$('continueTitle').textContent = localCamp.title;
+          D.$('continueMeta').textContent = `Unsaved Local Session • Round ${localCamp.round || 1} • ${partyStr}`;
+          D.$('continueBanner').hidden = false;
+          D.$('continueBtn').addEventListener('click', () => {
+            window.location.href = '/dnd/singleplayer.html';
+          });
+        }
+      } catch (err) {
+        D.showToast(err.message || 'Could not contact LUMEN server.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

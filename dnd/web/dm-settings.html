@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DM &amp; Rules Studio — LUMEN D&amp;D 5e</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], tech: ['"Chakra Petch"', 'sans-serif'], mono: ['"Fira Code"', 'monospace'] },
+          colors: { deck: { 950: '#070b14', 900: '#0d1424', 850: '#131c31', 800: '#192540' } },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/dnd/shared/dnd-theme.css" />
+  <script defer src="/dnd/shared/dnd-client.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-deck-950 text-slate-100 font-sans">
+  <header class="border-b border-slate-800 bg-deck-900/95 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-tech font-bold text-lg text-purple-300">Dungeon Master &amp; Rules Studio</h1>
+        <p class="text-[11px] font-mono text-slate-400">Configure AI DM storytelling, inspect LUMEN Dimmer Boards, and browse all SRD 5.2.1 rules</p>
+      </div>
+      <nav aria-label="Studio navigation" class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <a href="/dnd/singleplayer.html" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200">▶ Back to Game</a>
+        <a href="/dnd.html" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 text-amber-200">Open Full Tabletop Workbench</a>
+        <a href="/dnd" class="px-3 py-1.5 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-slate-300">🏠 Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left: DM Preferences & Model Status -->
+    <section class="lg:col-span-5 dnd-card p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-tech font-bold text-base uppercase tracking-wider text-amber-300">AI Dungeon Master Settings</h2>
+        <span id="studioCartridgePill" class="whitespace-nowrap shrink-0 text-[10px] font-mono px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300">--</span>
+      </div>
+
+      <form id="dmSettingsForm" class="space-y-3 text-xs">
+        <div>
+          <label for="dmToneSelect" class="block font-mono text-slate-300 mb-1">Narrative World Tone</label>
+          <select id="dmToneSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100">
+            <option value="myst_mystery">Myst-like Atmospheric Mystery (Default)</option>
+            <option value="classic_fantasy">Classic High Fantasy Adventure</option>
+            <option value="gritty_dungeon">Gritty Tactical Dungeon Crawl</option>
+            <option value="cozy_discovery">Cozy Lore &amp; Discovery</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="dmStrictnessSelect" class="block font-mono text-slate-300 mb-1">Rules Enforcement Strictness</label>
+          <select id="dmStrictnessSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100">
+            <option value="strict_srd">Strict SRD 5.2.1 + LUMEN Physics</option>
+            <option value="guided_lenient">Guided Storyteller (Explain Mistakes Gently)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="dmChatterSelect" class="block font-mono text-slate-300 mb-1">AI Companion Chatter</label>
+          <select id="dmChatterSelect" class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100">
+            <option value="active">Active Hints &amp; Banter</option>
+            <option value="quiet">Quiet (Only Combat Alerts)</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <label class="brand-check flex items-center gap-2 text-slate-200 cursor-pointer">
+            <input id="dmUseGemmaChk" type="checkbox" checked />
+            <span>Use Gemma 4 26B Output Scribe (when loaded on GPU)</span>
+          </label>
+          <label class="brand-check flex items-center gap-2 text-slate-200 cursor-pointer">
+            <input id="dmShowTelemetryChk" type="checkbox" />
+            <span>Auto-expand LUMEN Rules &amp; Physics Trace in Single-Player</span>
+          </label>
+        </div>
+
+        <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase tracking-wider">
+          Save DM Preferences
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2 text-xs font-mono">
+        <div class="flex items-center justify-between text-slate-400">
+          <span>Engine Status:</span>
+          <strong id="studioVramText" class="text-cyan-300">--</strong>
+        </div>
+        <button id="studioMountCartBtn" type="button" hidden class="w-full px-3 py-2 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300">
+          Mount DnD_SRD_521_DM Cartridge
+        </button>
+        <button id="studioSavesBtn" type="button" class="w-full px-3 py-2 rounded-lg bg-deck-950 hover:bg-deck-850 border border-slate-700 text-cyan-300">
+          📂 Manage Saved Games
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: Latest Turn Telemetry + Full SRD Compendium Search -->
+    <section class="lg:col-span-7 space-y-5">
+      <div class="dnd-card p-5 space-y-3">
+        <h2 class="font-tech font-bold text-base uppercase tracking-wider text-emerald-300">Latest Adventure Turn Telemetry</h2>
+        <p class="text-xs text-slate-400">Shows the LUMEN Dimmer Board &amp; activated Points of Understanding (PoUs) constraining your most recent single-player turn.</p>
+        <pre id="studioDimmerPre" class="rounded-xl bg-deck-950 border border-slate-800 p-3.5 text-[11px] font-mono text-emerald-200 whitespace-pre-wrap max-h-60 overflow-y-auto">Play at least one turn in Single-Player to inspect live LUMEN telemetry here.</pre>
+      </div>
+
+      <div class="dnd-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-tech font-bold text-base uppercase tracking-wider text-cyan-300">SRD 5.2.1 Full Reference Browser</h2>
+          <span id="studioCountsLine" class="text-[11px] font-mono text-slate-400">--</span>
+        </div>
+
+        <form id="studioSearchForm" class="flex flex-wrap gap-2 text-xs">
+          <label for="studioCatSelect" class="visually-hidden">Category</label>
+          <select id="studioCatSelect" class="bg-deck-950 border border-slate-700 rounded-lg px-2.5 py-2 text-amber-300 font-mono">
+            <option value="all">All SRD</option>
+            <option value="spells" id="studioOptSpells">Spells</option>
+            <option value="monsters" id="studioOptMonsters">Monsters</option>
+            <option value="magic_items" id="studioOptItems">Magic Items</option>
+            <option value="equipment">Weapons &amp; Armor</option>
+            <option value="classes">Classes</option>
+            <option value="rules">Rules &amp; Conditions</option>
+          </select>
+          <label for="studioSearchInput" class="visually-hidden">Search SRD</label>
+          <input id="studioSearchInput" type="search" placeholder="Search Fireball, Aboleth, Longsword, Exhaustion..." class="flex-1 min-w-[180px] bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-400" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase">Search</button>
+        </form>
+
+        <div id="studioSearchResults" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const D = window.LumenDnD;
+      const saveModal = D.mountSaveLoadModal({ allowSave: true });
+      D.$('studioSavesBtn').addEventListener('click', () => saveModal.open('load'));
+
+      // Populate saved preferences
+      const cur = D.getDmSettings();
+      D.$('dmToneSelect').value = cur.tone || 'myst_mystery';
+      D.$('dmStrictnessSelect').value = cur.strictness || 'strict_srd';
+      D.$('dmChatterSelect').value = cur.companion_chatter || 'active';
+      D.$('dmUseGemmaChk').checked = cur.use_gemma4 !== false;
+      D.$('dmShowTelemetryChk').checked = Boolean(cur.show_telemetry);
+
+      D.$('dmSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        D.saveDmSettings({
+          tone: D.$('dmToneSelect').value,
+          strictness: D.$('dmStrictnessSelect').value,
+          companion_chatter: D.$('dmChatterSelect').value,
+          use_gemma4: D.$('dmUseGemmaChk').checked,
+          show_telemetry: D.$('dmShowTelemetryChk').checked,
+        });
+        D.showToast('DM preferences saved!', 'success');
+      });
+
+      // Active campaign latest telemetry
+      const camp = D.getActiveCampaign();
+      const latestWithBoard = (camp?.turns || []).slice().reverse().find((t) => t.dimmerBoard);
+      if (latestWithBoard) {
+        D.$('studioDimmerPre').textContent = latestWithBoard.dimmerBoard;
+      }
+
+      async function runStudioSearch() {
+        const res = await D.searchCompendium(D.$('studioCatSelect').value, D.$('studioSearchInput').value.trim(), '', 30);
+        const rows = res.results || [];
+        D.$('studioSearchResults').innerHTML = rows.length
+          ? rows.map((r) => `
+              <details class="dnd-accordion rounded-xl bg-deck-950 border border-slate-800 px-3 py-2">
+                <summary class="text-white font-semibold">
+                  <span>${D.esc(r.name)}</span>
+                  <span class="ml-auto text-[10px] font-mono text-amber-300">${D.esc(r.compendium_category)}</span>
+                </summary>
+                <div class="mt-2 text-xs text-slate-300 srd-prose">${D.renderSrdMarkdown(r.full_markdown || r.summary || JSON.stringify(r))}</div>
+              </details>
+            `).join('')
+          : '<div class="text-slate-400 font-mono p-4 text-center">No matching SRD 5.2.1 entries.</div>';
+      }
+
+      D.$('studioSearchForm').addEventListener('submit', (e) => { e.preventDefault(); runStudioSearch(); });
+      D.$('studioCatSelect').addEventListener('change', runStudioSearch);
+
+      const cat = await D.fetchCatalog();
+      const mounted = (cat.loaded_cartridges || []).some((c) => c.id === 'DnD_SRD_521_DM');
+      D.$('studioCartridgePill').textContent = mounted ? '● DnD_SRD_521_DM Mounted' : '○ Cartridge Unloaded';
+      D.$('studioCartridgePill').className = mounted
+        ? 'whitespace-nowrap shrink-0 text-[10px] font-mono px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+        : 'whitespace-nowrap shrink-0 text-[10px] font-mono px-2.5 py-1 rounded bg-rose-500/15 border border-rose-500/40 text-rose-300';
+      D.$('studioMountCartBtn').hidden = mounted;
+      D.$('studioMountCartBtn').addEventListener('click', async () => {
+        await fetch('/api/cartridges/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cartridge_id: 'DnD_SRD_521_DM' }) });
+        window.location.reload();
+      });
+      if (cat.vram) {
+        if (cat.vram.gemma4_loaded) {
+          D.$('studioVramText').textContent = `Gemma 4 Scribe Hot (${cat.vram.allocated_gb ?? '--'} / ${cat.vram.total_gb ?? '--'} GB)`;
+        } else if (cat.vram.total_gb) {
+          D.$('studioVramText').textContent = `White-Box Engine Ready (GPU ${cat.vram.total_gb} GB)`;
+        } else {
+          D.$('studioVramText').textContent = 'White-Box Rules Engine Ready';
+        }
+      }
+      if (cat.counts) {
+        D.$('studioCountsLine').textContent = `${cat.counts.spells} Spells • ${cat.counts.monsters} Monsters • ${cat.counts.magic_items} Items • ${cat.counts.rules} Rules`;
+        if (D.$('studioOptSpells')) D.$('studioOptSpells').textContent = `Spells (${cat.counts.spells})`;
+        if (D.$('studioOptMonsters')) D.$('studioOptMonsters').textContent = `Monsters (${cat.counts.monsters})`;
+        if (D.$('studioOptItems')) D.$('studioOptItems').textContent = `Magic Items (${cat.counts.magic_items})`;
+      }
+      runStudioSearch();
+    });
+  </script>
+</body>
+</html>

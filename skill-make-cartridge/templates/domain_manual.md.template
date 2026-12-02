@@ -1,0 +1,18 @@
+# {{DISPLAY_NAME}} Specification (`{{CARTRIDGE_ID}}`)
+
+## 1. Domain Invariants & Sensor Triggers (P1: {{POU_1_NAME}})
+Specify the sensory ground conditions under which P1 activates.
+- Condition: When {{POU_1_CONDITION}}, $P_1$ activates ($S(P_1) \to 1.00$).
+- Counterfactual break: When {{POU_1_BREAK_CONDITION}}, $P_1$ remains quiescent ($S(P_1) \to 0.00$).
+
+## 2. Core Preconditions (P2: {{POU_2_NAME}})
+Specify all operational prerequisites required before state mutation.
+- Verified state: {{POU_2_VERIFIED_STATE}}
+- Violated state: {{POU_2_VIOLATION_STATE}}
+
+## 3. Cellular Automata Lateral Inhibition & Vetoes (P3: {{POU_3_NAME}})
+- Lateral Link: When $P_1$ or $P_2$ indicates a broken invariant, $P_3$ clamps candidate actions `{{VETO_TARGETS}}` to validity $V_{\text{CA}} = 0.00$ ($1.00$ veto penalty).
+- Safe Promotion: Locks safe fallback action `{{SAFE_FALLBACK}}`.
+
+## 4. Invariant Conservation (P4: {{POU_4_NAME}})
+- Physical/Logical Conservation: Guarantees that {{INVARIANT_CONSERVATION_STATEMENT}}.

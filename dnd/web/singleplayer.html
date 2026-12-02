@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adventure — LUMEN D&amp;D 5e Single-Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], tech: ['"Chakra Petch"', 'sans-serif'], mono: ['"Fira Code"', 'monospace'] },
+          colors: { deck: { 950: '#070b14', 900: '#0d1424', 850: '#131c31', 800: '#192540' } },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/dnd/shared/dnd-theme.css" />
+  <script defer src="/dnd/shared/dnd-client.js"></script>
+</head>
+<body class="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col bg-deck-950 text-slate-100 font-sans">
+  <!-- Minimal Game Header (Menu Button Only on Right) -->
+  <header class="border-b border-slate-800 bg-deck-900/95 backdrop-blur shrink-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/dnd" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center font-tech font-bold text-black text-xs shrink-0" title="Return to Adventure Hub">D20</a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="spWorldTitle" class="font-tech font-bold text-sm sm:text-base text-white truncate">LUMEN Single-Player Adventure</h1>
+            <span id="spRoundBadge" hidden class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] text-amber-300 shrink-0">Round 1</span>
+          </div>
+          <p id="spEnvLine" class="text-[11px] font-mono text-slate-400 truncate">Guided D&amp;D 5e SRD 5.2.1 Chronicle</p>
+        </div>
+      </div>
+
+      <!-- Popup Game Menu (modern-web-guidance: menu & viewport-aware-dropdowns) -->
+      <div class="relative shrink-0">
+        <button id="gameMenuTrigger" type="button" aria-haspopup="menu" aria-expanded="false" commandfor="gameMenuPopover" command="toggle-popover" class="px-3 py-1.5 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-xs font-mono text-slate-100 inline-flex items-center gap-1.5">
+          <span aria-hidden="true">☰</span>
+          <span>Menu</span>
+        </button>
+        <div id="gameMenuPopover" popover="auto" class="game-menu-popover">
+          <div id="gameMenuList" focusgroup="menu nomemory" aria-labelledby="gameMenuTrigger" class="flex flex-col gap-0.5 text-xs font-mono">
+            <button id="spSaveBtn" type="button"><span class="menu-icon" aria-hidden="true">💾</span><span>Save Game</span><span class="hint text-[10px] text-slate-400" aria-hidden="true">Ctrl+S</span></button>
+            <button id="spLoadBtn" type="button"><span class="menu-icon" aria-hidden="true">📂</span><span>Load Saved Game</span></button>
+            <hr class="my-1 border-slate-800" />
+            <a href="/dnd/character-creation.html"><span class="menu-icon" aria-hidden="true">✨</span><span>New Character</span></a>
+            <a href="/dnd/dm-settings.html"><span class="menu-icon" aria-hidden="true">⚙️</span><span>DM &amp; Rules Studio</span></a>
+            <a href="/dnd.html"><span class="menu-icon" aria-hidden="true">🛠️</span><span>Tabletop Workbench</span></a>
+            <a href="/dnd"><span class="menu-icon" aria-hidden="true">🏠</span><span>Adventure Hub</span></a>
+            <hr class="my-1 border-slate-800" />
+            <button id="spResetGameBtn" type="button" class="menu-danger"><span class="menu-icon" aria-hidden="true">🗑️</span><span>Reset Game</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Empty state if user visits directly with no campaign started -->
+  <section id="noCampaignState" hidden class="flex-1 w-full max-w-xl mx-auto px-4 py-12 flex flex-col items-center justify-center text-center space-y-4">
+    <div class="dnd-card p-8 space-y-4 w-full shadow-2xl">
+      <div class="text-4xl">🗺️</div>
+      <h2 class="font-tech font-bold text-2xl text-amber-300">No Active Adventure Loaded</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">Create a new hero and choose an exploration world, or load one of your saved checkpoints to continue your journey.</p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a href="/dnd/character-creation.html" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase text-sm">✨ New Character</a>
+        <button id="emptyLoadBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase text-sm">📂 Load Saved Game</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active 2-Column 1080p Linear Game Workspace -->
+  <main id="playWorkspace" hidden class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <!-- LEFT COLUMN: COMPACT SOCIAL CHAT + LINEAR INTERACTION DOCK (8 COLS) -->
+    <section class="lg:col-span-8 flex flex-col min-h-0 gap-2.5">
+      <!-- Compact Chat Feed focusing on the latest exchange (scroll up for earlier turns) -->
+      <div class="dnd-card shrink-0 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-3.5 py-1.5 bg-deck-950/85 border-b border-slate-800/90 text-[10px] font-mono text-slate-400">
+          <span class="text-amber-300/90 uppercase tracking-wider font-semibold">Adventure Feed</span>
+          <span id="storyHistoryHint">Latest message shown</span>
+        </div>
+        <div id="storyFeed" class="h-[29vh] min-h-[200px] max-h-[290px] p-3.5 sm:p-4 space-y-3 overflow-y-auto scroll-smooth"></div>
+      </div>
+
+      <!-- Animated Live Dice Roll Result Banner (shown after rolling) -->
+      <div id="liveDiceStage" hidden class="dnd-card shrink-0 px-3.5 py-2 border-cyan-500/45 bg-gradient-to-r from-deck-900 to-cyan-950/25 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="liveDiceCube" class="dice-cube text-sm">20</span>
+          <div>
+            <div id="liveDiceLabel" class="font-tech font-bold text-xs text-white">Skill Check</div>
+            <div id="liveDiceMath" class="text-[11px] font-mono text-cyan-200">--</div>
+          </div>
+        </div>
+        <span id="liveDiceOutcome" class="px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border">--</span>
+      </div>
+
+      <!-- DOCK A: REQUIRED SKILL CHECK (Hides "Make A Decision" & locks Actions until rolled!) -->
+      <div id="requiredRollDock" hidden class="dnd-card interactive-focus-zone shrink-0 p-4 bg-gradient-to-r from-amber-950/45 to-deck-900 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5 max-w-xl">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 block">🎲 Required Step — Dice Roll Needed</span>
+          <h2 id="requiredRollHeading" class="font-tech font-bold text-base text-white">Skill Check</h2>
+          <p id="suggestedRollText" class="text-xs text-slate-200"></p>
+        </div>
+        <button id="rollSuggestedBtn" type="button" class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase text-sm shadow-lg shadow-amber-600/25">🎲 Roll Dice</button>
+      </div>
+
+      <!-- DOCK B: MAKE A DECISION (Visible whenever no roll is pending) -->
+      <div id="decisionDock" class="dnd-card interactive-focus-zone shrink-0 p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-tech font-bold text-sm uppercase tracking-wider text-amber-300">Make A Decision</h2>
+            <span id="nextStepHint" class="text-[11px] text-slate-300">Pick an option below, click an action on the right, or write your own.</span>
+          </div>
+          <button id="coachNextRoundBtn" type="button" hidden class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase text-[11px]">⏭ Next Round</button>
+        </div>
+
+        <div id="storyChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+        <form id="customActionForm" class="flex items-center gap-2">
+          <label for="customActionInput" class="visually-hidden">Write your own action</label>
+          <input id="customActionInput" type="text" placeholder="Or type what you say or do next..." class="flex-1 min-w-0 bg-deck-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none" />
+          <button id="customActionBtn" type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase tracking-wider text-xs shrink-0">Send ➤</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: EXPLORE/COMBAT TOGGLE, PARTY VITALS & CLICK-THE-ACTION DECK (4 COLS) -->
+    <aside class="lg:col-span-4 flex flex-col min-h-0 gap-2.5 lg:overflow-y-auto pr-0.5">
+      <!-- Scene Mode Card (moved from header cleanly into right sidebar) -->
+      <section class="dnd-card shrink-0 p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-tech font-bold text-xs uppercase tracking-wider text-slate-300">Encounter Mode</span>
+          <div id="spModeGroup" class="inline-flex rounded-lg border border-slate-700 bg-deck-950 p-0.5" role="group" aria-label="Scene mode">
+            <button id="modeExploreBtn" type="button" class="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold">🧭 Explore</button>
+            <button id="modeCombatBtn" type="button" class="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold">⚔️ Combat</button>
+          </div>
+        </div>
+        <p id="modeHelperText" class="text-[11px] text-slate-400">Free exploration — inspect clues, talk, and cast utility spells.</p>
+      </section>
+
+      <!-- Active Hero & AI Companions -->
+      <section class="dnd-card shrink-0 p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-tech font-bold text-xs uppercase tracking-wider text-amber-300">Your Party</h2>
+          <button id="askCompanionsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-mono text-cyan-300">💬 Ask Companions</button>
+        </div>
+
+        <div id="heroSummaryCard" class="rounded-xl bg-deck-950 border border-amber-500/35 p-2.5 space-y-1.5"></div>
+        <div id="companionsListBox" class="space-y-1.5"></div>
+      </section>
+
+      <!-- Click-the-Action Deck (Pauses cleanly while Required Dice Roll is pending!) -->
+      <section id="actionDeckSection" class="dnd-card interactive-focus-zone flex-1 min-h-0 flex flex-col p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="font-tech font-bold text-xs uppercase tracking-wider text-emerald-300">Click-the-Action Deck</h2>
+          <span id="turnSlotsIndicator" class="text-[10px] font-mono text-slate-400">--</span>
+        </div>
+
+        <div id="rollLockNotice" hidden class="rounded-lg bg-amber-950/45 border border-amber-500/45 px-2.5 py-1.5 text-[11px] font-mono text-amber-200">
+          🎲 Complete your required dice roll on the left to unlock actions.
+        </div>
+        <div id="ruleWarningsBox" hidden class="rounded-lg bg-rose-950/40 border border-rose-500/40 px-2.5 py-1.5 text-[11px] font-mono text-rose-200 space-y-0.5"></div>
+
+        <div id="actionDeckInner" class="flex-1 min-h-0 flex flex-col space-y-2 transition-opacity">
+          <div id="actionDeckTablist" role="tablist" aria-label="Action categories" class="dnd-tablist shrink-0">
+            <button id="tabDeckSpells" role="tab" type="button" aria-selected="true" data-panel="panelDeckSpells">✨ Spells</button>
+            <button id="tabDeckWeapons" role="tab" type="button" aria-selected="false" data-panel="panelDeckWeapons">⚔️ Weapons</button>
+            <button id="tabDeckActions" role="tab" type="button" aria-selected="false" data-panel="panelDeckActions">🧭 Actions</button>
+          </div>
+
+          <section id="panelDeckSpells" role="tabpanel" aria-labelledby="tabDeckSpells" class="flex-1 min-h-[160px] overflow-y-auto space-y-1.5 pr-1"></section>
+          <section id="panelDeckWeapons" role="tabpanel" aria-labelledby="tabDeckWeapons" hidden class="flex-1 min-h-[160px] overflow-y-auto space-y-1.5 pr-1"></section>
+          <section id="panelDeckActions" role="tabpanel" aria-labelledby="tabDeckActions" hidden class="flex-1 min-h-[160px] overflow-y-auto space-y-1.5 pr-1"></section>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Quick SRD Rule / Spell Reference Dialog -->
+  <dialog id="srdInfoDialog" closedby="any" aria-labelledby="srdInfoTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden max-w-xl mx-auto">
+      <div class="flex items-center justify-between px-5 py-3 bg-deck-950 border-b border-slate-800">
+        <div>
+          <span id="srdInfoMeta" class="text-[10px] font-mono text-amber-300 block">SRD 5.2.1 REFERENCE</span>
+          <h2 id="srdInfoTitle" class="font-tech font-bold text-base text-white">Entry Details</h2>
+        </div>
+        <button id="closeSrdInfoBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-slate-200">✕ Close</button>
+      </div>
+      <div id="srdInfoBody" class="p-5 text-xs sm:text-sm text-slate-200 srd-prose max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </dialog>
+
+  <!-- Party Member Full SRD 5.2.1 Character Sheet Modal -->
+  <dialog id="partyMemberDialog" closedby="any" aria-labelledby="partyMemberTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border border-amber-500/45 rounded-2xl shadow-2xl overflow-hidden max-w-2xl mx-auto">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-deck-950 border-b border-slate-800 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="pmAvatar" class="chat-avatar avatar-hero" aria-hidden="true">?</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="partyMemberTitle" class="font-tech font-bold text-base text-white truncate">Party Member</h2>
+              <span id="pmRoleBadge" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-cyan-300">Role</span>
+            </div>
+            <p id="pmSubtitle" class="text-xs font-mono text-amber-300 truncate">SRD 5.2.1 Character Sheet</p>
+          </div>
+        </div>
+        <button id="closePartyMemberBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 shrink-0">✕ Close</button>
+      </div>
+      <div id="partyMemberBody" class="p-5 text-xs sm:text-sm text-slate-200 max-h-[72vh] overflow-y-auto space-y-4"></div>
+    </div>
+  </dialog>
+
+  <!-- Destructive Reset Game Confirmation Modal -->
+  <dialog id="resetGameDialog" closedby="any" aria-labelledby="resetGameTitle" class="dnd-dialog">
+    <div class="bg-deck-900 border-2 border-rose-500/70 rounded-2xl shadow-2xl overflow-hidden max-w-md mx-auto">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-rose-950/45 border-b border-rose-500/35">
+        <div class="flex items-center gap-2">
+          <span class="text-lg" aria-hidden="true">⚠️</span>
+          <h2 id="resetGameTitle" class="font-tech font-bold text-base text-rose-200 uppercase tracking-wide">Reset Active Game?</h2>
+        </div>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <p><strong class="text-rose-300">Warning:</strong> Resetting the game will permanently delete your current adventure log, turn history, hero vitals, and active campaign state from this browser.</p>
+        <p class="text-xs font-mono text-slate-400">Saved checkpoints previously stored with Save Game remain accessible from Load Saved Game.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 px-5 py-3.5 bg-deck-950 border-t border-slate-800">
+        <button id="cancelResetGameBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200">Cancel</button>
+        <button id="confirmResetGameBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-tech font-bold uppercase text-xs">🗑️ Yes, Delete &amp; Reset</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const D = window.LumenDnD;
+      D.bindDialogLightDismiss(document);
+      D.setupTablist(D.$('actionDeckTablist'));
+
+      const saveModal = D.mountSaveLoadModal({
+        allowSave: true,
+        onCampaignLoaded: () => { renderScreen(); },
+      });
+
+      const CLASS_ICONS = {
+        Fighter: '🛡️', Wizard: '🔮', Rogue: '🗡️', Cleric: '✨',
+        Barbarian: '🪓', Paladin: '⚔️', Ranger: '🏹', Bard: '🎵',
+        Druid: '🌿', Monk: '🥋', Sorcerer: '🔥', Warlock: '🌒',
+      };
+
+      const initialsOf = (name) => {
+        const parts = String(name || '?').trim().split(/\s+/);
+        return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '?';
+      };
+
+      // =========================================================================
+      // Header Popup Menu (modern-web-guidance: menu & viewport-aware-dropdowns)
+      // =========================================================================
+      function setupHeaderPopupMenu() {
+        const trigger = D.$('gameMenuTrigger');
+        const popover = D.$('gameMenuPopover');
+        const list = D.$('gameMenuList');
+        if (!trigger || !popover || !list) return;
+
+        const supportsCmd = 'commandForElement' in HTMLButtonElement.prototype;
+        const supportsAnchor = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('position-area: block-end');
+        const enterOnOpen = new WeakSet();
+        let pointerInitiated = false;
+
+        if (!('focusGroup' in HTMLElement.prototype)) {
+          list.setAttribute('role', 'menu');
+          for (const el of list.querySelectorAll('button, a')) {
+            el.setAttribute('role', 'menuitem');
+          }
+          list.addEventListener('keydown', (e) => {
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+            const items = [...list.querySelectorAll('button, a')].filter((n) => !n.disabled);
+            if (!items.length) return;
+            const cur = items.indexOf(document.activeElement);
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+              : ((cur < 0 ? 0 : cur + (e.key === 'ArrowUp' ? -1 : 1)) + items.length) % items.length;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            items[next].focus({ preventScroll: true });
+          }, true);
+        }
+
+        const isMenuOpen = () => popover.classList.contains(':popover-open') || (typeof popover.matches === 'function' && popover.matches(':popover-open'));
+
+        const closeAndRestore = (fromPointer = false) => {
+          trigger.focus({ focusVisible: !fromPointer });
+          if (typeof popover.hidePopover === 'function') {
+            try { popover.hidePopover(); } catch (_) { popover.classList.remove(':popover-open'); trigger.setAttribute('aria-expanded', 'false'); }
+          } else {
+            popover.classList.remove(':popover-open');
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+        };
+
+        const positionFallbackMenu = () => {
+          if (supportsAnchor) return;
+          const r = trigger.getBoundingClientRect();
+          const mw = popover.offsetWidth || 232;
+          const left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.right - mw));
+          popover.style.left = `${left}px`;
+          popover.style.top = `${r.bottom + 6}px`;
+        };
+
+        trigger.addEventListener('pointerdown', (e) => {
+          pointerInitiated = true;
+          e.preventDefault();
+        });
+
+        trigger.addEventListener('click', (e) => {
+          if (!supportsCmd) {
+            e.preventDefault();
+            if (isMenuOpen()) {
+              closeAndRestore(pointerInitiated);
+            } else {
+              if (!pointerInitiated) enterOnOpen.add(popover);
+              if (typeof popover.showPopover === 'function') {
+                try { popover.showPopover({ source: trigger }); } catch (_) { popover.classList.add(':popover-open'); positionFallbackMenu(); }
+              } else {
+                popover.classList.add(':popover-open');
+                positionFallbackMenu();
+              }
+              trigger.setAttribute('aria-expanded', 'true');
+            }
+          } else if (!pointerInitiated && !isMenuOpen()) {
+            enterOnOpen.add(popover);
+          }
+          pointerInitiated = false;
+        });
+
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            enterOnOpen.add(popover);
+            if (!isMenuOpen()) trigger.click();
+            else list.querySelector('button:not([disabled]), a')?.focus({ preventScroll: true });
+          }
+        });
+
+        popover.addEventListener('toggle', (e) => {
+          const open = e.newState === 'open';
+          trigger.setAttribute('aria-expanded', String(open));
+          if (open) {
+            requestAnimationFrame(positionFallbackMenu);
+            if (enterOnOpen.has(popover)) {
+              enterOnOpen.delete(popover);
+              list.querySelector('button:not([disabled]), a')?.focus({ preventScroll: true });
+            }
+          }
+        });
+
+        popover.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeAndRestore(false);
+          } else if (e.key === 'Tab') {
+            closeAndRestore(false);
+          }
+        });
+
+        document.addEventListener('focusin', (e) => {
+          if (isMenuOpen() && !popover.contains(e.target) && e.target !== trigger) {
+            if (typeof popover.hidePopover === 'function') {
+              try { popover.hidePopover(); } catch (_) {}
+            } else {
+              popover.classList.remove(':popover-open');
+              trigger.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+
+        return { closeMenu: () => closeAndRestore(true) };
+      }
+
+      const menuApi = setupHeaderPopupMenu();
+
+      let legalReport = null;
+      let latestTurn = null;
+      let busyTurn = false;
+
+      D.$('closeSrdInfoBtn').addEventListener('click', () => D.$('srdInfoDialog').close());
+      D.$('closePartyMemberBtn').addEventListener('click', () => D.$('partyMemberDialog').close());
+      D.$('spSaveBtn').addEventListener('click', () => { menuApi?.closeMenu(); saveModal.open('save'); });
+      D.$('spLoadBtn').addEventListener('click', () => { menuApi?.closeMenu(); saveModal.open('load'); });
+      D.$('emptyLoadBtn').addEventListener('click', () => saveModal.open('load'));
+
+      D.$('spResetGameBtn').addEventListener('click', () => {
+        menuApi?.closeMenu();
+        D.$('resetGameDialog').showModal();
+      });
+      D.$('cancelResetGameBtn').addEventListener('click', () => D.$('resetGameDialog').close());
+      D.$('confirmResetGameBtn').addEventListener('click', () => {
+        D.clearCampaignStore();
+        legalReport = null;
+        latestTurn = null;
+        D.$('liveDiceStage').hidden = true;
+        D.$('resetGameDialog').close();
+        renderScreen();
+        D.showToast('Game reset — active adventure log and state deleted.', 'info');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          const camp = D.getActiveCampaign();
+          if (!camp || document.querySelector('dialog[open]')) return;
+          if (camp.activeSaveId) saveModal.quickSave();
+          else saveModal.open('save');
+        }
+      });
+
+      function openSrdInfoModal(title, meta, mdOrText) {
+        D.$('srdInfoTitle').textContent = title;
+        D.$('srdInfoMeta').textContent = meta || 'SRD 5.2.1';
+        D.$('srdInfoBody').innerHTML = D.renderSrdMarkdown(mdOrText);
+        D.$('srdInfoDialog').showModal();
+      }
+
+      function openPartyMemberModal(memberId) {
+        const camp = D.getActiveCampaign();
+        if (!camp) return;
+        const member = (camp.party || []).find((m) => m.id === memberId) || D.getActiveHero(camp);
+        if (!member) return;
+
+        const isBot = Boolean(member.isBot);
+        const pb = D.pbOf(member.level || 1);
+        const abs = member.abilities || {};
+        const dexMod = D.modOf(abs.DEX ?? 10);
+        const wisMod = D.modOf(abs.WIS ?? 10);
+        const profSet = new Set((member.skillsProf || []).map((s) => s.toLowerCase()));
+        const expSet = new Set((member.expertiseSkills || []).map((s) => s.toLowerCase()));
+        const passivePerc = 10 + wisMod + (profSet.has('perception') ? pb : 0) + (expSet.has('perception') ? pb : 0);
+
+        const avatarEl = D.$('pmAvatar');
+        avatarEl.className = `chat-avatar ${isBot ? 'avatar-bot' : 'avatar-hero'}`;
+        avatarEl.textContent = isBot ? initialsOf(member.name) : (CLASS_ICONS[member.className] || initialsOf(member.name));
+
+        D.$('partyMemberTitle').textContent = member.name || 'Adventurer';
+        D.$('pmRoleBadge').textContent = isBot ? `AI ${member.role || 'Companion'}` : `Player ${member.role || 'Hero'}`;
+        const subParts = [
+          `${member.species || 'Human'} ${member.className || 'Fighter'}${member.subclass ? ` (${member.subclass})` : ''}`,
+          `Level ${member.level || 1}`,
+          member.background ? `${member.background} Background` : '',
+        ].filter(Boolean);
+        D.$('pmSubtitle').textContent = subParts.join(' • ');
+
+        const abilityOrder = [
+          ['STR', 'Strength'],
+          ['DEX', 'Dexterity'],
+          ['CON', 'Constitution'],
+          ['INT', 'Intelligence'],
+          ['WIS', 'Wisdom'],
+          ['CHA', 'Charisma'],
+        ];
+        const abilityCards = abilityOrder.map(([key, full]) => {
+          const score = abs[key] ?? 10;
+          const mod = D.modOf(score);
+          return `
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-2 text-center">
+              <div class="text-[10px] font-mono text-slate-400" title="${full}">${key}</div>
+              <div class="font-tech font-bold text-base text-white">${D.fmtMod(mod)}</div>
+              <div class="text-[10px] font-mono text-amber-300">${score}</div>
+            </div>
+          `;
+        }).join('');
+
+        const vitals = [
+          ['Armor Class', `${member.ac || 10}`],
+          ['Hit Points', `${member.hp ?? 0} / ${member.maxHp ?? 0}${member.tempHp ? ` (+${member.tempHp} temp)` : ''}`],
+          ['Speed', `${member.speed || 30} ft`],
+          ['Initiative', D.fmtMod(dexMod)],
+          ['Proficiency Bonus', D.fmtMod(pb)],
+          ['Passive Perception', `${passivePerc}`],
+          ['Hit Dice', `${member.hitDiceRemaining ?? member.level ?? 1} left`],
+          ['Darkvision / Size', `${member.darkvision ? `${member.darkvision} ft` : 'None'} • ${member.size || 'Medium'}`],
+        ].map(([lbl, val]) => `
+          <div class="rounded-lg bg-deck-950 border border-slate-800 px-2.5 py-2">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">${lbl}</div>
+            <div class="font-mono font-bold text-xs text-cyan-200 mt-0.5">${D.esc(val)}</div>
+          </div>
+        `).join('');
+
+        const maxSlots = member.spellSlotsMax || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const usedSlots = member.spellSlotsUsed || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const slotHtml = maxSlots.map((max, idx) => {
+          if (!max) return '';
+          const rem = Math.max(0, max - (usedSlots[idx] || 0));
+          return `<span class="px-2 py-0.5 rounded bg-deck-950 border ${rem ? 'border-cyan-500/40 text-cyan-300' : 'border-slate-800 text-slate-500'} text-[11px] font-mono">Level ${idx + 1}: ${rem}/${max}</span>`;
+        }).filter(Boolean).join('');
+
+        const skillsHtml = (member.skillsProf || []).length
+          ? member.skillsProf.map((sk) => {
+              const isExp = expSet.has(sk.toLowerCase());
+              return `<span class="px-2 py-0.5 rounded bg-deck-950 border ${isExp ? 'border-amber-500/50 text-amber-200' : 'border-slate-700 text-slate-200'} text-[11px] font-mono">${isExp ? '★ ' : ''}${D.esc(sk)}</span>`;
+            }).join('')
+          : '<span class="text-xs font-mono text-slate-500">No listed proficiencies</span>';
+
+        const weaponsHtml = (member.weapons || []).length
+          ? member.weapons.map((w) => `<span class="px-2 py-0.5 rounded bg-deck-950 border border-rose-500/35 text-rose-200 text-[11px] font-mono">${D.esc(w)}</span>`).join('')
+          : '<span class="text-xs font-mono text-slate-500">Unarmed Strike</span>';
+
+        const spellsList = member.spells || [];
+        const spellsHtml = spellsList.length
+          ? spellsList.map((s) => `<span class="px-2 py-0.5 rounded bg-deck-950 border border-cyan-500/35 text-cyan-200 text-[11px] font-mono">${D.esc(s)}</span>`).join('')
+          : '';
+
+        const conditions = [...(member.conditions || [])];
+        if (member.exhaustion > 0) conditions.push(`Exhaustion ${member.exhaustion}`);
+        const condHtml = conditions.length
+          ? conditions.map((c) => `<span class="px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/50 text-rose-200 text-[11px] font-mono">${D.esc(c)}</span>`).join('')
+          : '<span class="text-xs font-mono text-emerald-300">Healthy — no active conditions</span>';
+
+        const goalBlock = isBot
+          ? `
+            <div class="rounded-xl bg-cyan-950/25 border border-cyan-500/35 p-3 space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Companion Role, Personality &amp; Goals</div>
+              <p class="text-xs text-slate-200 leading-relaxed">${D.esc(member.personality || 'Faithful companion sworn to aid the party through uncharted ruins.')}</p>
+              <div class="text-[11px] font-mono text-amber-200">Current Objective: Support the party through ${D.esc(camp.title || 'the adventure')}</div>
+              ${member.voice ? `<div class="text-[11px] italic text-slate-300">“${D.esc(member.voice)}”</div>` : ''}
+            </div>
+          `
+          : `
+            <div class="rounded-xl bg-amber-950/25 border border-amber-500/35 p-3 space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300">Heroic Quest &amp; Origin Goals</div>
+              <div class="text-xs text-white font-semibold">${D.esc(camp.title || 'Active Adventure')}</div>
+              <p class="text-xs text-slate-300">${D.esc(camp.setting || camp.description || 'Explore cautiously, solve the mystery, and survive under SRD 5.2.1 rules.')}</p>
+              <div class="text-[11px] font-mono text-cyan-200">Origin Feat: ${D.esc(member.feat || 'Alert')} • Background: ${D.esc(member.background || 'Adventurer')}${member.heroicInspiration ? ' • ✨ Heroic Inspiration Ready' : ''}</div>
+            </div>
+          `;
+
+        D.$('partyMemberBody').innerHTML = `
+          ${goalBlock}
+          <div>
+            <h3 class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">SRD 5.2.1 Vitals</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${vitals}</div>
+          </div>
+          <div>
+            <h3 class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">Ability Scores &amp; Modifiers</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${abilityCards}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Skills &amp; Origin Feat</div>
+              <div class="text-xs text-amber-200 font-mono">Feat: ${D.esc(member.feat || 'Standard SRD Origin Feat')}</div>
+              <div class="flex flex-wrap gap-1.5">${skillsHtml}</div>
+            </div>
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Armor &amp; Weapons</div>
+              <div class="text-xs text-slate-200 font-mono">${D.esc(member.armorName || 'Unarmored')}${member.hasShield ? ' + Shield (+2 AC)' : ''}</div>
+              <div class="flex flex-wrap gap-1.5">${weaponsHtml}</div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Conditions &amp; Status</span>
+              ${member.concentration ? `<span class="text-[11px] font-mono text-purple-300">Concentrating: ${D.esc(member.concentration)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">${condHtml}</div>
+          </div>
+          ${(spellsList.length || slotHtml) ? `
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Spellcasting &amp; Prepared Spells</div>
+              ${slotHtml ? `<div class="flex flex-wrap gap-1.5">${slotHtml}</div>` : ''}
+              ${spellsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${spellsHtml}</div>` : ''}
+            </div>
+          ` : ''}
+        `;
+
+        D.$('partyMemberDialog').showModal();
+      }
+
+      async function syncLegalDeck() {
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        if (!camp || !hero) return;
+        const inCombat = camp.mode === 'combat';
+        legalReport = await D.fetchLegalActions(hero, camp.turnEconomy || {}, camp.environment || {}, inCombat);
+        renderLegalDeck();
+      }
+
+      function renderHeroAndParty() {
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        if (!camp || !hero) return;
+
+        const maxSlots = hero.spellSlotsMax || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const usedSlots = hero.spellSlotsUsed || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const slotPips = maxSlots.map((max, idx) => {
+          if (!max) return '';
+          const rem = Math.max(0, max - (usedSlots[idx] || 0));
+          return `<span class="px-1.5 py-0.5 rounded bg-deck-900 border ${rem ? 'border-cyan-500/40 text-cyan-300' : 'border-slate-700 text-slate-500'} text-[10px] font-mono">L${idx + 1}:${rem}/${max}</span>`;
+        }).filter(Boolean).join('');
+
+        const hpPct = Math.max(0, Math.min(100, Math.round(((hero.hp || 0) / Math.max(1, hero.maxHp || 1)) * 100)));
+        const icon = CLASS_ICONS[hero.className] || initialsOf(hero.name);
+        D.$('heroSummaryCard').innerHTML = `
+          <button type="button" data-party-member-id="${D.esc(hero.id)}" class="party-member-btn w-full rounded-lg border border-transparent p-1.5 space-y-1.5" title="Inspect hero attributes and quest details">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="chat-avatar avatar-hero text-sm" aria-hidden="true">${icon}</span>
+                <div class="min-w-0">
+                  <strong class="font-tech text-sm text-white block truncate">${D.esc(hero.name)}</strong>
+                  <div class="text-[11px] font-mono text-amber-300 truncate">${D.esc(hero.species)} ${D.esc(hero.className)} L${hero.level}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs">AC ${hero.ac || 10}</span>
+                <span class="text-[11px] font-mono text-slate-400" aria-hidden="true">›</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-slate-400">HP</span>
+                <span class="text-emerald-300 font-bold">${hero.hp} / ${hero.maxHp}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                <div class="h-full bg-emerald-500" style="width:${hpPct}%"></div>
+              </div>
+            </div>
+            ${slotPips ? `<div class="flex flex-wrap gap-1">${slotPips}</div>` : ''}
+          </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono border-t border-slate-800/70">
+            <label class="brand-check inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+              <input id="spFreeHandChk" type="checkbox" ${hero.freeHand !== false ? 'checked' : ''} />
+              <span>Free Hand</span>
+            </label>
+            ${hero.concentration ? `<span class="text-purple-300">Conc: ${D.esc(hero.concentration)}</span>` : '<span class="text-slate-500">No Conc.</span>'}
+          </div>
+        `;
+
+        D.$('spFreeHandChk')?.addEventListener('change', () => {
+          hero.freeHand = D.$('spFreeHandChk').checked;
+          D.setActiveCampaign(camp, true);
+          syncLegalDeck();
+        });
+
+        const bots = (camp.party || []).filter((h) => h.id !== hero.id);
+        D.$('companionsListBox').innerHTML = bots.length
+          ? bots.map((b) => `
+              <button type="button" data-party-member-id="${D.esc(b.id)}" class="party-member-btn w-full rounded-lg bg-deck-950 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between text-xs gap-2" title="Inspect ${D.esc(b.name)} attributes and goals">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="chat-avatar avatar-bot !w-7 !h-7 !text-[10px]" aria-hidden="true">${D.esc(initialsOf(b.name))}</span>
+                  <div class="min-w-0">
+                    <span class="font-tech font-bold text-cyan-200 truncate">${D.esc(b.name)}</span>
+                    <span class="text-[10px] font-mono text-slate-400 ml-1">${D.esc(b.className)} L${b.level}</span>
+                  </div>
+                </div>
+                <span class="font-mono text-[11px] text-emerald-300 shrink-0">${b.hp}/${b.maxHp} HP ›</span>
+              </button>
+            `).join('')
+          : '<div class="text-[11px] font-mono text-slate-500">Solo Hero (no companions)</div>';
+
+        for (const btn of document.querySelectorAll('[data-party-member-id]')) {
+          btn.addEventListener('click', () => openPartyMemberModal(btn.dataset.partyMemberId));
+        }
+      }
+
+      function renderLegalDeck() {
+        const camp = D.getActiveCampaign();
+        if (!camp || !legalReport) return;
+        const eco = camp.turnEconomy || { action: 1, bonus: 1, reaction: 1, slotUsed: 0 };
+        D.$('turnSlotsIndicator').textContent = camp.mode === 'combat'
+          ? `Act:${eco.action ?? 1} Bonus:${eco.bonus ?? 1} Slot:${eco.slotUsed ?? 0}/1`
+          : 'Free Exploration';
+
+        const warnBox = D.$('ruleWarningsBox');
+        if (legalReport.warnings?.length) {
+          warnBox.innerHTML = legalReport.warnings.map((w) => `<div>⚠ ${D.esc(w)}</div>`).join('');
+          warnBox.hidden = false;
+        } else {
+          warnBox.hidden = true;
+        }
+
+        const spPanel = D.$('panelDeckSpells');
+        if (!legalReport.spells.length) {
+          spPanel.innerHTML = '<div class="rounded-lg bg-deck-950 border border-slate-800 p-3 text-xs text-slate-400 font-mono">This hero uses martial Weapons &amp; Skills instead of spells.</div>';
+        } else {
+          spPanel.innerHTML = legalReport.spells.map((sp) => `
+            <div class="rounded-xl bg-deck-950 border ${sp.legal ? 'border-slate-700' : 'border-slate-800/70 opacity-75'} p-2 space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <strong class="font-tech text-sm ${sp.legal ? 'text-white' : 'text-slate-400'}">${D.esc(sp.name)}</strong>
+                  <span class="ml-1 text-[10px] font-mono text-amber-300">${sp.level === 0 ? 'Cantrip' : `L${sp.level}`} • ${D.esc(sp.casting_time)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-spell-info="${D.esc(sp.name)}" class="spell-info-btn px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Info</button>
+                  <button type="button" data-cast-spell="${D.esc(sp.name)}" ${sp.legal ? '' : 'disabled'} class="cast-spell-btn px-2 py-1 rounded ${
+                    sp.legal ? 'bg-cyan-600 hover:bg-cyan-500 text-white font-semibold' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  } text-[11px] font-mono">${sp.legal ? '✨ Cast' : '🔒 Locked'}</button>
+                </div>
+              </div>
+              ${!sp.legal && sp.lock_reason ? `<div class="text-[10px] font-mono text-rose-300">⛔ ${D.esc(sp.lock_reason)}</div>` : `<p class="text-[11px] text-slate-400 line-clamp-1">${D.esc(String(sp.summary || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/_([^_]+)_/g, '$1'))}</p>`}
+            </div>
+          `).join('');
+
+          for (const b of spPanel.querySelectorAll('.cast-spell-btn')) {
+            b.addEventListener('click', () => castSpellAction(b.dataset.castSpell));
+          }
+          for (const b of spPanel.querySelectorAll('.spell-info-btn')) {
+            b.addEventListener('click', async () => {
+              const res = await D.searchCompendium('spells', b.dataset.spellInfo, '', 5);
+              const hit = (res.results || []).find((x) => x.name.toLowerCase() === b.dataset.spellInfo.toLowerCase()) || res.results?.[0];
+              if (hit) openSrdInfoModal(hit.name, `Level ${hit.level} ${hit.school} • ${hit.components}`, hit.full_markdown || hit.summary);
+            });
+          }
+        }
+
+        D.$('panelDeckWeapons').innerHTML = legalReport.weapons.map((w) => `
+          <div class="rounded-xl bg-deck-950 border ${w.legal ? 'border-slate-700' : 'border-slate-800 opacity-75'} p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="font-tech text-sm text-white">${D.esc(w.name)}</strong>
+              <div class="text-[11px] font-mono text-amber-300">Hit ${D.fmtMod(w.attack_bonus)} • ${D.esc(w.damage)}</div>
+              ${!w.legal ? `<div class="text-[10px] font-mono text-rose-300">⛔ ${D.esc(w.lock_reason)}</div>` : ''}
+            </div>
+            <button type="button" data-weapon="${D.esc(w.name)}" ${w.legal ? '' : 'disabled'} class="strike-weapon-btn px-3 py-1.5 rounded-lg ${
+              w.legal ? 'bg-rose-600 hover:bg-rose-500 text-white font-tech font-bold uppercase' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            } text-xs">⚔️ Attack</button>
+          </div>
+        `).join('');
+
+        for (const b of D.$('panelDeckWeapons').querySelectorAll('.strike-weapon-btn')) {
+          b.addEventListener('click', () => strikeWeaponAction(b.dataset.weapon));
+        }
+
+        D.$('panelDeckActions').innerHTML = legalReport.actions.map((a) => `
+          <button type="button" data-action-id="${D.esc(a.id)}" ${a.legal ? '' : 'disabled'} class="std-action-btn w-full text-left rounded-xl bg-deck-950 border ${
+            a.legal ? 'border-slate-700 hover:border-amber-400' : 'border-slate-800 opacity-70 cursor-not-allowed'
+          } p-2 text-xs space-y-0.5">
+            <div class="flex items-center justify-between">
+              <strong class="font-tech text-sm text-white">${D.esc(a.name)}</strong>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">${D.esc(a.cost)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">${D.esc(a.desc)}</p>
+            ${!a.legal && a.lock_reason ? `<div class="text-[10px] font-mono text-rose-300">⛔ ${D.esc(a.lock_reason)}</div>` : ''}
+          </button>
+        `).join('');
+
+        for (const b of D.$('panelDeckActions').querySelectorAll('.std-action-btn')) {
+          b.addEventListener('click', () => triggerStandardAction(b.dataset.actionId));
+        }
+      }
+
+      function parseCompanionChatLine(raw) {
+        const m = String(raw || '').match(/^([^(:]+?)(?:\s*\(([^)]+)\))?:\s*"?(.+?)"?\s*$/);
+        if (!m) return { speaker: 'Companion', role: 'Ally', text: String(raw || '') };
+        return { speaker: m[1].trim(), role: (m[2] || 'Ally').trim(), text: m[3].trim() };
+      }
+
+      function renderStoryFeedAndChoices() {
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        if (!camp || !hero) return;
+        const showTele = Boolean(D.getDmSettings().show_telemetry);
+        const turns = camp.turns || [];
+        latestTurn = turns[turns.length - 1] || null;
+        const heroIcon = CLASS_ICONS[hero.className] || initialsOf(hero.name);
+        let lastCompanionNorm = '';
+
+        const bubblesHtml = turns.map((t, idx) => {
+          const isLast = idx === turns.length - 1;
+          const chunks = [];
+
+          // 1. Player chat bubble (right side with circular hero avatar)
+          if (t.action && t.action !== 'Adventure Begins') {
+            chunks.push(`
+              <div class="chat-row chat-row-player">
+                <div class="chat-bubble bubble-player text-xs sm:text-sm">
+                  <div class="text-[10px] font-mono text-amber-300/90 mb-0.5 text-right">${D.esc(t.actor || hero.name)} • R${t.round || 1}</div>
+                  <div>${D.esc(t.action)}</div>
+                </div>
+                <span class="chat-avatar avatar-hero" aria-hidden="true">${heroIcon}</span>
+              </div>
+            `);
+          }
+
+          // 2. DM narrative bubble (left side with circular DM avatar)
+          const srdHtml = t.srdReference
+            ? `<div class="mt-1.5 px-2.5 py-1 rounded-lg bg-amber-950/30 border border-amber-500/30 text-[10px] font-mono text-amber-200">📖 <strong>${D.esc(t.srdReference.name)}</strong> — ${D.esc(t.srdReference.meta)}</div>`
+            : '';
+          const traceHtml = t.dimmerBoard
+            ? `<details class="dnd-accordion mt-1.5 rounded-lg bg-deck-950/80 border border-slate-800 px-2.5 py-1 text-[10px] font-mono" ${isLast && showTele ? 'open' : ''}><summary class="text-emerald-300">LUMEN Trace</summary><pre class="mt-1.5 whitespace-pre-wrap text-[10px] text-slate-300 max-h-36 overflow-y-auto">${D.esc(t.dimmerBoard)}</pre></details>`
+            : '';
+
+          chunks.push(`
+            <div class="chat-row chat-row-dm">
+              <span class="chat-avatar avatar-dm" aria-hidden="true">DM</span>
+              <div class="chat-bubble bubble-dm text-xs sm:text-[14px]">
+                <div class="text-[10px] font-mono text-amber-400/90 mb-0.5">Dungeon Master</div>
+                <p class="whitespace-pre-line">${D.esc(t.dmText)}</p>
+                ${srdHtml}
+                ${traceHtml}
+              </div>
+            </div>
+          `);
+
+          // 3. Companion bubbles (left side with circular bot avatar — never repeat back-to-back!)
+          for (const rawComp of (t.companionLines || [])) {
+            const norm = String(rawComp || '').trim().toLowerCase();
+            if (!norm || norm === lastCompanionNorm) continue;
+            lastCompanionNorm = norm;
+            const parsed = parseCompanionChatLine(rawComp);
+            chunks.push(`
+              <div class="chat-row chat-row-bot">
+                <span class="chat-avatar avatar-bot" aria-hidden="true">${D.esc(initialsOf(parsed.speaker))}</span>
+                <div class="chat-bubble bubble-bot text-xs sm:text-[13px]">
+                  <div class="text-[10px] font-mono text-cyan-300 mb-0.5">${D.esc(parsed.speaker)} (${D.esc(parsed.role)})</div>
+                  <div>“${D.esc(parsed.text)}”</div>
+                </div>
+              </div>
+            `);
+          }
+          return chunks.join('');
+        }).join('');
+
+        D.$('storyFeed').innerHTML = bubblesHtml;
+        D.$('storyHistoryHint').textContent = turns.length > 1
+          ? `↑ Scroll up for ${turns.length - 1} earlier ${turns.length - 1 === 1 ? 'turn' : 'turns'}`
+          : 'Latest message shown';
+        requestAnimationFrame(() => {
+          const feed = D.$('storyFeed');
+          if (feed) feed.scrollTop = feed.scrollHeight;
+        });
+
+        // Linear Decision vs Required Roll Gate!
+        const rollPrompt = latestTurn?.suggestedRoll;
+        if (rollPrompt) {
+          const abilityKey = (rollPrompt.ability || 'INT').toUpperCase();
+          const skillName = rollPrompt.skill || 'Perception';
+          const profSkills = new Set((hero?.skillsProf || []).map((s) => s.toLowerCase()));
+          const pb = profSkills.has(skillName.toLowerCase()) ? D.pbOf(hero?.level || 1) : 0;
+          const mod = D.modOf(hero?.abilities?.[abilityKey] ?? 10) + pb - 2 * Number(hero?.exhaustion || 0);
+          const dc = rollPrompt.dc || 13;
+
+          D.$('requiredRollHeading').textContent = `${skillName} Check (${abilityKey})`;
+          D.$('suggestedRollText').textContent = `Roll a 20-sided die (1d20 ${D.fmtMod(mod)}) and aim for ${dc}+ to ${String(rollPrompt.reason || 'handle this situation').toLowerCase()}.`;
+          D.$('rollSuggestedBtn').textContent = `🎲 Roll d20 (${D.fmtMod(mod)}) — Target ${dc}+`;
+          D.$('rollSuggestedBtn').onclick = () => {
+            const d20 = D.rollSingleDie(20);
+            const total = d20 + mod;
+            const pass = total >= dc;
+            const summary = `${skillName}: 1d20(${d20}) ${D.fmtMod(mod)} = ${total} vs DC ${dc} (${pass ? 'Success' : 'Failure'})`;
+            showLiveDiceRoll(
+              `${skillName} Check (Target ${dc}+)`,
+              d20,
+              `1d20(${d20}) ${D.fmtMod(mod)} = ${total}`,
+              d20 === 20 ? 'CRITICAL!' : (pass ? 'SUCCESS' : 'MISS / FAIL'),
+              pass
+            );
+            submitGuidedTurn({
+              action_text: `Rolled ${summary}`,
+              action_type: 'roll',
+              roll_result: summary,
+            });
+          };
+
+          D.$('requiredRollDock').hidden = false;
+          D.$('decisionDock').hidden = true;
+          D.$('rollLockNotice').hidden = false;
+          D.$('actionDeckInner').classList.add('deck-paused');
+          D.$('actionDeckSection').classList.remove('interactive-focus-zone');
+        } else {
+          D.$('requiredRollDock').hidden = true;
+          D.$('decisionDock').hidden = false;
+          D.$('rollLockNotice').hidden = true;
+          D.$('actionDeckInner').classList.remove('deck-paused');
+          D.$('actionDeckSection').classList.add('interactive-focus-zone');
+
+          const choices = latestTurn?.choices || camp.openingChoices || [];
+          D.$('storyChoicesGrid').innerHTML = choices.map((ch) => `
+            <button type="button" data-choice="${D.esc(ch)}" class="story-choice-btn text-left px-3 py-2 rounded-xl bg-deck-950 hover:bg-deck-850 border border-slate-700 hover:border-amber-400 text-xs text-slate-100 transition">
+              ➤ ${D.esc(ch)}
+            </button>
+          `).join('');
+          for (const b of D.$('storyChoicesGrid').querySelectorAll('.story-choice-btn')) {
+            b.addEventListener('click', () => {
+              const text = b.dataset.choice || '';
+              if (/^\s*(?:end turn|advance to next round)/i.test(text)) {
+                triggerStandardAction('end_turn');
+              } else {
+                submitGuidedTurn({ action_text: text, action_type: 'choice' });
+              }
+            });
+          }
+
+          const inCombat = camp.mode === 'combat';
+          const eco = camp.turnEconomy || { action: 1, bonus: 1, slotUsed: 0 };
+          const nextRoundBtn = D.$('coachNextRoundBtn');
+          if (inCombat && Number(eco.action ?? 1) === 0) {
+            D.$('nextStepHint').textContent = 'Turn complete — click Next Round to refresh!';
+            nextRoundBtn.hidden = false;
+          } else if (inCombat && Number(eco.slotUsed ?? 0) >= 1) {
+            D.$('nextStepHint').textContent = '1 Spell Slot used — try a Cantrip, Weapon, or Next Round.';
+            nextRoundBtn.hidden = false;
+          } else {
+            D.$('nextStepHint').textContent = 'Pick an option below, click an action on the right, or write your own.';
+            nextRoundBtn.hidden = !inCombat;
+          }
+        }
+      }
+
+      function showLiveDiceRoll(label, dieFace, mathStr, outcomeText, positive) {
+        const stage = D.$('liveDiceStage');
+        const cube = D.$('liveDiceCube');
+        if (!stage || !cube) return;
+        cube.textContent = String(dieFace);
+        cube.classList.remove('dice-tumble');
+        void cube.offsetWidth;
+        cube.classList.add('dice-tumble');
+        D.$('liveDiceLabel').textContent = label;
+        D.$('liveDiceMath').textContent = mathStr;
+        const badge = D.$('liveDiceOutcome');
+        badge.textContent = outcomeText;
+        badge.className = positive
+          ? 'px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
+          : 'px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border border-rose-500/50 bg-rose-500/20 text-rose-300';
+        stage.hidden = false;
+      }
+
+      function renderScreen() {
+        const camp = D.getActiveCampaign();
+        if (!camp) {
+          D.$('noCampaignState').hidden = false;
+          D.$('playWorkspace').hidden = true;
+          D.$('spRoundBadge').hidden = true;
+          D.$('spSaveBtn').disabled = true;
+          D.$('spResetGameBtn').disabled = true;
+          D.$('spWorldTitle').textContent = 'LUMEN Single-Player Adventure';
+          D.$('spEnvLine').textContent = 'Create a new hero or load a saved checkpoint to begin';
+          return;
+        }
+        D.$('noCampaignState').hidden = true;
+        D.$('playWorkspace').hidden = false;
+        D.$('spRoundBadge').hidden = false;
+        D.$('spSaveBtn').disabled = false;
+        D.$('spResetGameBtn').disabled = false;
+
+        D.$('spWorldTitle').textContent = camp.title || 'Adventure';
+        D.$('spRoundBadge').textContent = `Round ${camp.round || 1}`;
+        const env = camp.environment || {};
+        D.$('spEnvLine').textContent = `${env.light || 'Bright Light'} • ${env.hazard || 'Normal Terrain'}`;
+
+        const inCombat = camp.mode === 'combat';
+        D.$('modeExploreBtn').className = !inCombat ? 'whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white' : 'whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400';
+        D.$('modeCombatBtn').className = inCombat ? 'whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-600 text-white' : 'whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400';
+        D.$('modeHelperText').textContent = inCombat
+          ? 'Combat mode — 1 Action, 1 Bonus Action, and max 1 leveled Spell Slot per turn.'
+          : 'Free exploration — inspect clues, talk, rest, and cast utility spells.';
+
+        renderHeroAndParty();
+        renderStoryFeedAndChoices();
+        syncLegalDeck();
+      }
+
+      async function submitGuidedTurn(opts) {
+        if (busyTurn) return;
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        if (!camp || !hero) return;
+
+        busyTurn = true;
+        D.$('customActionBtn').disabled = true;
+        D.$('customActionBtn').textContent = '⏳...';
+        try {
+          const settings = D.getDmSettings();
+          const res = await D.playGuidedTurn({
+            campaign: camp,
+            action_text: opts.action_text,
+            action_type: opts.action_type || 'choice',
+            spell_name: opts.spell_name || null,
+            weapon_name: opts.weapon_name || null,
+            roll_result: opts.roll_result || '',
+            dm_settings: settings,
+            use_gemma4: settings.use_gemma4 !== false,
+          });
+
+          if (!res.rule_veto && typeof opts.onSuccessCommit === 'function') {
+            opts.onSuccessCommit(camp, hero);
+          }
+
+          camp.turns.push({
+            id: D.uid('turn'),
+            round: camp.round || 1,
+            actor: hero.name,
+            action: opts.action_text,
+            dmText: res.narrative,
+            choices: res.choices || [],
+            companionLines: res.companion_lines || [],
+            suggestedRoll: res.suggested_roll || null,
+            srdReference: res.srd_reference || null,
+            matchedCartridges: res.cartridges || [],
+            pous: res.lumen_pous || [],
+            dimmerBoard: res.dimmer_board || '',
+            timestamp: new Date().toLocaleTimeString(),
+          });
+          D.setActiveCampaign(camp, true);
+          renderScreen();
+        } catch (err) {
+          D.showToast(err.message || 'DM turn failed.', 'error');
+        } finally {
+          busyTurn = false;
+          D.$('customActionBtn').disabled = false;
+          D.$('customActionBtn').textContent = 'Send ➤';
+        }
+      }
+
+      async function castSpellAction(spellName) {
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        const sp = legalReport?.spells?.find((s) => s.name === spellName);
+        if (!camp || !hero || !sp || !sp.legal) return;
+
+        await submitGuidedTurn({
+          action_text: `Cast ${sp.name}`,
+          action_type: 'spell',
+          spell_name: sp.name,
+          onSuccessCommit: (liveCamp, liveHero) => {
+            if (sp.level > 0 && sp.castable_levels?.length) {
+              const useLvl = sp.castable_levels[0];
+              liveHero.spellSlotsUsed = liveHero.spellSlotsUsed || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+              liveHero.spellSlotsUsed[useLvl - 1] = (liveHero.spellSlotsUsed[useLvl - 1] || 0) + 1;
+              if (liveCamp.mode === 'combat') {
+                liveCamp.turnEconomy = liveCamp.turnEconomy || { action: 1, bonus: 1, reaction: 1, slotUsed: 0 };
+                liveCamp.turnEconomy.slotUsed = (liveCamp.turnEconomy.slotUsed || 0) + 1;
+              }
+            }
+            if (sp.concentration) liveHero.concentration = sp.name;
+            if (liveCamp.mode === 'combat') {
+              liveCamp.turnEconomy = liveCamp.turnEconomy || { action: 1, bonus: 1, reaction: 1, slotUsed: 0 };
+              if (sp.casting_time.toLowerCase().includes('bonus')) liveCamp.turnEconomy.bonus = 0;
+              else if (!sp.casting_time.toLowerCase().includes('reaction')) liveCamp.turnEconomy.action = 0;
+            }
+          },
+        });
+      }
+
+      async function strikeWeaponAction(weaponName) {
+        const camp = D.getActiveCampaign();
+        const w = legalReport?.weapons?.find((x) => x.name === weaponName);
+        if (!camp || !w || !w.legal) return;
+
+        const d20 = D.rollSingleDie(20);
+        const total = d20 + w.attack_bonus;
+        const crit = d20 === 20 ? 'CRITICAL HIT!' : (d20 === 1 ? 'MISS!' : `ROLL ${total}`);
+        const dmgDie = D.rollSingleDie(8);
+        const rollStr = `${w.name} Attack: 1d20(${d20})${D.fmtMod(w.attack_bonus)} = ${total}${d20 === 20 ? ' [CRITICAL HIT!]' : d20 === 1 ? ' [MISS!]' : ''}; Damage: ${Math.max(1, dmgDie + w.damage_mod)}`;
+        showLiveDiceRoll(`${w.name} Attack`, d20, rollStr, crit, d20 !== 1);
+
+        await submitGuidedTurn({
+          action_text: `Attack with ${w.name}`,
+          action_type: 'weapon',
+          weapon_name: w.name,
+          roll_result: rollStr,
+          onSuccessCommit: (liveCamp) => {
+            if (liveCamp.mode === 'combat') {
+              liveCamp.turnEconomy = liveCamp.turnEconomy || { action: 1, bonus: 1, reaction: 1, slotUsed: 0 };
+              liveCamp.turnEconomy.action = 0;
+            }
+          },
+        });
+      }
+
+      async function triggerStandardAction(actionId) {
+        const camp = D.getActiveCampaign();
+        const hero = D.getActiveHero(camp);
+        if (!camp || !hero) return;
+
+        if (actionId === 'end_turn') {
+          camp.round = (camp.round || 1) + 1;
+          camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+          D.setActiveCampaign(camp, true);
+          D.showToast(`Round ${camp.round} — Action, Bonus Action & Spell Slot refreshed!`, 'info');
+          renderScreen();
+          return;
+        }
+        if (actionId === 'short_rest') {
+          const heal = Math.max(1, D.rollSingleDie(8) + D.modOf(hero.abilities?.CON || 10));
+          hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+          if (hero.className === 'Warlock') hero.spellSlotsUsed = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+          D.showToast(`Short Rest: ${hero.name} recovers ${heal} HP.`, 'success');
+          D.setActiveCampaign(camp, true);
+          await submitGuidedTurn({ action_text: 'Take a Short Rest (1 hour) to catch breath', action_type: 'action' });
+          return;
+        }
+        if (actionId === 'long_rest') {
+          for (const member of (camp.party || [])) {
+            member.hp = member.maxHp;
+            member.spellSlotsUsed = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+            member.exhaustion = Math.max(0, (member.exhaustion || 0) - 1);
+            member.concentration = null;
+          }
+          camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+          D.showToast('Long Rest complete — Full HP and Spell Slots restored!', 'success');
+          D.setActiveCampaign(camp, true);
+          await submitGuidedTurn({ action_text: 'Take an 8-hour Long Rest in a safe alcove', action_type: 'action' });
+          return;
+        }
+
+        const labelMap = {
+          dash: 'Take the Dash combat action',
+          disengage: 'Take the Disengage action and reposition safely',
+          dodge: 'Take the Dodge defensive stance',
+          hide: 'Try to Hide out of sight (Stealth)',
+          help: 'Help an ally set up their next move',
+          explore: 'Look closely around the room for clues and hidden mechanisms',
+          study: 'Investigate the inscriptions and mechanisms carefully',
+          influence: 'Speak calmly and persuade anyone nearby',
+        };
+        await submitGuidedTurn({
+          action_text: labelMap[actionId] || actionId,
+          action_type: 'action',
+          onSuccessCommit: (liveCamp) => {
+            if (liveCamp.mode === 'combat' && liveCamp.turnEconomy) liveCamp.turnEconomy.action = 0;
+          },
+        });
+      }
+
+      D.$('modeExploreBtn').addEventListener('click', () => {
+        const camp = D.getActiveCampaign();
+        if (!camp) return;
+        camp.mode = 'exploration';
+        camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+        D.setActiveCampaign(camp, true);
+        renderScreen();
+      });
+      D.$('modeCombatBtn').addEventListener('click', () => {
+        const camp = D.getActiveCampaign();
+        if (!camp) return;
+        camp.mode = 'combat';
+        camp.turnEconomy = { action: 1, bonus: 1, reaction: 1, freeObj: 1, slotUsed: 0, moveUsed: 0 };
+        D.setActiveCampaign(camp, true);
+        renderScreen();
+      });
+      D.$('askCompanionsBtn').addEventListener('click', () => {
+        submitGuidedTurn({ action_text: 'Ask your companions what they make of the current scene', action_type: 'companion_advice' });
+      });
+      D.$('coachNextRoundBtn').addEventListener('click', () => {
+        triggerStandardAction('end_turn');
+      });
+      D.$('customActionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = D.$('customActionInput').value.trim();
+        if (!text) return;
+        D.$('customActionInput').value = '';
+        submitGuidedTurn({ action_text: text, action_type: 'freeform' });
+      });
+
+      renderScreen();
+    });
+  </script>
+</body>
+</html>

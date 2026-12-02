@@ -1,0 +1,57 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+Copyright (c) 2026 Project LUMEN Contributors
+
+All original Project LUMEN source code, PoU probe weights (including
+`models/pou_probes/pou_bank_1000.safetensors`), and original domain cartridge
+files in this repository are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+
+You are free to:
+- Share — copy and redistribute the material in any medium or format
+- Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+- Attribution — You must give appropriate credit, provide a link to the license,
+  and indicate if changes were made.
+- NonCommercial — You may not use the material for commercial purposes.
+- No additional restrictions — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+
+Full legal code:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+--------------------------------------------------------------------------------
+Disclaimer of Warranties and Limitation of Liability (CC BY-NC 4.0 Section 5)
+--------------------------------------------------------------------------------
+Unless otherwise separately undertaken by the Licensor, to the extent possible,
+the Licensor offers the Licensed Material as-is and as-available, and makes no
+representations or warranties of any kind concerning the Licensed Material,
+whether express, implied, statutory, or other. This includes, without
+limitation, warranties of title, merchantability, fitness for a particular
+purpose, non-infringement, absence of latent or other defects, accuracy, or the
+presence or absence of errors, whether or not known or discoverable. To the
+extent possible, in no event will the Licensor be liable to You on any legal
+theory (including, without limitation, negligence) or otherwise for any direct,
+special, indirect, incidental, consequential, punitive, exemplary, or other
+losses, costs, expenses, or damages arising out of this Public License or use
+of the Licensed Material, even if the Licensor has been advised of the
+possibility of such losses, costs, expenses, or damages.
+
+================================================================================
+Third-Party Exceptions (Separately Licensed)
+================================================================================
+The following third-party files bundled in `cartridges/` remain under their
+respective original licenses and are NOT re-licensed under CC BY-NC 4.0:
+
+1. `cartridges/DnD_SRD_521_DM/srd_521_universal_rules.md`
+   - Material from the System Reference Document 5.2.1 ("SRD 5.2.1") by
+     Wizards of the Coast LLC (https://www.dndbeyond.com/srd).
+   - Licensed separately under Creative Commons Attribution 4.0 International
+     (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
+
+2. `cartridges/Chess_Leela_BT4/frozen_bt4.safetensors`
+   - Converted neural network weights from the Leela Chess Zero (Lc0) BT4
+     network (https://lczero.org/).
+   - Licensed separately under the GNU General Public License v3.0 (GPLv3):
+     https://www.gnu.org/licenses/gpl-3.0.en.html

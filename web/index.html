@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project LUMEN v2.0 — White-Box Concept-Bottleneck Observatory</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-panel: #0d1424;
+      --bg-card: #131c31;
+      --bg-card-hover: #192540;
+      --border: #1e2d4a;
+      --border-bright: #2e4775;
+      --text-main: #e2e8f0;
+      --text-muted: #8b9bb4;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Top Header & VRAM Telemetry Bar */
+    header {
+      background: linear-gradient(90deg, #091020 0%, #101d38 50%, #091020 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #22d3ee, #0284c7 60%, #1e1b4b);
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+    }
+
+    .brand-title p {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+    }
+
+    .telemetry-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(19, 28, 49, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .container {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Interactive Architecture Tutorial Stepper */
+    .tutorial-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .tutorial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .tutorial-header h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .pipeline-steps {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .step-card:hover, .step-card.active {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.15);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Scenario Control Deck */
+    .control-deck {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1100px) {
+      .control-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    textarea#scenarioInput {
+      width: 100%;
+      min-height: 112px;
+      background: #080d19;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea#scenarioInput:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    }
+
+    .deck-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .toggles label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-run:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 215px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .preset-btn .p-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 2px;
+    }
+
+    .preset-btn .p-meta {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+    }
+
+    .trap-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: rgba(6, 182, 212, 0.08);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 4px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Side-by-Side A/B Intelligence & Hallucination Arena */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1050px) {
+      .arena-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .arena-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arena-card.lumen-card {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.07);
+    }
+
+    .arena-card.stock-card {
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .arena-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .arena-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .response-box {
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      min-height: 115px;
+      white-space: pre-wrap;
+    }
+
+    .dimmer-board-pre {
+      background: #060911;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #38bdf8;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* White-Box Illumination Row: Starter 6 Dimmer Switches + 4-Query Attention + AMC */
+    .trace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1150px) {
+      .trace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .probe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .probe-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      transition: all 0.2s ease;
+    }
+
+    .probe-row.active-probe {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .probe-row.inhibited-probe {
+      border-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.09);
+    }
+
+    .probe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .probe-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .probe-score {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #070b14;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.35s ease;
+    }
+
+    .probe-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Token Cross-Attention Heatmap */
+    .slot-block {
+      margin-bottom: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .slot-label {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .token-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tok-chip {
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.1s ease;
+    }
+
+    .tok-chip:hover {
+      transform: scale(1.08);
+    }
+
+    /* 300-PoU Pre-K to Grade 8 Neural Illumination Matrix */
+    .matrix-domains {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .domain-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .domain-box-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .domain-box-sub {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .neuron-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .neuron-cell {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: #090f1d;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+
+    .neuron-cell:hover {
+      transform: scale(1.45);
+      z-index: 10;
+      border-color: #fff;
+    }
+
+    .neuron-inspector {
+      margin-top: 14px;
+      background: #080d19;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-orb">L</div>
+      <div class="brand-title">
+        <h1>PROJECT LUMEN v2.1 — WHITE-BOX CONCEPT-BOTTLENECK OBSERVATORY</h1>
+        <p>Latent Understanding via Markovian Entropy Networks • Single-GPU RTX 5090 • 1,000-PoU K–12 Batched Tensor Engine</p>
+      </div>
+    </div>
+    <div class="telemetry-pills">
+      <div class="pill"><span class="dot"></span> <span id="gpuName">NVIDIA RTX 5090</span></div>
+      <div class="pill">VRAM: <strong id="vramStat">18.92 / 31.82 GB</strong></div>
+      <div class="pill">Embedder: <strong id="embStat">CUDA BF16</strong></div>
+      <div class="pill">PoU Bank: <strong id="pouBankPill">6 Core + 1,000 K–12 Probes Hot (760 MB BF16)</strong></div>
+      <div class="pill">White-Box Lock: <strong id="wbLatencyPill" style="color: var(--accent-emerald);">-- ms</strong></div>
+      <a href="/decision" style="text-decoration: none; background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 6px; border: 1px solid #38bdf8; box-shadow: 0 0 14px rgba(6, 182, 212, 0.35); font-family: var(--font-sans); letter-spacing: 0.3px;">⚡ Open Decision Engine &amp; /systemone Benchmarks &rarr;</a>
+      <a href="/query" style="text-decoration: none; background: linear-gradient(135deg, #10b981, #06b6d4); color: #04121d; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 6px; border: 1px solid #34d399; box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); font-family: var(--font-sans); letter-spacing: 0.3px;">🧩 Cartridge Deck &amp; Query Console &rarr;</a>
+      <a href="/dnd" style="text-decoration: none; background: linear-gradient(135deg, #dc2626, #f59e0b); color: #fff; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 6px; border: 1px solid #f87171; box-shadow: 0 0 14px rgba(220, 38, 38, 0.35); font-family: var(--font-sans); letter-spacing: 0.3px;">🎲 D&amp;D 5.2.1 DM &rarr;</a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Interactive Architecture Walkthrough Banner -->
+    <section class="tutorial-banner">
+      <div class="tutorial-header">
+        <h2>Interactive Architecture Walkthrough: Decoupling Cognition from Articulation</h2>
+        <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Click any stage below to inspect how LUMEN eliminates causal hallucinations</span>
+      </div>
+      <div class="pipeline-steps">
+        <div class="step-card active" onclick="selectTutorialStep(0)">
+          <div class="step-num"><span>STAGE 1</span><span>~1.2 ms</span></div>
+          <div class="step-title">Unpooled Token Matrix H</div>
+          <div class="step-desc">EmbeddingGemma 2 (BF16) extracts unpooled token representations [L × 768] prior to pooling so syntax &amp; role binding are preserved.</div>
+        </div>
+        <div class="step-card" onclick="selectTutorialStep(1)">
+          <div class="step-num"><span>STAGE 2</span><span>~0.9 ms</span></div>
+          <div class="step-title">4-Query Cross-Attention Probes</div>
+          <div class="step-desc">Each 2.4M-param PoU probe binds 4 learnable queries (q1 Boundary, q2 Instrument, q3 Action, q4 Delta) to input tokens.</div>
+        </div>
+        <div class="step-card" onclick="selectTutorialStep(2)">
+          <div class="step-num"><span>STAGE 3</span><span>~0.9 ms</span></div>
+          <div class="step-title">100-Landmark AMC Solver</div>
+          <div class="step-desc">Solves N = (I - Q)^-1, B = N*R on GPU over 85 Transient &amp; 15 Absorbing states. Enforces Shannon Entropy H &le; 0.05.</div>
+        </div>
+        <div class="step-card" onclick="selectTutorialStep(3)">
+          <div class="step-num"><span>STAGE 4</span><span>~0.8 ms</span></div>
+          <div class="step-title">CA Lattice &amp; Lateral Inhibition</div>
+          <div class="step-desc">5-tick Cellular Automata loop enforces physical preconditions: if Containment (PoU_02) is 0.00, W_{2&rarr;1} = -1.0 clamps PoU_01 to 0.00.</div>
+        </div>
+        <div class="step-card" onclick="selectTutorialStep(4)">
+          <div class="step-num"><span>STAGE 5</span><span>&lt;|think|&gt; OFF</span></div>
+          <div class="step-title">Constrained Output Scribe</div>
+          <div class="step-desc">Gemma 4 26B A4B translates the locked [WHITE-BOX DIMMER BOARD] into prose—forbidden from asserting any outcome &lt; 0.90.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scenario Input & Curated Trap Library -->
+    <section class="control-deck">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Live Scenario Query &amp; Counterfactual Probe Tester</span>
+          <span id="activeCategoryBadge" class="arena-badge badge-green">Interactive Inference</span>
+        </div>
+        <textarea id="scenarioInput" placeholder="Enter any physical, causal, or social scenario to test LUMEN vs. Stock Gemma 4..."></textarea>
+        <div id="trapExplanationBox" class="trap-note">
+          Select one of the 8 preset adversarial traps on the right or type your own scenario, then click <strong>Illuminate &amp; Compare</strong>.
+        </div>
+        <div class="deck-controls">
+          <div class="toggles">
+            <label>
+              <input type="checkbox" id="chkCompareAB" checked />
+              Run Side-by-Side vs. Stock Gemma 4 26B
+            </label>
+            <label style="color: #fda4af;">
+              <input type="checkbox" id="chkBreakContainment" />
+              Simulate Shattered Vessel (Force PoU_02 = 0.00 Lateral Inhibition)
+            </label>
+          </div>
+          <button id="btnEvaluate" class="btn-run" onclick="runEvaluation()">
+            <span>⚡ Illuminate &amp; Compare</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Adversarial Fable, Physics, Logic &amp; Bias Trap Library (Pre-K to Grade 12)</span>
+          <span style="font-size: 11px; font-family: var(--font-mono); color: var(--accent-cyan);">14 Curated Benchmarks</span>
+        </div>
+        <div id="presetContainer" class="preset-grid"></div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side A/B Intelligence & Hallucination Arena -->
+    <section class="arena-grid">
+      <div class="arena-card lumen-card">
+        <div class="arena-header">
+          <div>
+            <h3 style="font-size: 15px; color: #34d399;">PROJECT LUMEN v2.0 — White-Box Concept-Bottleneck Scribe</h3>
+            <p style="font-size: 11.5px; color: var(--text-muted);">Strictly conditioned on settled PoU Dimmer Switches &amp; CA Lateral Inhibition (&lt;|think|&gt; OFF)</p>
+          </div>
+          <div style="text-align: right;">
+            <span id="lumenVerdictBadge" class="arena-badge badge-green">VERIFIED</span>
+            <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); margin-top: 4px;">
+              White-Box: <strong id="lumenWbMs" style="color: #34d399;">-- ms</strong> | Scribe: <strong id="lumenScribeMs">-- ms</strong>
+            </div>
+          </div>
+        </div>
+        <div id="lumenResponseBox" class="response-box">Waiting for scenario evaluation...</div>
+        <details>
+          <summary style="cursor: pointer; font-size: 12px; font-family: var(--font-mono); color: var(--accent-cyan);">
+            Inspect Exact [WHITE-BOX DIMMER BOARD] Injected into Output Scribe
+          </summary>
+          <pre id="dimmerBoardPre" class="dimmer-board-pre" style="margin-top: 8px;"></pre>
+        </details>
+      </div>
+
+      <div class="arena-card stock-card">
+        <div class="arena-header">
+          <div>
+            <h3 style="font-size: 15px; color: #fbbf24;">STOCK GEMMA 4 26B A4B — Unconstrained Black-Box Baseline</h3>
+            <p style="font-size: 11.5px; color: var(--text-muted);">Standard LLM generation without PoU Cross-Attention Probes, AMC Tripwire, or CA Lattice</p>
+          </div>
+          <div style="text-align: right;">
+            <span id="stockVerdictBadge" class="arena-badge badge-amber">BLACK-BOX</span>
+            <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); margin-top: 4px;">
+              Generation Time: <strong id="stockGenMs" style="color: #fbbf24;">-- ms</strong>
+            </div>
+          </div>
+        </div>
+        <div id="stockResponseBox" class="response-box">Waiting for scenario evaluation...</div>
+        <div id="auditSummaryBox" class="trap-note" style="border-left-color: var(--accent-amber); background: rgba(245, 158, 11, 0.08);">
+          <strong>Causal Audit:</strong> Run a scenario to compare precondition compliance between LUMEN and Stock Gemma 4.
+        </div>
+      </div>
+    </section>
+
+    <!-- White-Box Neural Trace: 6 Core Dimmer Switches + 4-Query Token Attention + 100-Landmark AMC -->
+    <section class="trace-grid">
+      <!-- Left: 6 Starter PoU Dimmer Switches & 5-Tick CA Trajectory -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>6 Core PoU Dimmer Switches &amp; 5-Tick Cellular Automata Resonance Loop</span>
+          <span id="caInhibitionBadge" class="arena-badge badge-green">CA Lattice Stable</span>
+        </div>
+        <div id="starterProbesContainer" class="probe-list"></div>
+      </div>
+
+      <!-- Right: 4-Query Cross-Attention Token Heatmap & 100-Landmark AMC Solver -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="panel">
+          <div class="panel-title">
+            <span>4-Query Relational Cross-Attention Token Illumination</span>
+            <span id="attnProbeLabel" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-cyan);">Probe: PoU_01</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+            Shows which tokens in the unpooled <code>EmbeddingGemma 2</code> matrix $\mathbf{H} \in \mathbb{R}^{L \times 768}$ each of the 4 relational query vectors attends to:
+          </p>
+          <div id="tokenAttentionContainer"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>100-Landmark Absorbing Markov Chain (AMC) Solver: N = (I - Q)⁻¹</span>
+            <span id="amcEntropyBadge" class="arena-badge badge-green">H = -- bits</span>
+          </div>
+          <div id="amcSinksContainer" class="probe-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1,000-PoU Pre-K to Grade 12 Neural Illumination Matrix -->
+    <section class="panel">
+      <div class="panel-title" style="flex-wrap: wrap; gap: 10px;">
+        <span>1,000-PoU Developmental Neural Illumination Grid (Pre-K Physical Foundations &rarr; Grade 12 High School Causal Invariants)</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="preset-btn active" id="tierBtn_ALL" style="padding: 4px 10px; font-size: 11px;" onclick="setTierFilter('ALL')">All 1,000 PoUs (27 Domains)</button>
+          <button class="preset-btn" id="tierBtn_PreK-G3" style="padding: 4px 10px; font-size: 11px;" onclick="setTierFilter('PreK-G3')">Tier 1: Pre-K–G3 (50)</button>
+          <button class="preset-btn" id="tierBtn_G4-G8" style="padding: 4px 10px; font-size: 11px;" onclick="setTierFilter('G4-G8')">Tier 2: G4–G8 (250)</button>
+          <button class="preset-btn" id="tierBtn_G9-G12" style="padding: 4px 10px; font-size: 11px;" onclick="setTierFilter('G9-G12')">Tier 3: High School G9–G12 (700)</button>
+          <span id="scale300LatencyBadge" style="font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald);">1,000 Probes (bmm/einsum) + CA Eval: -- ms</span>
+        </div>
+      </div>
+      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">
+        All 1,000 Points of Understanding reside in a single contiguous <code>torch.bmm</code> / <code>einsum</code> Tensor-Core bank (<code>760.1 MB BF16</code>) evaluating in <strong>&lt; 2 ms</strong> on the RTX 5090. Hover over any of the 1,000 concept neurons below to inspect its Grade, Target Invariant, Counterfactual Break, and live Dimmer Switch reading:
+      </p>
+      <div id="neuronInspector" class="neuron-inspector">
+        <div><strong style="color: var(--accent-cyan);">Hover any PoU cell below</strong> to inspect its developmental invariant and live activation score.</div>
+        <div style="color: var(--text-muted);">Green (&ge;0.85) = Active Invariant | Amber (0.15–0.84) = Transitional | Dark Slate (&le;0.10) = Inactive</div>
+      </div>
+      <div id="matrix300Container" class="matrix-domains"></div>
+    </section>
+
+  </div>
+
+  <script>
+    let PRESETS = [];
+    let TAXONOMY_300 = [];
+    let LAST_SCORES_300 = new Array(1000).fill(0);
+    let CURRENT_TIER_FILTER = 'ALL';
+
+    function setTierFilter(tier) {
+      CURRENT_TIER_FILTER = tier;
+      ['ALL', 'PreK-G3', 'G4-G8', 'G9-G12'].forEach(t => {
+        const el = document.getElementById(`tierBtn_${t}`);
+        if (el) el.classList.toggle('active', t === tier);
+      });
+      render300Grid(LAST_SCORES_300);
+    }
+
+    const TUTORIAL_NOTES = [
+      "STAGE 1 (Unpooled Token Matrix H): Standard embeddings pool an entire sentence into 1 vector, losing who did what to whom ('stone broke pitcher' vs 'pitcher broke stone'). LUMEN taps EmbeddingGemma 2's unpooled last_hidden_state [L × 768] in strict BFloat16.",
+      "STAGE 2 (4-Query Cross-Attention Probes): Each PoU probe has 4 learnable 768D query vectors (q1 Initial Boundary, q2 Agent/Instrument Property, q3 Force/Action, q4 State Delta). All 4 slots must bind to valid syntactic anchors or the sigmoid gate outputs 0.00.",
+      "STAGE 3 (100-Landmark AMC Solver): Projects step embeddings onto 85 Transient (S_T) and 15 Absorbing (S_A) landmarks, solving N = (I - Q)^-1 and B = N*R analytically on GPU in <1ms. Verifies Shannon Entropy H <= 0.05.",
+      "STAGE 4 (Cellular Automata Lateral Inhibition): Before any text is generated, the PoU switches run a 5-tick CA resonance loop: s^{t+1} = clamp(s^t + W_CA s^t - lambda, 0, 1). If Rigid Containment (PoU_02) is 0.00, W_{2->1} = -1.0 clamps Mass Displacement (PoU_01) to 0.00!",
+      "STAGE 5 (Constrained Output Scribe): Gemma 4 26B A4B is called with <|think|> disabled and strictly bound to the settled [WHITE-BOX DIMMER BOARD]—eliminating fable over-generalization and causal hallucinations."
+    ];
+
+    function selectTutorialStep(idx) {
+      const cards = document.querySelectorAll('.step-card');
+      cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+      document.getElementById('trapExplanationBox').innerHTML = `<strong>Architecture Deep-Dive:</strong> ${TUTORIAL_NOTES[idx]}`;
+    }
+
+    async function initObservatory() {
+      const res = await fetch('/api/init');
+      const data = await res.json();
+
+      // Populate VRAM & Hardware header
+      const v = data.vram;
+      document.getElementById('gpuName').textContent = v.gpu_name || 'NVIDIA RTX 5090';
+      document.getElementById('vramStat').textContent = `${v.used_gb} / ${v.total_gb} GB (${v.free_gb} GB Free)`;
+      document.getElementById('embStat').textContent = `${v.embedder_provider.replace('ExecutionProvider', '')} ${v.embedder_precision}`;
+
+      PRESETS = data.presets || [];
+      TAXONOMY_300 = data.taxonomy_300 || [];
+
+      renderPresets();
+      render300Grid(LAST_SCORES_300);
+
+      if (PRESETS.length > 0) {
+        selectPreset(0);
+        await runEvaluation();
+      }
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetContainer');
+      container.innerHTML = '';
+      PRESETS.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn';
+        btn.id = `presetBtn_${idx}`;
+        btn.onclick = () => { selectPreset(idx); runEvaluation(); };
+        btn.innerHTML = `
+          <div class="p-title">${p.title}</div>
+          <div class="p-meta">${p.grade}</div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectPreset(idx) {
+      document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const p = PRESETS[idx];
+      document.getElementById('scenarioInput').value = p.scenario;
+      document.getElementById('activeCategoryBadge').textContent = p.category;
+      document.getElementById('trapExplanationBox').innerHTML = `<strong>Scenario Hypothesis:</strong> ${p.trap_explanation}`;
+      document.getElementById('chkBreakContainment').checked = (p.id === 'trap_shattered_jar');
+    }
+
+    async function runEvaluation() {
+      const btn = document.getElementById('btnEvaluate');
+      const scenario = document.getElementById('scenarioInput').value.trim();
+      if (!scenario) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Illuminating Probes &amp; Running A/B Arena...</span>';
+
+      try {
+        const payload = {
+          scenario: scenario,
+          run_ab_comparison: document.getElementById('chkCompareAB').checked,
+          broken_prereq_pou01: document.getElementById('chkBreakContainment').checked,
+        };
+
+        const res = await fetch('/api/evaluate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        updateDashboard(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>⚡ Illuminate &amp; Compare</span>';
+      }
+    }
+
+    function updateDashboard(data) {
+      const t = data.timings;
+      const p1000_ms = t.probes_1000_ms ?? t.probes_300_ms;
+      const ca1000_ms = t.ca_1000_ms ?? t.ca_300_ms;
+      const wb1000_ms = t.whitebox_1000_total_ms ?? t.whitebox_300_total_ms;
+      document.getElementById('wbLatencyPill').textContent = `${t.whitebox_6_total_ms} ms (6p) / ${p1000_ms} ms (1,000p bmm)`;
+      document.getElementById('lumenWbMs').textContent = `${t.whitebox_6_total_ms} ms`;
+      document.getElementById('lumenScribeMs').textContent = `${t.scribe_ms} ms`;
+      document.getElementById('stockGenMs').textContent = `${t.stock_ms} ms`;
+      document.getElementById('scale300LatencyBadge').textContent = `1,000 Probes (bmm/einsum): ${p1000_ms} ms + CA: ${ca1000_ms} ms = ${wb1000_ms} ms`;
+
+      // A/B Arena Responses
+      const ab = data.ab_arena;
+      document.getElementById('lumenResponseBox').textContent = ab.lumen_scribe ? ab.lumen_scribe.response : '';
+      document.getElementById('dimmerBoardPre').textContent = data.starter_6.dimmer_board;
+      document.getElementById('stockResponseBox').textContent = ab.stock_gemma4 ? ab.stock_gemma4.response : '(Side-by-side comparison disabled)';
+
+      if (ab.audit) {
+        document.getElementById('lumenVerdictBadge').textContent = ab.audit.lumen_verdict;
+        document.getElementById('stockVerdictBadge').textContent = ab.audit.stock_verdict;
+        document.getElementById('auditSummaryBox').innerHTML = `
+          <strong>${ab.audit.scenario_type}:</strong> ${ab.audit.summary}
+          <br/><span style="font-family: var(--font-mono); font-size: 11px; color: #34d399;">LUMEN Precondition Compliance: ${ab.audit.lumen_grounded_score}%</span>
+          &nbsp;|&nbsp;
+          <span style="font-family: var(--font-mono); font-size: 11px; color: #fbbf24;">Stock Baseline Score: ${ab.audit.stock_grounded_score}%</span>
+        `;
+      }
+
+      // Starter 6 Probes + CA Trajectory
+      const s6 = data.starter_6;
+      const caBadge = document.getElementById('caInhibitionBadge');
+      if (s6.lateral_inhibition_triggered) {
+        caBadge.textContent = '⚠️ LATERAL INHIBITION TRIGGERED (W_{2->1} = -1.0)';
+        caBadge.className = 'arena-badge';
+        caBadge.style.background = 'rgba(244, 63, 94, 0.2)';
+        caBadge.style.color = '#fb7185';
+        caBadge.style.border = '1px solid rgba(244, 63, 94, 0.5)';
+      } else {
+        caBadge.textContent = `CA Resonance Locked (Entropy = ${s6.system_entropy})`;
+        caBadge.className = 'arena-badge badge-green';
+        caBadge.style = '';
+      }
+
+      const pContainer = document.getElementById('starterProbesContainer');
+      pContainer.innerHTML = '';
+      s6.probes.forEach(p => {
+        const isAct = p.steady_score >= 0.90;
+        const isInh = p.inhibited;
+        const row = document.createElement('div');
+        row.className = `probe-row ${isAct ? 'active-probe' : ''} ${isInh ? 'inhibited-probe' : ''}`;
+        const color = isInh ? '#f43f5e' : (isAct ? '#10b981' : '#64748b');
+        const pct = Math.round(p.steady_score * 100);
+        const tickStr = p.ticks.map((v, idx) => `t${idx}:${v.toFixed(2)}`).join(' → ');
+
+        row.innerHTML = `
+          <div class="probe-top">
+            <div class="probe-name">
+              <span style="color: ${color};">●</span>
+              <span>${p.id}: ${p.label}</span>
+              <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">(${p.absorbing_landmark})</span>
+            </div>
+            <div class="probe-score" style="color: ${color};">
+              Raw: ${p.raw_score.toFixed(2)} &rarr; Locked: ${p.steady_score.toFixed(2)}
+              ${isInh ? ' [INHIBITED]' : (isAct ? ' [ACTIVE]' : ' [INACTIVE]')}
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%; background: ${color};"></div>
+          </div>
+          <div class="probe-meta">
+            <span>5-Tick CA Trajectory: ${tickStr}</span>
+            <span>${isAct ? p.invariant : 'Break: ' + p.break_description}</span>
+          </div>
+        `;
+        pContainer.appendChild(row);
+      });
+
+      // 4-Query Token Attention Heatmap
+      const tt = data.token_trace;
+      document.getElementById('attnProbeLabel').textContent = `Primary Probe: ${tt.primary_pou_id} (${tt.primary_pou_label})`;
+      const attnContainer = document.getElementById('tokenAttentionContainer');
+      attnContainer.innerHTML = '';
+      const slotColors = ['6, 182, 212', '16, 185, 129', '245, 158, 11', '139, 92, 246'];
+
+      tt.query_slots.forEach((slotObj, sIdx) => {
+        const block = document.createElement('div');
+        block.className = 'slot-block';
+        const rgb = slotColors[sIdx % slotColors.length];
+        let chipsHtml = '';
+        tt.tokens.forEach((tok, tIdx) => {
+          const w = slotObj.weights[tIdx] || 0;
+          const alpha = Math.max(0.06, Math.min(0.88, w * 0.85));
+          const textColor = w > 0.55 ? '#ffffff' : '#cbd5e1';
+          chipsHtml += `<span class="tok-chip" style="background: rgba(${rgb}, ${alpha}); color: ${textColor};" title="Attention weight: ${w}">${tok}</span>`;
+        });
+        block.innerHTML = `
+          <div class="slot-label">${slotObj.slot}</div>
+          <div class="token-wrap">${chipsHtml}</div>
+        `;
+        attnContainer.appendChild(block);
+      });
+
+      // 100-Landmark AMC Sinks
+      const amc = data.amc_trace;
+      document.getElementById('amcEntropyBadge').textContent = `H = ${amc.entropy_bits} bits (${amc.tripwire_locked ? 'LOCKED <= 0.05' : 'HIGH ENTROPY'})`;
+      const amcContainer = document.getElementById('amcSinksContainer');
+      amcContainer.innerHTML = '';
+      amc.absorbing_distribution.slice(0, 4).forEach(sink => {
+        const pct = Math.round(sink.probability * 100);
+        const isDom = sink.probability >= 0.5;
+        const col = isDom ? '#06b6d4' : '#475569';
+        const div = document.createElement('div');
+        div.className = 'probe-row';
+        div.innerHTML = `
+          <div class="probe-top">
+            <div class="probe-name"><span style="color:${col};">◆</span> ${sink.sink_id} <span style="font-size:11px; color:var(--text-muted);">(${sink.cluster})</span></div>
+            <div class="probe-score" style="color:${col};">B_ik = ${(sink.probability * 100).toFixed(2)}%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+          <div class="probe-meta"><span>${sink.description}</span></div>
+        `;
+        amcContainer.appendChild(div);
+      });
+
+      // Update 300-PoU Matrix
+      LAST_SCORES_300 = data.scale_300.scores;
+      render300Grid(LAST_SCORES_300);
+    }
+
+    function render300Grid(scores) {
+      const container = document.getElementById('matrix300Container');
+      container.innerHTML = '';
+      if (!TAXONOMY_300.length) return;
+
+      // Group by domain_id (filtered by CURRENT_TIER_FILTER)
+      const groups = {};
+      TAXONOMY_300.forEach(spec => {
+        if (CURRENT_TIER_FILTER !== 'ALL' && spec.grade_band !== CURRENT_TIER_FILTER) {
+          return;
+        }
+        if (!groups[spec.domain_id]) {
+          groups[spec.domain_id] = {
+            id: spec.domain_id,
+            label: spec.domain_label,
+            band: spec.grade_band,
+            items: []
+          };
+        }
+        groups[spec.domain_id].items.push(spec);
+      });
+
+      Object.values(groups).forEach(grp => {
+        const box = document.createElement('div');
+        box.className = 'domain-box';
+        const activeCount = grp.items.filter(it => (scores[it.index] || 0) >= 0.85).length;
+
+        let cellsHtml = '';
+        grp.items.forEach(it => {
+          const val = scores[it.index] || 0;
+          let bg = '#090f1d';
+          let border = '#1e293b';
+          if (val >= 0.85) {
+            bg = '#10b981';
+            border = '#34d399';
+          } else if (val >= 0.25) {
+            bg = '#f59e0b';
+            border = '#fbbf24';
+          }
+          cellsHtml += `<div class="neuron-cell" style="background:${bg}; border-color:${border};" onmouseenter="inspectNeuron(${it.index})"></div>`;
+        });
+
+        box.innerHTML = `
+          <div class="domain-box-title">
+            <span>${grp.label}</span>
+            <span style="color: ${activeCount > 0 ? '#10b981' : '#64748b'}; font-family: var(--font-mono);">${activeCount}/${grp.items.length}</span>
+          </div>
+          <div class="domain-box-sub">${grp.band} • ${grp.id}</div>
+          <div class="neuron-cells">${cellsHtml}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function inspectNeuron(idx) {
+      const sp = TAXONOMY_300[idx];
+      if (!sp) return;
+      const val = (LAST_SCORES_300[idx] || 0).toFixed(3);
+      const statusColor = val >= 0.85 ? '#10b981' : (val >= 0.25 ? '#f59e0b' : '#94a3b8');
+      document.getElementById('neuronInspector').innerHTML = `
+        <div>
+          <strong style="color: var(--accent-cyan);">${sp.concept_name}</strong>
+          <span style="color: var(--text-muted);"> (Grade ${sp.grade_level} • ${sp.domain_label} • Sink: ${sp.absorbing_sink})</span>
+          <br/>
+          <span style="color: #e2e8f0;">Invariant: ${sp.target_invariant}</span>
+          <br/>
+          <span style="color: #fda4af;">Counterfactual Break: ${sp.counterfactual_break}</span>
+        </div>
+        <div style="font-size: 16px; font-weight: 800; color: ${statusColor};">
+          Switch Reading: ${val}
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', initObservatory);
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumen"
+version = "0.2.0"
+description = "Project LUMEN: Deterministic Invariant Reasoning Engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "numpy",
+    "pyyaml",
+    "safetensors>=0.4.0",
+    "pillow>=10.0.0",
+    "tokenizers>=0.20.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "onnxruntime-gpu>=1.20.0",
+    "duckdb>=1.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
+    "pydantic>=2.7",
+]
+dev = [
+    "pytest>=8.0.0",
+    "onnxruntime-gpu>=1.20.0",
+    "duckdb>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.35-cu132/llama_cpp_python-0.3.35-py3-none-win_amd64.whl ; sys_platform == 'win32'",
+    "onnxruntime-gpu>=1.20.0",
+    "duckdb>=1.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
+    "pydantic>=2.7",
+    "pytest>=8.0.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

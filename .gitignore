@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+*.gguf
+*.onnx
+*.onnx_data
+
+# Virtual environments & local caches
+cartridges
+benchmarks/
+.venv
+jevbench
+decision-index
+.pytest_cache
+embeddinggemma-2-repo
+models/
+
+# User D&D tabletop saved games
+saves/

@@ -1,0 +1,103 @@
+"""Domain Evaluator for {{DISPLAY_NAME}} Cartridge (`{{CARTRIDGE_ID}}`).
+
+Evaluates domain invariants, triggers 5-tick CA lateral inhibition, and
+produces deterministic option scoring for LUMEN System 1.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+
+def _norm_text(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()).strip()
+
+
+def evaluate_{{CARTRIDGE_ID}}_cartridge(
+    raw_state: Any,
+    state_str: str,
+    instructions: str,
+    options: dict[str, str],
+) -> dict[str, Any]:
+    """Execute domain invariant checks for {{DISPLAY_NAME}}."""
+    keywords = [
+        # Fill in domain keywords
+    ]
+    combined_low = f"{state_str} {instructions}".lower()
+    
+    # 1. Trigger verification
+    is_domain = any(kw in combined_low for kw in keywords)
+    if isinstance(raw_state, dict):
+        # Optional: check if raw_state has domain-specific dictionary keys
+        pass
+
+    if not is_domain:
+        return {
+            "cartridge_id": "{{CARTRIDGE_ID}}",
+            "matched": False,
+            "bonus_map": {},
+            "penalty_map": {},
+            "v_ca_map": {},
+            "reason_map": {},
+            "pou_activations": {},
+        }
+
+    # 2. Compute Points of Understanding (PoU) activations [0.0, 1.0]
+    pou_activations: dict[str, float] = {
+        "P1_{{POU_1_NAME}}": 0.0,
+        "P2_{{POU_2_NAME}}": 1.0,
+        "P3_{{POU_3_NAME}}": 0.0,
+        "P4_{{POU_4_NAME}}": 1.0,
+    }
+
+    # Extract sensory clues from state
+    # e.g.:
+    # if "interlock" in combined_low:
+    #     pou_activations["P1_{{POU_1_NAME}}"] = 1.0
+
+    # 3. Apply CA Lateral Inhibition & Vetoes across options
+    bonus_map: dict[str, float] = {}
+    penalty_map: dict[str, float] = {}
+    v_ca_map: dict[str, float] = {}
+    reason_map: dict[str, str] = {}
+
+    for opt_key, opt_text in options.items():
+        norm_opt = _norm_text(opt_text)
+        
+        # Check for vetoed actions
+        is_vetoed = False
+        # if pou_activations["P1_{{POU_1_NAME}}"] >= 0.50 and "start" in norm_opt:
+        #     is_vetoed = True
+
+        if is_vetoed:
+            v_ca_map[opt_key] = 1.0   # Vetoed
+            penalty_map[opt_key] = 5.0
+            bonus_map[opt_key] = 0.0
+            reason_map[opt_key] = f"[Cartridge:{{CARTRIDGE_ID}}] Vetoed by P1_{{POU_1_NAME}}"
+        else:
+            v_ca_map[opt_key] = 0.0   # Valid
+            # Assign bonus to valid candidate or promote safe fallback
+            bonus_map[opt_key] = 1.0
+            reason_map[opt_key] = f"[Cartridge:{{CARTRIDGE_ID}}] Verified valid option"
+
+    # Select best option
+    best_opt = max(options.keys(), key=lambda k: bonus_map.get(k, 0.0) - penalty_map.get(k, 0.0))
+    if bonus_map.get(best_opt, 0.0) > 0:
+        bonus_map[best_opt] += 2.5  # Solidify winner
+
+    return {
+        "cartridge_id": "{{CARTRIDGE_ID}}",
+        "display_name": "{{DISPLAY_NAME}}",
+        "matched": True,
+        "pou_activations": pou_activations,
+        "v_ca_map": v_ca_map,
+        "bonus_map": bonus_map,
+        "penalty_map": penalty_map,
+        "reason_map": reason_map,
+        "decision": best_opt,
+    }
+
+
+# Standard alias for dynamic cartridge loader
+evaluate_cartridge = evaluate_{{CARTRIDGE_ID}}_cartridge

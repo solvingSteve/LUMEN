@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Hero &amp; Party — LUMEN D&amp;D 5e</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], tech: ['"Chakra Petch"', 'sans-serif'], mono: ['"Fira Code"', 'monospace'] },
+          colors: { deck: { 950: '#070b14', 900: '#0d1424', 850: '#131c31', 800: '#192540' } },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/dnd/shared/dnd-theme.css" />
+  <script defer src="/dnd/shared/dnd-client.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-deck-950 text-slate-100 font-sans">
+  <header class="border-b border-slate-800 bg-deck-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-tech font-bold text-lg text-amber-300">Guided Hero &amp; Squad Builder</h1>
+        <p class="text-[11px] font-mono text-slate-400">Step-by-step SRD 5.2.1 creation — every option is validated automatically</p>
+      </div>
+      <nav aria-label="Wizard navigation" class="flex items-center gap-2 text-xs font-mono">
+        <a href="/dnd" class="px-3 py-1.5 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-slate-200">← Back to Hub</a>
+        <a href="/dnd/dm-settings.html" class="px-3 py-1.5 rounded-lg bg-deck-850 hover:bg-deck-800 border border-slate-700 text-purple-300">DM Studio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Step Progress & Next-Step Coach Bar -->
+    <nav aria-label="Creation steps" class="dnd-card p-3.5 space-y-2 text-xs font-mono">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="stepPills" class="flex flex-wrap gap-1.5">
+          <button type="button" data-step="1" class="step-pill px-2.5 py-1 rounded-lg border">1. Hero &amp; Class</button>
+          <button type="button" data-step="2" class="step-pill px-2.5 py-1 rounded-lg border">2. Origin</button>
+          <button type="button" data-step="3" class="step-pill px-2.5 py-1 rounded-lg border">3. Ability Dice</button>
+          <button type="button" data-step="4" class="step-pill px-2.5 py-1 rounded-lg border">4. Spells &amp; Gear</button>
+          <button type="button" data-step="5" class="step-pill px-2.5 py-1 rounded-lg border">5. World &amp; Squad</button>
+        </div>
+        <span id="heroPreviewSummary" class="text-[11px] text-cyan-300">Fighter • Level 1</span>
+      </div>
+      <div id="wizardCoachLine" class="rounded-lg next-step-banner px-3 py-1.5 text-[11px] font-sans text-amber-100">
+        👉 Next Step: Name your hero, pick a class below, then click <strong>Next Step →</strong> at the bottom.
+      </div>
+    </nav>
+
+    <form id="wizardForm" novalidate class="space-y-6">
+      <!-- STEP 1: HERO NAME, LEVEL & CLASS -->
+      <section id="wizardStep1" class="wizard-panel dnd-card p-6 space-y-5">
+        <div class="space-y-1">
+          <h2 class="font-tech font-bold text-xl text-white">Step 1 — Who Is Your Adventurer?</h2>
+          <p class="text-xs text-slate-400">Pick a hero name, starting level, and an archetype. No D&amp;D knowledge needed — read the plain-English summary on each card.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          <div class="md:col-span-2 field-group">
+            <label for="ccHeroName" class="block font-mono text-xs text-slate-200 font-semibold mb-1">Hero Name</label>
+            <span id="ccHeroNameHint" class="field-hint">Use 2–40 characters (your character's story name).</span>
+            <input
+              id="ccHeroName"
+              type="text"
+              required
+              minlength="2"
+              maxlength="40"
+              value="Aria Vance"
+              aria-describedby="ccHeroNameHint"
+              data-error="ccHeroNameError"
+              class="w-full bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+            />
+            <div id="ccHeroNameError" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Please enter a hero name between 2 and 40 characters.
+            </div>
+          </div>
+
+          <div>
+            <label for="ccLevel" class="block font-mono text-xs text-slate-200 font-semibold mb-1">Starting Level (1–20)</label>
+            <span class="field-hint">Level 1 is best for beginners; Level 5 unlocks iconic spells like Fireball.</span>
+            <div class="flex items-center gap-2">
+              <input id="ccLevel" type="number" min="1" max="20" value="1" class="w-20 bg-deck-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-cyan-300" />
+              <button type="button" data-lvl="1" class="quick-lvl-btn px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono">Lvl 1</button>
+              <button type="button" data-lvl="3" class="quick-lvl-btn px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono">Lvl 3</button>
+              <button type="button" data-lvl="5" class="quick-lvl-btn px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono">Lvl 5</button>
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="space-y-2">
+          <legend class="font-mono text-xs text-amber-300 font-semibold">Choose Your Class (12 SRD 5.2.1 Classes)</legend>
+          <div id="classCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 2: ORIGIN & BACKGROUND -->
+      <section id="wizardStep2" hidden class="wizard-panel dnd-card p-6 space-y-6">
+        <div class="space-y-1">
+          <h2 class="font-tech font-bold text-xl text-white">Step 2 — Heritage &amp; Past Life</h2>
+          <p class="text-xs text-slate-400">Your Species sets physical traits (speed, night vision); your Background adds training and +2/+1 ability bonuses.</p>
+        </div>
+
+        <fieldset class="space-y-2">
+          <legend class="font-mono text-xs text-amber-300 font-semibold">Species (9 SRD Origins)</legend>
+          <div id="speciesCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </fieldset>
+
+        <fieldset class="space-y-2">
+          <legend class="font-mono text-xs text-cyan-300 font-semibold">Background (Adds Skill Training &amp; Origin Feat)</legend>
+          <div id="backgroundCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 3: ABILITY DICE -->
+      <section id="wizardStep3" hidden class="wizard-panel dnd-card p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-tech font-bold text-xl text-white">Step 3 — Ability Scores &amp; Dice</h2>
+            <p class="text-xs text-slate-400">Play fair SRD rules: use your Class Recommended Stats or roll 4d6 and drop the lowest die for each stat.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-xs">
+            <button id="ccUseRecommendedBtn" type="button" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">✨ Use Recommended Stats</button>
+            <button id="ccRoll4d6Btn" type="button" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold">🎲 Roll 4d6 Drop Lowest</button>
+          </div>
+        </div>
+
+        <div id="abilityGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="abilitySummaryBar" class="rounded-xl bg-deck-950 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs font-mono"></div>
+      </section>
+
+      <!-- STEP 4: CLASS-FILTERED SPELLS & GEAR -->
+      <section id="wizardStep4" hidden class="wizard-panel dnd-card p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-tech font-bold text-xl text-white">Step 4 — Legal Spells &amp; Starting Loadout</h2>
+            <p id="step4Subtitle" class="text-xs text-slate-400">Filtered strictly to spells legal for your Class and Level in SRD 5.2.1.</p>
+          </div>
+          <button id="ccPickStarterSpellsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-200 font-mono text-xs">
+            ✨ Auto-Pick Legal Starter Spells
+          </button>
+        </div>
+
+        <div id="spellFilterPanel" class="space-y-4"></div>
+
+        <div class="rounded-xl bg-deck-950 border border-slate-800 p-4 space-y-3">
+          <div class="font-mono text-xs font-semibold text-amber-300">Starting Weapons &amp; Armor</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="ccPrimaryWeapon" class="block font-mono text-slate-400 mb-1">Primary Weapon</label>
+              <select id="ccPrimaryWeapon" class="w-full bg-deck-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+            </div>
+            <div>
+              <label for="ccSecondaryWeapon" class="block font-mono text-slate-400 mb-1">Backup Weapon</label>
+              <select id="ccSecondaryWeapon" class="w-full bg-deck-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+            </div>
+            <div>
+              <label for="ccArmorSelect" class="block font-mono text-slate-400 mb-1">Equipped Armor</label>
+              <select id="ccArmorSelect" class="w-full bg-deck-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100"></select>
+            </div>
+          </div>
+          <label class="brand-check inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer pt-1">
+            <input id="ccShieldChk" type="checkbox" />
+            <span>Equip Shield (+2 AC; uses one hand)</span>
+          </label>
+          <div id="gearProfWarning" hidden class="rounded-lg bg-amber-950/50 border border-amber-500/45 px-3 py-2 text-xs text-amber-200"></div>
+        </div>
+      </section>
+
+      <!-- STEP 5: WORLD & AI PARTNER / SQUAD -->
+      <section id="wizardStep5" hidden class="wizard-panel dnd-card p-6 space-y-6">
+        <div class="space-y-1">
+          <h2 class="font-tech font-bold text-xl text-white">Step 5 — Choose Your World &amp; Companions</h2>
+          <p class="text-xs text-slate-400">Explore completely alone, bring one AI partner, or lead a full 4-hero tactical squad generated at your level.</p>
+        </div>
+
+        <fieldset class="space-y-2">
+          <legend class="font-mono text-xs text-amber-300 font-semibold">Starting World</legend>
+          <div id="worldCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </fieldset>
+
+        <fieldset class="space-y-2">
+          <legend class="font-mono text-xs text-cyan-300 font-semibold">Adventure Companions (AI Bots Generated On the Fly)</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="choice-card">
+              <input type="radio" name="ccSquadMode" value="solo" class="mr-2" />
+              <strong class="font-tech text-sm text-white">Solo Hero</strong>
+              <p class="text-xs text-slate-400 mt-1">Pure one-on-one mystery — just you and the world.</p>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="ccSquadMode" value="partner" checked class="mr-2" />
+              <strong class="font-tech text-sm text-amber-300">1 AI Partner</strong>
+              <p class="text-xs text-slate-400 mt-1">Complementary ally who backs you up in combat and shares clues.</p>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="ccSquadMode" value="squad" class="mr-2" />
+              <strong class="font-tech text-sm text-cyan-300">Full 3-Bot Squad</strong>
+              <p class="text-xs text-slate-400 mt-1">Balanced Tank, Healer &amp; Scout team for classic D&amp;D delves.</p>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="rounded-xl bg-deck-950 border border-slate-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-emerald-300">Generated Companion Roster (SRD 5.2.1 Verified)</span>
+            <button id="ccRerollCompanionsBtn" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-mono text-slate-200">🎲 Reroll Partners</button>
+          </div>
+          <div id="companionsPreviewBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Footer Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="prevStepBtn" type="button" class="px-4 py-2.5 rounded-xl bg-deck-900 hover:bg-deck-850 border border-slate-700 text-xs font-mono text-slate-200">← Previous Step</button>
+        <div class="flex gap-2">
+          <button id="nextStepBtn" type="button" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-tech font-bold uppercase tracking-wider text-sm">Next Step →</button>
+          <button id="beginAdventureBtn" type="submit" hidden class="px-7 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold uppercase tracking-wider text-sm shadow-lg shadow-emerald-600/25">✨ Begin Adventure</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const D = window.LumenDnD;
+      D.initAccessibleValidation(D.$('wizardForm'));
+
+      const AB_LABELS = {
+        STR: 'Strength (Melee, Athletics)',
+        DEX: 'Dexterity (AC, Stealth, Bows)',
+        CON: 'Constitution (Max HP, Focus)',
+        INT: 'Intelligence (Arcana, Investigation)',
+        WIS: 'Wisdom (Perception, Cleric Spells)',
+        CHA: 'Charisma (Persuasion, Warlock/Bard)',
+      };
+      const AB_KEYS = Object.keys(AB_LABELS);
+
+      let catalog = null;
+      let currentStep = 1;
+      let selectedClass = 'Fighter';
+      let selectedSpecies = 'Human';
+      let selectedBackground = 'Soldier';
+      let selectedWorld = 'myst_sunken_orrery';
+      let squadMode = 'partner';
+      let baseScores = { STR: 15, DEX: 14, CON: 13, INT: 8, WIS: 10, CHA: 12 };
+      let rollDetails = {};
+      let filteredSpells = null;
+      let chosenSpells = new Set();
+      let spellFilterText = '';
+      let spellFilterLevel = 'all';
+      let companionsCache = [];
+      let companionSeed = 1;
+
+      const STEP_COACH = {
+        1: '👉 Step 1: Enter a Hero Name, choose Level & Class, then click "Next Step →".',
+        2: '👉 Step 2: Pick a Species and Background (your Background gives +2/+1 ability boosts and skills), then click "Next Step →".',
+        3: '👉 Step 3: Click "✨ Use Recommended Stats" or "🎲 Roll 4d6 Drop Lowest" (best rolls auto-assign to your class stats!), then click "Next Step →".',
+        4: '👉 Step 4: Browse or search spells legal for your Class & Level, check your gear proficiency, then click "Next Step →".',
+        5: '👉 Step 5: Pick an Adventure World and whether to bring AI Companions, then click "✨ Begin Adventure"!',
+      };
+
+      const cleanPlain = (s) => String(s || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/_([^_]+)_/g, '$1').replace(/\s+/g, ' ').trim();
+
+      function highlightQuickLevel() {
+        const curLvl = String(Number(D.$('ccLevel').value) || 1);
+        for (const b of document.querySelectorAll('.quick-lvl-btn')) {
+          b.className = b.dataset.lvl === curLvl
+            ? 'quick-lvl-btn px-2 py-1.5 rounded border border-amber-400 bg-amber-500/20 text-amber-200 text-[11px] font-mono font-bold'
+            : 'quick-lvl-btn px-2 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300';
+        }
+      }
+
+      function getCurrentHeroDraft() {
+        const bg = catalog.backgrounds.find((b) => b.name === selectedBackground);
+        const ab = { ...baseScores };
+        if (bg?.abilities?.length >= 2) {
+          ab[bg.abilities[0]] = Math.min(20, (ab[bg.abilities[0]] || 10) + 2);
+          ab[bg.abilities[1]] = Math.min(20, (ab[bg.abilities[1]] || 10) + 1);
+        }
+        return {
+          name: D.$('ccHeroName').value.trim() || 'Aria Vance',
+          className: selectedClass,
+          level: Math.max(1, Math.min(20, Number(D.$('ccLevel').value) || 1)),
+          species: selectedSpecies,
+          background: selectedBackground,
+          abilities: ab,
+          weapons: [D.$('ccPrimaryWeapon').value, D.$('ccSecondaryWeapon').value].filter(Boolean),
+          armorName: D.$('ccArmorSelect').value || '',
+          hasShield: D.$('ccShieldChk').checked,
+          spells: Array.from(chosenSpells),
+        };
+      }
+
+      function goToStep(step) {
+        currentStep = Math.max(1, Math.min(5, step));
+        for (let i = 1; i <= 5; i++) {
+          D.$(`wizardStep${i}`).hidden = i !== currentStep;
+        }
+        for (const btn of D.$('stepPills').querySelectorAll('.step-pill')) {
+          const s = Number(btn.dataset.step);
+          btn.className = s === currentStep
+            ? 'step-pill px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-500/20 text-amber-200 font-bold'
+            : s < currentStep
+              ? 'step-pill px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+              : 'step-pill px-2.5 py-1 rounded-lg border border-slate-700 bg-deck-950 text-slate-400';
+        }
+        D.$('prevStepBtn').disabled = currentStep === 1;
+        D.$('nextStepBtn').hidden = currentStep === 5;
+        D.$('beginAdventureBtn').hidden = currentStep !== 5;
+        D.$('heroPreviewSummary').textContent = `${selectedClass} • Level ${D.$('ccLevel').value || 1} • ${selectedSpecies}`;
+        D.$('wizardCoachLine').textContent = STEP_COACH[currentStep] || '';
+
+        if (currentStep === 4) {
+          spellFilterText = '';
+          spellFilterLevel = 'all';
+          refreshFilteredSpells();
+          updateGearProficiencyWarning();
+        }
+        if (currentStep === 5) refreshCompanionsPreview();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateGearProficiencyWarning() {
+        const cls = catalog.classes.find((c) => c.name === selectedClass);
+        const box = D.$('gearProfWarning');
+        if (!cls || !box) return;
+        const trained = new Set((cls.armor_training || []).map((t) => String(t).toLowerCase()));
+        const armorName = D.$('ccArmorSelect').value;
+        const hasShield = D.$('ccShieldChk').checked;
+        const notes = [];
+        if (armorName) {
+          const armor = catalog.armors.find((a) => a.name === armorName);
+          if (armor && !trained.has(String(armor.category || '').toLowerCase())) {
+            notes.push(`${selectedClass} is not trained in ${armor.category} Armor (${armor.name})`);
+          }
+        }
+        if (hasShield && !trained.has('shield')) {
+          notes.push(`${selectedClass} is not trained with Shields`);
+        }
+        if (notes.length) {
+          box.textContent = `⚠ Proficiency Warning: ${notes.join(' and ')}. Under SRD 5.2.1, wearing untrained armor gives Disadvantage on STR/DEX rolls and blocks Spellcasting.`;
+          box.hidden = false;
+        } else {
+          box.hidden = true;
+        }
+      }
+
+      function applyClassDefaults(clsName) {
+        selectedClass = clsName;
+        const cls = catalog.classes.find((c) => c.name === clsName);
+        const guide = catalog.class_guide.find((g) => g.name === clsName);
+        if (cls?.standard_array) {
+          baseScores = { ...cls.standard_array };
+          rollDetails = {};
+        }
+        if (guide) {
+          D.$('ccPrimaryWeapon').value = guide.starter_weapons[0] || D.$('ccPrimaryWeapon').options[0]?.value || 'Longsword';
+          D.$('ccSecondaryWeapon').value = guide.starter_weapons[1] || '';
+          D.$('ccArmorSelect').value = guide.starter_armor || '';
+          D.$('ccShieldChk').checked = Boolean(guide.starter_shield);
+        }
+        chosenSpells = new Set();
+        renderAbilities();
+        D.$('heroPreviewSummary').textContent = `${selectedClass} • Level ${D.$('ccLevel').value || 1} • ${selectedSpecies}`;
+      }
+
+      function renderAbilities(animateRoll = false) {
+        const bg = catalog.backgrounds.find((b) => b.name === selectedBackground);
+        const grid = D.$('abilityGrid');
+        grid.innerHTML = AB_KEYS.map((ab) => {
+          const bonus = bg?.abilities?.[0] === ab ? 2 : (bg?.abilities?.[1] === ab ? 1 : 0);
+          const total = Math.min(20, (Number(baseScores[ab]) || 10) + bonus);
+          const mod = D.modOf(total);
+          const rInfo = rollDetails[ab];
+          const diceLine = rInfo
+            ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${rInfo.dice.map((d, idx) => `<span class="dice-cube ${idx === rInfo.dropIdx ? 'is-dropped' : ''} ${animateRoll ? 'dice-tumble' : ''}" title="${idx === rInfo.dropIdx ? 'Lowest die dropped' : 'Kept die'}">${d}</span>`).join('')}<span class="text-[11px] font-mono text-amber-300 ml-1">= ${rInfo.total}</span></div>`
+            : '<div class="text-[11px] font-mono text-slate-400 pt-1">Standard Array (SRD Balanced)</div>';
+          const swapOpts = AB_KEYS.map((k) => `<option value="${k}" ${k === ab ? 'selected' : ''}>Swap with ${k}</option>`).join('');
+          return `
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-3.5 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-tech font-bold text-base text-amber-300">${ab}</span>
+                  <div class="text-[11px] text-slate-400">${D.esc(AB_LABELS[ab].split('(')[1].replace(')', ''))}</div>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono text-lg font-bold text-cyan-300 leading-none">${total} <span class="text-xs text-slate-200">(${D.fmtMod(mod)})</span></div>
+                  <div class="text-[10px] font-mono ${bonus ? 'text-emerald-300' : 'text-slate-500'}">Base ${baseScores[ab]}${bonus ? ` + ${bonus} BG` : ''}</div>
+                </div>
+              </div>
+              ${diceLine}
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] font-mono">
+                <select data-swap-from="${ab}" aria-label="Swap ${ab} score with another ability" class="ab-swap-select bg-deck-900 border border-slate-700 rounded px-2 py-1 text-slate-200">
+                  ${swapOpts}
+                </select>
+                <input id="abInput_${ab}" data-ab="${ab}" type="number" min="3" max="18" value="${baseScores[ab]}" aria-label="Base ${ab} score" class="ab-num-input w-14 bg-deck-900 border border-slate-700 rounded px-2 py-1 text-white text-center" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        for (const inp of grid.querySelectorAll('.ab-num-input')) {
+          inp.addEventListener('change', () => {
+            baseScores[inp.dataset.ab] = Math.max(3, Math.min(18, Number(inp.value) || 10));
+            renderAbilities(false);
+          });
+        }
+        for (const sel of grid.querySelectorAll('.ab-swap-select')) {
+          sel.addEventListener('change', () => {
+            const fromAb = sel.dataset.swapFrom;
+            const toAb = sel.value;
+            if (!toAb || fromAb === toAb) return;
+            const tmpVal = baseScores[fromAb];
+            baseScores[fromAb] = baseScores[toAb];
+            baseScores[toAb] = tmpVal;
+            const tmpRoll = rollDetails[fromAb];
+            rollDetails[fromAb] = rollDetails[toAb];
+            rollDetails[toAb] = tmpRoll;
+            renderAbilities(false);
+          });
+        }
+
+        const cls = catalog.classes.find((c) => c.name === selectedClass) || catalog.classes[4];
+        const lvl = Math.max(1, Math.min(20, Number(D.$('ccLevel').value) || 1));
+        const conBonus = bg?.abilities?.[0] === 'CON' ? 2 : (bg?.abilities?.[1] === 'CON' ? 1 : 0);
+        const conTotal = Math.min(20, (baseScores.CON || 10) + conBonus);
+        const hd = Number(cls.hit_die || 8);
+        const hp = Math.max(1, hd + D.modOf(conTotal)) + (lvl - 1) * Math.max(1, (Math.floor(hd / 2) + 1) + D.modOf(conTotal));
+        D.$('abilitySummaryBar').innerHTML = `
+          <span>Class Hit Die: <strong class="text-amber-300">d${hd}</strong></span>
+          <span>Estimated Max HP (Lvl ${lvl}): <strong class="text-emerald-300">${hp} HP</strong></span>
+          <span>Proficiency Bonus: <strong class="text-cyan-300">+${D.pbOf(lvl)}</strong></span>
+          <span>Background Bonus: <strong class="text-purple-300">${D.esc((bg?.abilities || []).slice(0, 2).join(' +2 / '))} +1</strong></span>
+        `;
+      }
+
+      function renderFilteredSpellUi() {
+        const box = D.$('spellFilterPanel');
+        if (!filteredSpells || filteredSpells.caster_type === 'none') return;
+
+        const cantripSet = new Set(filteredSpells.cantrips.map((s) => s.name));
+        const pickedCantrips = Array.from(chosenSpells).filter((s) => cantripSet.has(s)).length;
+        const pickedLeveled = chosenSpells.size - pickedCantrips;
+
+        const qLow = spellFilterText.trim().toLowerCase();
+        const matchesFilter = (sp) => {
+          if (spellFilterLevel !== 'all' && String(sp.level) !== String(spellFilterLevel)) return false;
+          if (!qLow) return true;
+          return `${sp.name} ${sp.school} ${sp.summary}`.toLowerCase().includes(qLow);
+        };
+
+        const cantripsVis = filteredSpells.cantrips.filter(matchesFilter);
+        const leveledVis = filteredSpells.leveled_spells.filter(matchesFilter);
+        const maxLvl = filteredSpells.max_spell_level || 1;
+        const levelChips = ['all', '0', ...Array.from({ length: maxLvl }, (_, idx) => String(idx + 1))];
+
+        const renderSpellGroup = (title, list) => `
+          <div class="space-y-2">
+            <h3 class="font-mono text-xs font-semibold text-cyan-300">${D.esc(title)} (${list.length} shown)</h3>
+            <div class="max-h-[250px] overflow-y-auto rounded-xl border border-slate-800/90 bg-deck-950/60 p-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 items-start">
+                ${list.length ? list.map((sp) => {
+                  const chk = chosenSpells.has(sp.name) ? 'checked' : '';
+                  return `
+                    <label class="choice-card text-xs">
+                      <input type="checkbox" value="${D.esc(sp.name)}" ${chk} class="spell-pick-chk mr-2 align-middle" />
+                      <strong class="font-tech text-sm text-white">${D.esc(sp.name)}</strong>
+                      <span class="ml-1 text-[10px] font-mono text-amber-300">${sp.level === 0 ? 'Cantrip' : `Lvl ${sp.level}`} • ${D.esc(sp.school)}</span>
+                      <div class="text-[10px] font-mono text-slate-400 mt-1">${D.esc(sp.casting_time)} • ${D.esc(sp.range)} • ${D.esc(sp.components)}</div>
+                      <p class="text-[11px] text-slate-300 mt-1 line-clamp-2">${D.esc(cleanPlain(sp.summary))}</p>
+                    </label>
+                  `;
+                }).join('') : '<div class="sm:col-span-3 text-slate-400 font-mono text-xs py-4 text-center">No spells match your filter.</div>'}
+              </div>
+            </div>
+          </div>
+        `;
+
+        box.innerHTML = `
+          <div class="rounded-xl bg-deck-950 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="ccSpellSearchInput" type="search" value="${D.esc(spellFilterText)}" placeholder="Filter spells by name or effect (e.g., Fireball, Shield)..." class="w-56 sm:w-64 bg-deck-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <div class="flex flex-wrap gap-1">
+                ${levelChips.map((lv) => `
+                  <button type="button" data-sp-lvl="${lv}" class="sp-lvl-chip px-2 py-1 rounded font-mono text-[11px] border ${
+                    String(spellFilterLevel) === lv
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-bold'
+                      : 'border-slate-700 bg-deck-900 text-slate-300 hover:border-slate-500'
+                  }">${lv === 'all' ? 'All' : lv === '0' ? 'Cantrips' : `Lvl ${lv}`}</button>
+                `).join('')}
+              </div>
+            </div>
+            <span class="font-mono text-[11px] text-emerald-300">
+              Selected: <strong>${pickedCantrips}/${filteredSpells.recommended_cantrips}</strong> Cantrips • <strong>${pickedLeveled}/${filteredSpells.recommended_prepared}</strong> Spells
+            </span>
+          </div>
+          ${(spellFilterLevel === 'all' || spellFilterLevel === '0') && filteredSpells.cantrips.length ? renderSpellGroup('Cantrips (Level 0 — Unlimited Casts)', cantripsVis) : ''}
+          ${(spellFilterLevel === 'all' || spellFilterLevel !== '0') && filteredSpells.leveled_spells.length ? renderSpellGroup(`Leveled Spells (Up to Spell Level ${filteredSpells.max_spell_level})`, leveledVis) : ''}
+        `;
+
+        const sInp = D.$('ccSpellSearchInput');
+        if (sInp) {
+          sInp.addEventListener('input', () => {
+            spellFilterText = sInp.value;
+            const pos = sInp.selectionStart;
+            renderFilteredSpellUi();
+            const again = D.$('ccSpellSearchInput');
+            if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+          });
+        }
+        for (const ch of box.querySelectorAll('.sp-lvl-chip')) {
+          ch.addEventListener('click', () => {
+            spellFilterLevel = ch.dataset.spLvl;
+            renderFilteredSpellUi();
+          });
+        }
+        for (const chk of box.querySelectorAll('.spell-pick-chk')) {
+          chk.addEventListener('change', () => {
+            if (chk.checked) chosenSpells.add(chk.value);
+            else chosenSpells.delete(chk.value);
+            renderFilteredSpellUi();
+          });
+        }
+      }
+
+      async function refreshFilteredSpells() {
+        const lvl = Math.max(1, Math.min(20, Number(D.$('ccLevel').value) || 1));
+        filteredSpells = await D.fetchClassSpells(selectedClass, lvl);
+        const box = D.$('spellFilterPanel');
+
+        if (filteredSpells.caster_type === 'none') {
+          D.$('ccPickStarterSpellsBtn').hidden = true;
+          D.$('step4Subtitle').textContent = `${selectedClass} uses martial Weapons, Armor, and 2024 Weapon Masteries instead of spell slots.`;
+          box.innerHTML = `
+            <div class="rounded-xl bg-deck-950 border border-slate-800 p-4 text-xs text-slate-300">
+              <strong class="text-amber-300 font-mono">No Spells to Manage:</strong> ${D.esc(selectedClass)} stays fast and simple in combat — click your equipped weapon below to attack with full Attack Bonus and Mastery rules.
+            </div>
+          `;
+          return;
+        }
+
+        D.$('ccPickStarterSpellsBtn').hidden = false;
+        const allowed = new Set([...filteredSpells.cantrips, ...filteredSpells.leveled_spells].map((s) => s.name));
+        chosenSpells = new Set(Array.from(chosenSpells).filter((s) => allowed.has(s)));
+        if (chosenSpells.size === 0) autoPickStarterSpells();
+
+        D.$('step4Subtitle').textContent = `Showing ONLY ${selectedClass} spells legal up to Spell Level ${filteredSpells.max_spell_level} (Character Level ${lvl}).`;
+        renderFilteredSpellUi();
+      }
+
+      function autoPickStarterSpells() {
+        if (!filteredSpells || filteredSpells.caster_type === 'none') return;
+        const guide = catalog.class_guide.find((g) => g.name === selectedClass);
+        const legalCantrips = new Set(filteredSpells.cantrips.map((s) => s.name));
+        const legalLeveled = new Set(filteredSpells.leveled_spells.map((s) => s.name));
+        chosenSpells = new Set();
+
+        for (const s of (guide?.curated_cantrips || [])) {
+          if (legalCantrips.has(s) && chosenSpells.size < Math.max(1, filteredSpells.recommended_cantrips)) {
+            chosenSpells.add(s);
+          }
+        }
+        let lvlCount = 0;
+        const targetLvl = Math.min(6, Math.max(2, filteredSpells.recommended_prepared));
+        for (const s of (guide?.curated_spells || [])) {
+          if (legalLeveled.has(s) && lvlCount < targetLvl) {
+            chosenSpells.add(s);
+            lvlCount += 1;
+          }
+        }
+      }
+
+      async function refreshCompanionsPreview() {
+        const box = D.$('companionsPreviewBox');
+        if (squadMode === 'solo') {
+          companionsCache = [];
+          box.innerHTML = '<div class="sm:col-span-3 text-slate-400 font-mono">Solo Mode selected — no AI companions will join your party.</div>';
+          return;
+        }
+        box.innerHTML = '<div class="sm:col-span-3 text-slate-400 font-mono">Generating level-matched SRD 5.2.1 companions...</div>';
+        const res = await D.generateParty({
+          hero: getCurrentHeroDraft(),
+          squad_mode: squadMode,
+          seed: companionSeed,
+        });
+        companionsCache = res.companions || [];
+        box.innerHTML = companionsCache.map((c) => `
+          <div class="rounded-xl bg-deck-900 border border-slate-700 p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <strong class="font-tech text-sm text-amber-300">${D.esc(c.name)}</strong>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">${D.esc(c.role || c.className)}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">${D.esc(c.species)} ${D.esc(c.className)} L${c.level} • AC ${c.ac} • ${c.maxHp} HP</div>
+            <p class="text-[11px] text-slate-300">${D.esc(c.personality || '')}</p>
+          </div>
+        `).join('');
+      }
+
+      // Bootstrap catalog & render Step 1..5 options
+      catalog = await D.fetchCatalog();
+
+      D.$('classCardsGrid').innerHTML = catalog.class_guide.map((g) => `
+        <label class="choice-card text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input type="radio" name="ccClass" value="${D.esc(g.name)}" ${g.name === selectedClass ? 'checked' : ''} class="align-middle" />
+            <span class="font-tech font-bold text-sm text-white">${D.esc(g.icon)} ${D.esc(g.name)}</span>
+            <span class="whitespace-nowrap text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${D.esc(g.role)}</span>
+            ${g.beginner_friendly ? '<span class="whitespace-nowrap text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">★ Starter Pick</span>' : ''}
+          </div>
+          <div class="text-[11px] font-mono text-cyan-300 mt-1">${D.esc(g.tagline)}</div>
+          <p class="text-[11px] text-slate-300 mt-1 leading-snug">${D.esc(g.plain_summary)}</p>
+        </label>
+      `).join('');
+
+      for (const r of D.$('classCardsGrid').querySelectorAll('input[name="ccClass"]')) {
+        r.addEventListener('change', () => applyClassDefaults(r.value));
+      }
+
+      D.$('speciesCardsGrid').innerHTML = catalog.species.map((s) => {
+        const sizeLabel = String(s.size || '').includes('Medium') && String(s.size || '').includes('Small')
+          ? 'Medium or Small (your choice)'
+          : s.size;
+        return `
+          <label class="choice-card text-xs">
+            <input type="radio" name="ccSpecies" value="${D.esc(s.name)}" ${s.name === selectedSpecies ? 'checked' : ''} class="mr-1.5" />
+            <strong class="font-tech text-sm text-white">${D.esc(s.name)}</strong>
+            <div class="text-[11px] font-mono text-cyan-300 mt-1">Speed ${s.speed} ft${s.darkvision ? ` • Darkvision ${s.darkvision} ft (see in the dark)` : ''}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Size: ${D.esc(sizeLabel)}${s.name === 'Human' ? ' • Starts with Heroic Inspiration (free reroll!)' : ''}</p>
+          </label>
+        `;
+      }).join('');
+      for (const r of D.$('speciesCardsGrid').querySelectorAll('input[name="ccSpecies"]')) {
+        r.addEventListener('change', () => { selectedSpecies = r.value; });
+      }
+
+      D.$('backgroundCardsGrid').innerHTML = catalog.backgrounds.map((b) => `
+        <label class="choice-card text-xs">
+          <input type="radio" name="ccBackground" value="${D.esc(b.name)}" ${b.name === selectedBackground ? 'checked' : ''} class="mr-1.5" />
+          <strong class="font-tech text-sm text-white">${D.esc(b.name)}</strong>
+          <div class="text-[11px] font-mono text-emerald-300 mt-1">Boosts: ${D.esc((b.abilities || []).slice(0, 2).join(' +2 / '))} +1 • Feat: ${D.esc(b.feat)}</div>
+          <p class="text-[11px] text-slate-400 mt-1">Skills: ${D.esc((b.skills || []).join(', '))}</p>
+        </label>
+      `).join('');
+      for (const r of D.$('backgroundCardsGrid').querySelectorAll('input[name="ccBackground"]')) {
+        r.addEventListener('change', () => { selectedBackground = r.value; renderAbilities(); });
+      }
+
+      const wOpts = catalog.weapons.map((w) => `<option value="${D.esc(w.name)}">${D.esc(w.name)} (${D.esc(w.damage)} • ${D.esc(w.mastery)})</option>`).join('');
+      D.$('ccPrimaryWeapon').innerHTML = wOpts;
+      D.$('ccSecondaryWeapon').innerHTML = '<option value="">None</option>' + wOpts;
+      D.$('ccArmorSelect').innerHTML = '<option value="">Unarmored</option>' + catalog.armors.filter((a) => a.category !== 'Shield').map((a) => `<option value="${D.esc(a.name)}">${D.esc(a.name)} (${D.esc(a.ac_formula)})</option>`).join('');
+
+      D.$('worldCardsGrid').innerHTML = catalog.worlds.map((w) => `
+        <label class="choice-card text-xs">
+          <input type="radio" name="ccWorld" value="${D.esc(w.id)}" ${w.id === selectedWorld ? 'checked' : ''} class="mr-1.5" />
+          <strong class="font-tech text-sm text-amber-300">${D.esc(w.title)}</strong>
+          <div class="text-[10px] font-mono text-cyan-300 mt-0.5">${D.esc(w.tone)}</div>
+          <p class="text-[11px] text-slate-300 mt-1">${D.esc(w.tagline)}</p>
+        </label>
+      `).join('');
+      for (const r of D.$('worldCardsGrid').querySelectorAll('input[name="ccWorld"]')) {
+        r.addEventListener('change', () => { selectedWorld = r.value; });
+      }
+      for (const r of document.querySelectorAll('input[name="ccSquadMode"]')) {
+        r.addEventListener('change', () => { squadMode = r.value; refreshCompanionsPreview(); });
+      }
+
+      // Wire step buttons & ability dice buttons
+      D.$('ccArmorSelect').addEventListener('change', updateGearProficiencyWarning);
+      D.$('ccShieldChk').addEventListener('change', updateGearProficiencyWarning);
+
+      for (const b of document.querySelectorAll('.quick-lvl-btn')) {
+        b.addEventListener('click', () => {
+          D.$('ccLevel').value = b.dataset.lvl;
+          highlightQuickLevel();
+          renderAbilities(false);
+        });
+      }
+      D.$('ccLevel').addEventListener('input', () => {
+        highlightQuickLevel();
+        renderAbilities(false);
+      });
+
+      D.$('ccUseRecommendedBtn').addEventListener('click', () => {
+        const cls = catalog.classes.find((c) => c.name === selectedClass);
+        if (cls?.standard_array) baseScores = { ...cls.standard_array };
+        rollDetails = {};
+        renderAbilities(false);
+        D.showToast('Applied official Class Standard Array stats.', 'info');
+      });
+
+      D.$('ccRoll4d6Btn').addEventListener('click', () => {
+        const cls = catalog.classes.find((c) => c.name === selectedClass) || catalog.classes[4];
+        const priority = Object.entries(cls.standard_array || baseScores)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k]) => k);
+        const rolls = Array.from({ length: 6 }, () => D.roll4d6DropLowest()).sort((a, b) => b.total - a.total);
+        priority.forEach((ab, idx) => {
+          baseScores[ab] = rolls[idx].total;
+          rollDetails[ab] = rolls[idx];
+        });
+        renderAbilities(true);
+        D.showToast(`Rolled 4d6 drop lowest — top score (${rolls[0].total}) auto-assigned to ${priority[0]}!`, 'success');
+      });
+
+      D.$('ccPickStarterSpellsBtn').addEventListener('click', () => {
+        autoPickStarterSpells();
+        refreshFilteredSpells();
+      });
+      D.$('ccRerollCompanionsBtn').addEventListener('click', () => {
+        companionSeed += 1;
+        refreshCompanionsPreview();
+      });
+
+      D.$('prevStepBtn').addEventListener('click', () => goToStep(currentStep - 1));
+      D.$('nextStepBtn').addEventListener('click', () => {
+        if (currentStep === 1 && !D.$('ccHeroName').reportValidity()) return;
+        goToStep(currentStep + 1);
+      });
+      for (const pill of D.$('stepPills').querySelectorAll('.step-pill')) {
+        pill.addEventListener('click', () => {
+          if (currentStep === 1 && !D.$('ccHeroName').reportValidity()) return;
+          goToStep(Number(pill.dataset.step));
+        });
+      }
+
+      D.$('wizardForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!D.$('ccHeroName').reportValidity()) {
+          goToStep(1);
+          return;
+        }
+        const btn = D.$('beginAdventureBtn');
+        btn.disabled = true;
+        btn.textContent = '✨ Preparing World...';
+        try {
+          const res = await D.generateParty({
+            hero: getCurrentHeroDraft(),
+            squad_mode: squadMode,
+            world_id: selectedWorld,
+            dm_settings: D.getDmSettings(),
+            companions: companionsCache,
+            create_campaign: true,
+          });
+          D.setActiveCampaign(res.campaign, false);
+          window.location.href = '/dnd/singleplayer.html';
+        } catch (err) {
+          D.showToast(err.message || 'Could not start adventure.', 'error');
+          btn.disabled = false;
+          btn.textContent = '✨ Begin Adventure';
+        }
+      });
+
+      applyClassDefaults('Fighter');
+      highlightQuickLevel();
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
