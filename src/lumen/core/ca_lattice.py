@@ -100,6 +100,7 @@ class CellularAutomataLattice:
             self_gain = torch.where(s >= 0.50, 0.04, -0.15)
             delta = self_gain * s
 
+            # [EMBEDDING-WORKAROUND] Deterministic precondition lateral-inhibition clamp:
             # Lateral Inhibition Rule: PoU_02 (Rigid Containment, idx 1) -> PoU_01 (Mass Displacement, idx 0)
             # If PoU_02 is 0.00 (or below threshold), W_{2 -> 1} = -1.0 clamps PoU_01 to 0.00.
             if enforce_containment_precondition:

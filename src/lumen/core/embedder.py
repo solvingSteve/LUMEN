@@ -42,6 +42,8 @@ except ImportError:
     PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
     DEFAULT_MODEL_DIR = PROJECT_ROOT / "models" / "embeddings" / "embeddinggemma-2-onnx"
 
+# [SEMANTIC-ANCHOR] Instruction prefix required by EmbeddingGemma 2 so 768-D vectors
+# land in classification/clustering geometry rather than generic retrieval geometry.
 TASK_PREFIX = "task: classification | query: "
 
 

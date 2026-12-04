@@ -67,6 +67,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "name": "Project LUMEN",
         "version": "0.2.0",
         "device": "cuda",
+        "locale": "en",
     },
     "hardware": {
         "gpu_target": "NVIDIA GeForce RTX 5090",
@@ -170,6 +171,13 @@ def get_config(config_path: str | Path | None = None) -> dict[str, Any]:
     return settings
 
 
+def get_locale(locale: str | None = None) -> str:
+    """Resolve the active ISO locale code (`LUMEN_LOCALE` env > settings.yaml > `'en'`)."""
+    raw = locale or os.environ.get("LUMEN_LOCALE") or settings.get("project", {}).get("locale", "en")
+    cleaned = str(raw or "en").strip().lower().replace("_", "-")
+    return cleaned or "en"
+
+
 __all__ = [
     "PROJECT_ROOT",
     "MODELS_DIR",
@@ -179,5 +187,6 @@ __all__ = [
     "find_models_dir",
     "load_settings",
     "get_config",
+    "get_locale",
     "settings",
 ]

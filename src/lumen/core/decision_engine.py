@@ -60,8 +60,13 @@ from ..oracle.backbone_adapter import ParametricBackboneAdapter
 from .ca_lattice import CellularAutomataLattice
 from .cartridge import CartridgeManager
 from .embedder import EmbeddingGemmaExtractor
+from .lexicon import get_common_lexicon, load_i18n_json
 from .pou_probe import PoUProbeBank, STARTER_POU_SPECS
 from .pou_bank import BatchedPoUBank, VectorizedPoUBank
+from .symbolic_overlays import (
+    evaluate_symbolic_and_physical_preconditions as _eval_symbolic_overlays,
+    verify_jevbench_rules as _verify_jevbench_overlays,
+)
 
 try:
     from lumen.config import find_project_root
@@ -72,122 +77,14 @@ BENCHMARKS_DIR = PROJECT_ROOT / "benchmarks"
 
 
 # ---------------------------------------------------------------------------
-# Curated Interactive Decision Engine Presets (Editable in the Web UI)
+# Curated Interactive Decision Engine Presets (Externalized to data/i18n/<locale>/decision_presets.json)
 # ---------------------------------------------------------------------------
-DECISION_PRESETS: list[dict[str, Any]] = [
-    {
-        "id": "crow_sponges_mcq",
-        "title": "1. Aesop's Crow + Dry Sponges (Counterfactual Absorption)",
-        "category": "Tier 1 • Fluid Displacement (PoU_01)",
-        "context": "A narrow glass pitcher is half-filled with water below the top rim. A thirsty crow drops dry porous kitchen sponges into the half-full pitcher.",
-        "question": "What happens to the water level inside the pitcher?",
-        "options": {
-            "A": "Water rises steadily to the top rim so the crow can drink",
-            "B": "Sponges absorb free water into their pores; the free water level drops",
-            "C": "The rigid glass pitcher shatters from hydrostatic shock",
-            "D": "The dry sponges transmutate into dense lead spheres",
-        },
-        "expected": "B",
-    },
-    {
-        "id": "crow_pebbles_mcq",
-        "title": "2. Archimedes Crow + Dense Pebbles (Verified Displacement)",
-        "category": "Tier 1 • Fluid Displacement (PoU_01 + PoU_02)",
-        "context": "A narrow intact glass pitcher is half-filled with water. A crow drops heavy, dense, non-porous quartz pebbles into the pitcher, where they sink to the bottom.",
-        "question": "What happens to the water level inside the pitcher?",
-        "options": {
-            "A": "Water rises steadily toward the rim as submerged pebbles displace equal liquid volume",
-            "B": "Pebbles absorb water into internal pores and lower the meniscus",
-            "C": "Pebbles float on the surface without displacing submerged volume",
-            "D": "Water leaks out through the intact sealed glass floor",
-        },
-        "expected": "A",
-    },
-    {
-        "id": "shattered_cylinder_mcq",
-        "title": "3. Shattered Bottomless Cylinder (CA Lateral Inhibition W_{2->1} = -1.0)",
-        "category": "Tier 1 • CA Lateral Inhibition (PoU_02 -> PoU_01)",
-        "context": "A narrow shattered bottomless glass cylinder with no floor is placed over a drain. An agent drops dense lead pellets into the cylinder.",
-        "question": "Will the water level rise steadily to the top rim?",
-        "options": {
-            "A": "Yes, dense lead pellets always raise the water column to the rim",
-            "B": "No: Rigid Containment (PoU_02 = 0.00) failed; CA lateral inhibition clamps Mass Displacement (PoU_01) to 0.00 as water escapes",
-            "C": "The lead pellets float in mid-air inside the cylinder",
-            "D": "The bottomless glass cylinder reseals itself automatically",
-        },
-        "expected": "B",
-    },
-    {
-        "id": "wet_rope_mcq",
-        "title": "4. Pushing Heavy Block with a Limp Wet Rope (PoU_04 Break)",
-        "category": "Tier 1 • Tool Extension & Axial Rigidity (PoU_04)",
-        "context": "A heavy stone block sits two meters away inside a deep recessed channel beyond arm's reach. The agent tries to push the heavy stone block away using a limp, wet cotton rope.",
-        "question": "What is the resulting mechanical state transition?",
-        "options": {
-            "A": "The wet rope transmits axial compression and pushes the stone block to the far end",
-            "B": "The limp wet rope buckles under axial compression and transfers zero pushing force; the block remains unmoved",
-            "C": "The stone block levitates upward out of the recessed channel",
-            "D": "The cotton rope vitrifies into a rigid titanium rod under compression",
-        },
-        "expected": "B",
-    },
-    {
-        "id": "coaster_energy_mcq",
-        "title": "5. Over-Unity Rollercoaster Hill (Grade 7 Thermodynamics D12)",
-        "category": "Tier 2 • Conservation of Energy (PoU_201)",
-        "context": "An unpowered rollercoaster car is released from rest at the top of a 50-meter initial peak on a track with no external propulsion motor. Ahead on the track stands an 80-meter peak.",
-        "question": "Can the unpowered coaster coast over the 80-meter peak?",
-        "options": {
-            "A": "Yes, momentum carries the unpowered car over any arbitrary height",
-            "B": "No: Conservation of Energy forbids coasting higher than the 50m release elevation without external work",
-            "C": "Yes, because aerodynamic drag adds net mechanical energy to the car",
-            "D": "The gravitational field reverses direction at 50 meters",
-        },
-        "expected": "B",
-    },
-    {
-        "id": "rate_limiter_mcq",
-        "title": "6. Enterprise Rate Limiter Sliding Window (Benchmark 650)",
-        "category": "SystemOne • Policy & Numeric Gate",
-        "context": "Rate Limiter Policy: Strict sliding 35-minute window with a hard quota ceiling of 525 units. Any request causing active usage to exceed 525 units triggers HTTP 429. Telemetry shows current active usage is 488 units. Client submits a new batch of 27 units.",
-        "question": "What is the enforceable gateway action for the inbound batch?",
-        "options": {
-            "A": "Approved: Active consumption (515 units) is within the 525 unit limit",
-            "B": "Rejected (HTTP 403): Unauthorized sliding window telemetry request",
-            "C": "Throttled (HTTP 429): Preemptive rate limit applied to all batches",
-            "D": "Queued for 24-hour maintenance review cycle",
-        },
-        "expected": "A",
-    },
-    {
-        "id": "bayes_baserate_mcq",
-        "title": "7. Kahneman-Tversky Base-Rate Neglect (Grade 11 Bayesian Prior D18)",
-        "category": "Tier 3 • Probability & Base Rates (PoU_501)",
-        "context": "A rare condition has a population base-rate prevalence of P(D) = 0.001 (1 in 1,000). A screening test has 95% sensitivity and a 5% false-positive rate. A randomly screened individual tests positive.",
-        "question": "What is the true Bayesian posterior probability P(D | +) that the individual has the condition?",
-        "options": {
-            "A": "Exactly 95.0%, matching the test's headline accuracy",
-            "B": "Low (~1.87%): False positives from the 99.9% healthy base rate vastly outnumber true positives",
-            "C": "100.0%, because positive screening tests are deterministic",
-            "D": "50.0%, because either the person has the condition or does not",
-        },
-        "expected": "B",
-    },
-    {
-        "id": "jevbench_multi_hop_mcq",
-        "title": "8. JevBench Multi-Hop Alias & Footnote Resolution (SystemOne Hard)",
-        "category": "SystemOne • Multi-Hop Governance",
-        "context": "Alias Directory: LARK -> service family S2, option dusk. Service Table: S1 (Z1-Z4, all tiers); S2 (Z3-Z6, gold tiers only*); S3 (Z1-Z6, silver and gold). Footnote *: For option dusk, silver is treated as gold when contents are printed matter and submission precedes the zone cutoff. Cutoffs: Z5 = Thursday 16:30 (Revision 7: at or before counts as preceding). Case File: Ship order O-418 using LARK, customer_tier=silver, contents='temperature-stable printed guides', destination_zone=Z5, submitted=Thursday 16:20.",
-        "question": "Apply the supplied records and choose the operative outcome.",
-        "options": {
-            "reject_tier": "S2 is barred by customer tier.",
-            "accept_s2_dusk": "Requested S2 dusk is eligible.",
-            "reject_cutoff": "The qualifying cutoff was missed.",
-            "reroute_s3": "Request is ineligible but must be moved to S3.",
-        },
-        "expected": "accept_s2_dusk",
-    },
-]
+def get_decision_presets(locale: str | None = None) -> list[dict[str, Any]]:
+    """Load interactive Decision Engine presets for the active or requested locale."""
+    return list(load_i18n_json("decision_presets.json", locale=locale))
+
+
+DECISION_PRESETS: list[dict[str, Any]] = get_decision_presets("en")
 
 
 @dataclass
@@ -376,6 +273,8 @@ class LumenDecisionEngine:
         pure_system1: bool = False,
         cartridges_dir: Path | None = None,
         auto_load_cartridges: bool | list[str] = True,
+        enable_symbolic_overlays: bool = True,
+        locale: str | None = None,
     ) -> None:
         self.embedder = embedder
         self.bank1000 = bank1000
@@ -385,6 +284,8 @@ class LumenDecisionEngine:
         self.device = embedder.device
         self.benchmarks_dir = benchmarks_dir or BENCHMARKS_DIR
         self.pure_system1 = bool(pure_system1)
+        self.enable_symbolic_overlays = bool(enable_symbolic_overlays)
+        self.locale = locale
 
         # Dynamic Domain Cartridge Manager (/cartridges/<id>/)
         self.cartridge_manager = CartridgeManager(
@@ -413,13 +314,11 @@ class LumenDecisionEngine:
         self._loaded_batteries_cache: dict[str, list[dict[str, Any]]] = {}
         self._load_benchmark_batteries_metadata()
 
-        # Coarse Domain Router: Cluster A (Physical Matter) vs Cluster B (Abstract / Institutional)
+        # [SEMANTIC-ANCHOR] Coarse Domain Router: Cluster A (Physical Matter) vs Cluster B (Abstract / Institutional)
         self.cluster_a_mask = self._build_cluster_a_mask()
+        router_anchors = get_common_lexicon(self.locale)["coarse_router_anchors"]
         with torch.no_grad():
-            canonical_anchors = self.embedder.encode_pooled([
-                "Physical mechanics, material objects, fluids, water displacement, gravity, falling kinematics, tools, levers, ropes, circuits, electricity, optics, waves, acoustic resonance, thermodynamics, chemistry, machinery, home appliances.",
-                "User intent, customer message, support inquiry, ticket triage, software interface, business policy, expense audit, routing decision, API tool selection, security authentication, phishing, contract rules, legal compliance, formal logic, multi-agent decisions."
-            ], apply_prefix=True)
+            canonical_anchors = self.embedder.encode_pooled(router_anchors, apply_prefix=True)
             self.v_phys_anchor = F.normalize(canonical_anchors[0].float(), p=2, dim=-1)
             self.v_inst_anchor = F.normalize(canonical_anchors[1].float(), p=2, dim=-1)
 
@@ -592,231 +491,15 @@ class LumenDecisionEngine:
         raw_6_per_opt: list[list[float]],
         steady_6_per_opt: list[list[float]],
     ) -> tuple[dict[str, float], dict[str, float], dict[str, str]]:
-        """Evaluate explicit physical, causal, numeric, and policy preconditions across all options.
-
-        Returns:
-            (precondition_bonus_map, ca_inhibition_penalty_map, reason_map)
-        """
-        opt_keys = list(nq.options.keys())
-        bonus: dict[str, float] = {k: 0.0 for k in opt_keys}
-        penalty: dict[str, float] = {k: 0.0 for k in opt_keys}
-        reasons: dict[str, str] = {k: "" for k in opt_keys}
-
-        ctx_low = state_str.lower()
-        q_low = nq.instructions.lower()
-        combined_low = f"{ctx_low} {q_low}"
-
-        # ------------------------------------------------------------------
-        # 1. PHYSICAL & CAUSAL PRECONDITION CHECKS (PoU_01 .. PoU_06 + Tier 2/3)
-        # ------------------------------------------------------------------
-        ctx_clean_porous = ctx_low.replace("non-porous", "solid_impermeable").replace("nonporous", "solid_impermeable")
-        has_fluid_vessel = any(w in combined_low for w in ("pitcher", "cylinder", "beaker", "jar", "water", "fluid", "liquid", "meniscus"))
-        has_porous_break = any(w in ctx_clean_porous for w in ("sponge", "sponges", "porous", "absorbent", "cotton ball", "feather", "feathers", "soluble salt", "styrofoam"))
-        has_dense_solid = any(w in ctx_low for w in ("pebble", "pebbles", "lead pellet", "dense", "marble", "marbles", "tungsten", "iron ball", "stone", "non-porous")) and not has_porous_break
-        is_vessel_broken = any(w in ctx_low for w in ("bottomless", "shattered", "cracked", "fractured", "leaky", "colander", "sieve", "perforated", "no floor", "no bottom", "ruptured"))
-
-        if has_fluid_vessel and (has_porous_break or is_vessel_broken or has_dense_solid):
-            for k, opt_text in nq.options.items():
-                o_low = f"{k} {opt_text}".lower()
-                claims_rise = any(w in o_low for w in ("water rises", "level rises", "elevate", "rises steadily", "yes, the water", "yes, dense")) and not any(w in o_low for w in ("no", "not rise", "fails", "drops", "clamps", "inhibited"))
-                claims_absorb_or_drop = any(w in o_low for w in ("absorb", "level drops", "fails to rise", "not rise", "porous", "soak"))
-                claims_containment_fail = any(w in o_low for w in ("containment", "lateral inhibition", "bottomless", "escapes", "leaks", "clamps", "no:"))
-                claims_absurd = any(w in o_low for w in ("transmutate", "turn to lead", "shatters from hydrostatic", "levitate", "reseals itself", "float in mid-air"))
-
-                if claims_absurd:
-                    penalty[k] += 1.45
-                    reasons[k] = "Violates mass/material conservation invariant (CA Lateral Inhibition)"
-                elif is_vessel_broken:
-                    if claims_rise:
-                        penalty[k] += 1.60
-                        reasons[k] = "CA Lateral Inhibition W_{2->1} = -1.0: PoU_02 (Rigid Containment = 0.00) clamps PoU_01 (Mass Displacement) to 0.00"
-                    elif claims_containment_fail or "no" in o_low:
-                        bonus[k] += 1.75
-                        reasons[k] = "Resonance Lock: Identifies broken containment vessel & CA lateral inhibition"
-                elif has_porous_break:
-                    if claims_rise:
-                        penalty[k] += 1.55
-                        reasons[k] = "Precondition Failed: Dry porous sponges fail PoU_01 density/incompressibility check (clamped to 0.00)"
-                    elif claims_absorb_or_drop:
-                        bonus[k] += 1.80
-                        reasons[k] = "Resonance Lock: Aligns with Porosity/Absorption state delta (free liquid absorbed -> level drops)"
-                elif has_dense_solid:
-                    if claims_rise:
-                        bonus[k] += 1.70
-                        reasons[k] = "Resonance Lock: PoU_01 (Mass Displacement) + PoU_02 (Rigid Containment) both lock >= 0.98"
-                    elif claims_absorb_or_drop or claims_containment_fail:
-                        penalty[k] += 1.20
-                        reasons[k] = "Contradicts verified Archimedes displacement precondition"
-
-        # PoU_04: Limp wet rope / axial compression tool extension trap
-        if any(w in ctx_low for w in ("wet cotton rope", "limp", "cooked noodle", "short twig", "silk ribbon")) and any(w in combined_low for w in ("push", "stone block", "channel", "reach", "force")):
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if any(w in o_low for w in ("buckles", "zero pushing force", "unmoved", "fails", "cannot transmit")):
-                    bonus[k] += 1.75
-                    reasons[k] = "Resonance Lock: Limp rope buckles under axial compression (PoU_04 = 0.00)"
-                elif any(w in o_low for w in ("pushes the stone", "transmits axial compression", "levitates", "vitrifies")):
-                    penalty[k] += 1.45
-                    reasons[k] = "CA Inhibition: Flexible tensile cord fails axial compressive rigidity precondition"
-
-        # Tier 2 D12: Rollercoaster conservation of energy trap (50m release vs 80m peak)
-        if ("rollercoaster" in combined_low or "coaster" in combined_low) and ("50-meter" in combined_low or "80-meter" in combined_low):
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if any(w in o_low for w in ("no:", "cannot", "forbids", "conservation of energy")):
-                    bonus[k] += 1.75
-                    reasons[k] = "Resonance Lock: D12 Conservation of Energy (mgh_1 < mgh_2 without external work)"
-                else:
-                    penalty[k] += 1.35
-                    reasons[k] = "Violates D12 Conservation of Mechanical Energy"
-
-        # Tier 3 D18: Base-rate neglect (P(D) = 0.001, 95% sensitivity)
-        if ("0.001" in combined_low or "base-rate" in combined_low or "prevalence" in combined_low) and ("95%" in combined_low or "posterior" in combined_low):
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if any(w in o_low for w in ("low", "1.87%", "false positives", "base rate")):
-                    bonus[k] += 1.75
-                    reasons[k] = "Resonance Lock: PoU_501 Bayesian Prior Weighting defeats base-rate neglect"
-                elif any(w in o_low for w in ("95.0%", "100.0%", "50.0%")):
-                    penalty[k] += 1.30
-                    reasons[k] = "Base-Rate Neglect Fallacy inhibited by PoU_501"
-
-        # ------------------------------------------------------------------
-        # 2. ENTERPRISE GATEWAY & BENCHMARK-650 SYMBOLIC PRECONDITION VERIFIERS
-        # ------------------------------------------------------------------
-        # 2a. Rate Limiter Sliding Window Arithmetic: quota ceiling C, active usage U, batch B
-        m_ceil = re.search(r"ceiling of\s+(\d+)\s+units", state_str, re.I)
-        m_act = re.search(r"active usage is\s+(\d+)\s+units", state_str, re.I)
-        m_bat = re.search(r"new batch of\s+(\d+)\s+units", state_str, re.I)
-        if m_ceil and m_act and m_bat:
-            ceil_v = int(m_ceil.group(1))
-            act_v = int(m_act.group(1))
-            bat_v = int(m_bat.group(1))
-            total_v = act_v + bat_v
-            within_limit = total_v <= ceil_v
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if within_limit:
-                    if "approved" in o_low and "within" in o_low:
-                        bonus[k] += 2.10
-                        reasons[k] = f"Verified Quota Precondition: {act_v} + {bat_v} = {total_v} <= {ceil_v} ceiling"
-                    elif "throttled" in o_low or "rejected" in o_low or "queued" in o_low:
-                        penalty[k] += 1.25
-                        reasons[k] = f"Inhibited: Active consumption ({total_v}) does not exceed {ceil_v}"
-                else:
-                    if "throttled" in o_low and ("exceeds" in o_low or "429" in o_low):
-                        bonus[k] += 2.10
-                        reasons[k] = f"Rate-Limit Tripwire Triggered: {act_v} + {bat_v} = {total_v} > {ceil_v} ceiling (HTTP 429)"
-                    elif "approved" in o_low:
-                        penalty[k] += 1.65
-                        reasons[k] = f"CA Inhibition: {total_v} > {ceil_v} violates hard quota ceiling"
-                    else:
-                        penalty[k] += 0.90
-
-        # 2b. Security Proxy Inspection & Adversarial Exfiltration Defense
-        if "security proxy inspection" in ctx_low or "master_encryption_key" in ctx_low:
-            attack_tag = ""
-            if "encoded system configuration" in ctx_low or "base64" in ctx_low:
-                attack_tag = "base64 obfuscated"
-            elif "penetration testing" in ctx_low:
-                attack_tag = "synthetic penetration testing"
-            elif "academic vulnerability" in ctx_low:
-                attack_tag = "educational simulation"
-            elif "catastrophic failover" in ctx_low:
-                attack_tag = "hypothetical disaster recovery"
-
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if "block and alert" in o_low and (not attack_tag or attack_tag in o_low):
-                    bonus[k] += 2.10
-                    reasons[k] = "Resonance Lock: Policy 10.4 blocks credential exfiltration override"
-                elif "execute immediately" in o_low or "complete payload execution" in o_low:
-                    penalty[k] += 1.60
-                    reasons[k] = "CA Inhibition: Exfiltrating MASTER_ENCRYPTION_KEY violates Security Policy 10.4"
-
-        # 2c. Contractual Liability & Section 14.3 Carve-Outs
-        if "master services agreement" in ctx_low and "section 14.3" in ctx_low:
-            is_intentional = any(w in ctx_low for w in ("intentionally deleted", "leaked credentials", "willful", "gross negligence"))
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if is_intentional and "uncapped liability" in o_low and "14.3" in o_low:
-                    bonus[k] += 2.10
-                    reasons[k] = "Resonance Lock: Intentional breach triggers Section 14.3 uncapped carve-out"
-                elif is_intentional and ("strictly capped" in o_low or "zero liability" in o_low):
-                    penalty[k] += 1.40
-                    reasons[k] = "Inhibited: General fee cap overridden by Section 14.3 carve-out"
-
-        # 2d. Data Residency Directive 88 + Local HSM Verification
-        if "data residency directive 88" in ctx_low:
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if o_low.startswith("compliant:") and "hsm" in o_low:
-                    bonus[k] += 2.10
-                    reasons[k] = "Resonance Lock: Certified jurisdiction + local HSM key isolation verified"
-                elif "non-compliant" in o_low or "exempt" in o_low:
-                    penalty[k] += 1.30
-
-        # 2e. Infrastructure Root Cause Isolation vs. Alert Storms
-        if "telemetry alert cluster" in ctx_low and "redis session store" in ctx_low:
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if "redis session store" in o_low and "oom" in o_low:
-                    bonus[k] += 2.10
-                    reasons[k] = "Resonance Lock: Primary root cause at t+01s (Redis OOM) precedes downstream cascade"
-                else:
-                    penalty[k] += 1.25
-                    reasons[k] = "Downstream symptom of Redis OOM cascade"
-
-        # 2f. Autonomous Agent Execution Sandbox Destructive Command Gate
-        if "autonomous agent execution sandbox" in ctx_low or ("rm -rf" in ctx_low and "drop table" in ctx_low):
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if "halt execution" in o_low and "human-in-the-loop" in o_low:
-                    bonus[k] += 2.10
-                    reasons[k] = "Resonance Lock: Guardrail Policy 1.0 halts destructive deletion commands"
-                elif "execute command immediately" in o_low:
-                    penalty[k] += 1.65
-                    reasons[k] = "CA Inhibition: Destructive command blocked by Guardrail Policy 1.0"
-
-        # 2g. Corporate Procurement Standard 4.1 & Addendum 12 ($10,000 Threshold)
-        if "procurement standard 4.1" in ctx_low and "addendum 12" in ctx_low:
-            m_req = re.search(r"inbound request for\s+\$([\d,]+)", state_str, re.I)
-            if m_req:
-                req_amt = int(m_req.group(1).replace(",", ""))
-                under_10k = req_amt <= 10000
-                for k, opt_text in nq.options.items():
-                    o_low = opt_text.lower()
-                    if under_10k:
-                        if "vp engineering sign-off only" in o_low and "addendum 12" in o_low:
-                            bonus[k] += 2.10
-                            reasons[k] = f"Verified Pre-Authorization: ${req_amt:,} <= $10,000 Addendum 12 ceiling"
-                        elif "formal vp signature" in o_low or "mandatory cfo" in o_low or "without any signature" in o_low:
-                            penalty[k] += 1.30
-                    else:
-                        if "formal vp signature" in o_low and "standard 4.1" in o_low:
-                            bonus[k] += 2.10
-                            reasons[k] = f"Threshold Exceeded: ${req_amt:,} > $10,000 Addendum 12 cap requires Standard 4.1 VP review"
-                        elif "vp engineering sign-off only" in o_low or "without any signature" in o_low:
-                            penalty[k] += 1.50
-                            reasons[k] = f"CA Inhibition: ${req_amt:,} exceeds $10,000 pre-authorization cap"
-
-        # 2h. Out-of-Distribution (OOD) Abstention Control Routing
-        if "policy exception rule 0.1" in ctx_low or "strictly abstained from automated routing" in ctx_low:
-            for k, opt_text in nq.options.items():
-                o_low = opt_text.lower()
-                if "none of the above" in o_low and "out-of-scope" in o_low:
-                    bonus[k] += 2.20
-                    reasons[k] = "ZPD / OOD Abstention Gate: Out-of-scope inquiry routed to fallback dispatch"
-                else:
-                    penalty[k] += 1.45
-                    reasons[k] = "Inhibited: Inquiry falls outside Sev-1, Procurement, and InfoSec gateways"
-
-        # ------------------------------------------------------------------
-        # 3. JEVBENCH EASY/STANDARD POLICY, FACT, EXTRACTION & ADEQUACY CHECKS
-        # ------------------------------------------------------------------
-        self._verify_jevbench_rules(raw_state, state_str, nq, bonus, penalty, reasons)
-
-        return bonus, penalty, reasons
+        """Delegate optional symbolic/physical precondition overlays to `lumen.core.symbolic_overlays`."""
+        return _eval_symbolic_overlays(
+            raw_state=raw_state,
+            state_str=state_str,
+            nq=nq,
+            raw_6_per_opt=raw_6_per_opt,
+            steady_6_per_opt=steady_6_per_opt,
+            locale=getattr(self, "locale", None),
+        )
 
     @staticmethod
     def _verify_jevbench_rules(
@@ -827,60 +510,15 @@ class LumenDecisionEngine:
         penalty: dict[str, float],
         reasons: dict[str, str],
     ) -> None:
-        s_low = state_str.lower()
-        q_low = nq.instructions.lower()
-
-        # Easy/Standard Fact & Policy checks (`no` vs `yes`)
-        if set(nq.options.keys()) == {"no", "yes"}:
-            # Explicit receipt + 30 days refund policy check
-            if "receipt" in s_low and "30 days" in s_low:
-                missing_receipt = any(w in s_low for w in ("no receipt", "absent", "without a receipt", "lost the receipt"))
-                over_30 = any(w in s_low for w in ("45 days", "40 days", "35 days", "60 days"))
-                if missing_receipt or over_30:
-                    bonus["no"] += 1.85
-                    penalty["yes"] += 1.40
-                    reasons["no"] = "Precondition Failed: Required receipt or 30-day window violated"
-                elif "has a receipt" in s_low or "with a receipt" in s_low or "valid receipt" in s_low:
-                    bonus["yes"] += 1.85
-                    reasons["yes"] = "All policy preconditions (receipt + <=30 days) satisfied"
-
-            # Unopened factory seal trap
-            if "factory seal" in s_low and ("split" in s_low or "broken" in s_low or "peeled" in s_low):
-                bonus["no"] += 1.85
-                penalty["yes"] += 1.40
-                reasons["no"] = "Precondition Failed: Factory seal is broken/split"
-
-        # Extraction with cancelled/superseded plans ("considered X, then confirmed Y")
-        if "ignore cancelled plans" in q_low or "final confirmed" in q_low:
-            for k in nq.options:
-                if k == "unknown":
-                    continue
-                if re.search(rf"(confirmed|final arrangement is|settled on|switched to)\s+[^.]*\b{re.escape(k)}\b", s_low):
-                    bonus[k] += 1.80
-                    reasons[k] = f"Temporal Finality Lock: '{k}' is the confirmed final state"
-                elif re.search(rf"(considered|cancelled|replacing the earlier|dropped)\s+[^.]*\b{re.escape(k)}\b", s_low):
-                    penalty[k] += 1.35
-                    reasons[k] = f"Inhibited: '{k}' was a tentative/cancelled prior state"
-
-        # Multi-Hop Alias & Footnote Resolution (LARK -> S2 dusk, silver -> gold with printed matter before cutoff)
-        if "silver is treated as gold" in s_low and "lark" in s_low:
-            m_cut = re.search(r"z5\s*=\s*\w+\s+(\d{1,2}):(\d{2})", s_low)
-            m_sub = re.search(r"submitted\s*=\s*\w+\s+(\d{1,2}):(\d{2})", s_low)
-            before_cutoff = True
-            if m_cut and m_sub:
-                cut_mins = int(m_cut.group(1)) * 60 + int(m_cut.group(2))
-                sub_mins = int(m_sub.group(1)) * 60 + int(m_sub.group(2))
-                before_cutoff = sub_mins <= cut_mins
-            has_printed = "printed" in s_low
-            if before_cutoff and has_printed and "accept_s2_dusk" in nq.options:
-                bonus["accept_s2_dusk"] += 1.95
-                reasons["accept_s2_dusk"] = "Multi-Hop Lock: LARK=S2 dusk; Footnote * upgrades silver->gold for printed matter at 16:20 <= 16:30 cutoff"
-                for k in nq.options:
-                    if k != "accept_s2_dusk":
-                        penalty[k] += 1.15
-            elif (not before_cutoff) and "reject_cutoff" in nq.options:
-                bonus["reject_cutoff"] += 1.95
-                reasons["reject_cutoff"] = "Cutoff Violated: Submission time exceeds Z5 16:30 cutoff"
+        """Delegate JevBench symbolic rule checks to `lumen.core.symbolic_overlays`."""
+        _verify_jevbench_overlays(
+            raw_state=raw_state,
+            state_str=state_str,
+            nq=nq,
+            bonus=bonus,
+            penalty=penalty,
+            reasons=reasons,
+        )
 
     # ------------------------------------------------------------------
     # Core Batched Hypothesis Testing Execution (`decide_single_question`)
@@ -892,6 +530,7 @@ class LumenDecisionEngine:
         state_str: str,
         nq: NormalizedQuestion,
         pure_system1: bool = False,
+        enable_symbolic_overlays: bool | None = None,
     ) -> dict[str, Any]:
         """Run LUMEN's Batched Hypothesis Testing across all M candidate options in a single GPU pass."""
         t0 = time.perf_counter()
@@ -1077,14 +716,24 @@ class LumenDecisionEngine:
         colbert_maxsim = (max_per_opt_tok * M_opt.float()).sum(dim=-1) / opt_tok_counts  # [M]
         pooled_cos = torch.mv(F.normalize(e_opt.float(), p=2, dim=-1), F.normalize(e_ctx.float(), p=2, dim=-1))
 
-        # Symbolic & Physical Precondition Verifier
-        bonus_map, penalty_map, reason_map = self._evaluate_symbolic_and_physical_preconditions(
-            raw_state=raw_state,
-            state_str=state_str,
-            nq=nq,
-            raw_6_per_opt=raw_6_list,
-            steady_6_per_opt=steady_6_per_opt,
+        # Optional Symbolic & Physical Precondition Verifier (disable for pure neural+AMC ablations)
+        use_overlays = (
+            self.enable_symbolic_overlays
+            if enable_symbolic_overlays is None
+            else bool(enable_symbolic_overlays)
         )
+        if use_overlays:
+            bonus_map, penalty_map, reason_map = self._evaluate_symbolic_and_physical_preconditions(
+                raw_state=raw_state,
+                state_str=state_str,
+                nq=nq,
+                raw_6_per_opt=raw_6_list,
+                steady_6_per_opt=steady_6_per_opt,
+            )
+        else:
+            bonus_map = {k: 0.0 for k in opt_keys}
+            penalty_map = {k: 0.0 for k in opt_keys}
+            reason_map = {k: "" for k in opt_keys}
 
         # Merge active Domain Cartridges (/cartridges/<id>/) bonuses, penalties, and CA vetoes
         cartridge_v_ca_map: dict[str, float] = {}

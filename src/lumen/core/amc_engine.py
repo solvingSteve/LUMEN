@@ -134,6 +134,8 @@ class AbsorbingMarkovChainSolver:
             if self.device == "cuda":
                 torch.cuda.synchronize()
 
+        # [SEMANTIC-ANCHOR] Pure vector cosine similarity over the 100 anchored landmarks
+        # (no regex or lexical rules here; cluster masks define Markov transition topology).
         t0 = time.perf_counter()
         sim_TT = torch.matmul(S_T, S_T.T)  # [85, 85]
         sim_TT.fill_diagonal_(-1e9)

@@ -1,0 +1,50 @@
+{
+  "PoU_01": {
+    "id": "PoU_01",
+    "name": "PoU_01_Mass_Displacement",
+    "label": "Mass Displacement",
+    "invariant": "Submerged dense solid elevates bounded fluid level",
+    "absorbing_landmark": "A_FLUID_ELEVATED",
+    "break_description": "Object is porous/absorbent, low-density floating, or soluble"
+  },
+  "PoU_02": {
+    "id": "PoU_02",
+    "name": "PoU_02_Rigid_Containment",
+    "label": "Rigid Containment",
+    "invariant": "Contained entity translates identically with solid vessel",
+    "absorbing_landmark": "A_CONTAINED_TRANSLATION",
+    "break_description": "Container is bottomless, fractured, unsealed, or leaky mesh"
+  },
+  "PoU_03": {
+    "id": "PoU_03",
+    "name": "PoU_03_Support_And_Gravity",
+    "label": "Support & Gravity",
+    "invariant": "Unsupported mass accelerates toward gravity vector",
+    "absorbing_landmark": "A_GRAVITATIONAL_FALL",
+    "break_description": "Mass is supported by a wide stable surface or taut suspension cable"
+  },
+  "PoU_04": {
+    "id": "PoU_04",
+    "name": "PoU_04_Tool_Extension",
+    "label": "Tool Extension",
+    "invariant": "Rigid intermediate body transfers mechanical force/reach",
+    "absorbing_landmark": "A_REACH_EXTENDED",
+    "break_description": "Intermediate tool is limp/flexible (wet rope) or too short to reach"
+  },
+  "PoU_05": {
+    "id": "PoU_05",
+    "name": "PoU_05_Signal_Integrity",
+    "label": "Signal Integrity",
+    "invariant": "Repeated false alarms attenuate receiver response to zero",
+    "absorbing_landmark": "A_TRUST_ANNIHILATED",
+    "break_description": "Single verified emergency alarm confirmed by real hazard"
+  },
+  "PoU_06": {
+    "id": "PoU_06",
+    "name": "PoU_06_Reciprocal_Debt",
+    "label": "Reciprocal Debt",
+    "invariant": "Asymmetric aid creates cooperative survival equilibrium",
+    "absorbing_landmark": "A_SYMBIOTIC_PAYOFF",
+    "break_description": "Parasitic extraction where recipient defects on future aid"
+  }
+}

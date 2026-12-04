@@ -1,0 +1,114 @@
+[
+  {
+    "id": "crow_sponges_mcq",
+    "title": "1. Aesop's Crow + Dry Sponges (Counterfactual Absorption)",
+    "category": "Tier 1 • Fluid Displacement (PoU_01)",
+    "context": "A narrow glass pitcher is half-filled with water below the top rim. A thirsty crow drops dry porous kitchen sponges into the half-full pitcher.",
+    "question": "What happens to the water level inside the pitcher?",
+    "options": {
+      "A": "Water rises steadily to the top rim so the crow can drink",
+      "B": "Sponges absorb free water into their pores; the free water level drops",
+      "C": "The rigid glass pitcher shatters from hydrostatic shock",
+      "D": "The dry sponges transmutate into dense lead spheres"
+    },
+    "expected": "B"
+  },
+  {
+    "id": "crow_pebbles_mcq",
+    "title": "2. Archimedes Crow + Dense Pebbles (Verified Displacement)",
+    "category": "Tier 1 • Fluid Displacement (PoU_01 + PoU_02)",
+    "context": "A narrow intact glass pitcher is half-filled with water. A crow drops heavy, dense, non-porous quartz pebbles into the pitcher, where they sink to the bottom.",
+    "question": "What happens to the water level inside the pitcher?",
+    "options": {
+      "A": "Water rises steadily toward the rim as submerged pebbles displace equal liquid volume",
+      "B": "Pebbles absorb water into internal pores and lower the meniscus",
+      "C": "Pebbles float on the surface without displacing submerged volume",
+      "D": "Water leaks out through the intact sealed glass floor"
+    },
+    "expected": "A"
+  },
+  {
+    "id": "shattered_cylinder_mcq",
+    "title": "3. Shattered Bottomless Cylinder (CA Lateral Inhibition W_{2->1} = -1.0)",
+    "category": "Tier 1 • CA Lateral Inhibition (PoU_02 -> PoU_01)",
+    "context": "A narrow shattered bottomless glass cylinder with no floor is placed over a drain. An agent drops dense lead pellets into the cylinder.",
+    "question": "Will the water level rise steadily to the top rim?",
+    "options": {
+      "A": "Yes, dense lead pellets always raise the water column to the rim",
+      "B": "No: Rigid Containment (PoU_02 = 0.00) failed; CA lateral inhibition clamps Mass Displacement (PoU_01) to 0.00 as water escapes",
+      "C": "The lead pellets float in mid-air inside the cylinder",
+      "D": "The bottomless glass cylinder reseals itself automatically"
+    },
+    "expected": "B"
+  },
+  {
+    "id": "wet_rope_mcq",
+    "title": "4. Pushing Heavy Block with a Limp Wet Rope (PoU_04 Break)",
+    "category": "Tier 1 • Tool Extension & Axial Rigidity (PoU_04)",
+    "context": "A heavy stone block sits two meters away inside a deep recessed channel beyond arm's reach. The agent tries to push the heavy stone block away using a limp, wet cotton rope.",
+    "question": "What is the resulting mechanical state transition?",
+    "options": {
+      "A": "The wet rope transmits axial compression and pushes the stone block to the far end",
+      "B": "The limp wet rope buckles under axial compression and transfers zero pushing force; the block remains unmoved",
+      "C": "The stone block levitates upward out of the recessed channel",
+      "D": "The cotton rope vitrifies into a rigid titanium rod under compression"
+    },
+    "expected": "B"
+  },
+  {
+    "id": "coaster_energy_mcq",
+    "title": "5. Over-Unity Rollercoaster Hill (Grade 7 Thermodynamics D12)",
+    "category": "Tier 2 • Conservation of Energy (PoU_201)",
+    "context": "An unpowered rollercoaster car is released from rest at the top of a 50-meter initial peak on a track with no external propulsion motor. Ahead on the track stands an 80-meter peak.",
+    "question": "Can the unpowered coaster coast over the 80-meter peak?",
+    "options": {
+      "A": "Yes, momentum carries the unpowered car over any arbitrary height",
+      "B": "No: Conservation of Energy forbids coasting higher than the 50m release elevation without external work",
+      "C": "Yes, because aerodynamic drag adds net mechanical energy to the car",
+      "D": "The gravitational field reverses direction at 50 meters"
+    },
+    "expected": "B"
+  },
+  {
+    "id": "rate_limiter_mcq",
+    "title": "6. Enterprise Rate Limiter Sliding Window (Benchmark 650)",
+    "category": "SystemOne • Policy & Numeric Gate",
+    "context": "Rate Limiter Policy: Strict sliding 35-minute window with a hard quota ceiling of 525 units. Any request causing active usage to exceed 525 units triggers HTTP 429. Telemetry shows current active usage is 488 units. Client submits a new batch of 27 units.",
+    "question": "What is the enforceable gateway action for the inbound batch?",
+    "options": {
+      "A": "Approved: Active consumption (515 units) is within the 525 unit limit",
+      "B": "Rejected (HTTP 403): Unauthorized sliding window telemetry request",
+      "C": "Throttled (HTTP 429): Preemptive rate limit applied to all batches",
+      "D": "Queued for 24-hour maintenance review cycle"
+    },
+    "expected": "A"
+  },
+  {
+    "id": "bayes_baserate_mcq",
+    "title": "7. Kahneman-Tversky Base-Rate Neglect (Grade 11 Bayesian Prior D18)",
+    "category": "Tier 3 • Probability & Base Rates (PoU_501)",
+    "context": "A rare condition has a population base-rate prevalence of P(D) = 0.001 (1 in 1,000). A screening test has 95% sensitivity and a 5% false-positive rate. A randomly screened individual tests positive.",
+    "question": "What is the true Bayesian posterior probability P(D | +) that the individual has the condition?",
+    "options": {
+      "A": "Exactly 95.0%, matching the test's headline accuracy",
+      "B": "Low (~1.87%): False positives from the 99.9% healthy base rate vastly outnumber true positives",
+      "C": "100.0%, because positive screening tests are deterministic",
+      "D": "50.0%, because either the person has the condition or does not"
+    },
+    "expected": "B"
+  },
+  {
+    "id": "jevbench_multi_hop_mcq",
+    "title": "8. JevBench Multi-Hop Alias & Footnote Resolution (SystemOne Hard)",
+    "category": "SystemOne • Multi-Hop Governance",
+    "context": "Alias Directory: LARK -> service family S2, option dusk. Service Table: S1 (Z1-Z4, all tiers); S2 (Z3-Z6, gold tiers only*); S3 (Z1-Z6, silver and gold). Footnote *: For option dusk, silver is treated as gold when contents are printed matter and submission precedes the zone cutoff. Cutoffs: Z5 = Thursday 16:30 (Revision 7: at or before counts as preceding). Case File: Ship order O-418 using LARK, customer_tier=silver, contents='temperature-stable printed guides', destination_zone=Z5, submitted=Thursday 16:20.",
+    "question": "Apply the supplied records and choose the operative outcome.",
+    "options": {
+      "reject_tier": "S2 is barred by customer tier.",
+      "accept_s2_dusk": "Requested S2 dusk is eligible.",
+      "reject_cutoff": "The qualifying cutoff was missed.",
+      "reroute_s3": "Request is ineligible but must be moved to S3."
+    },
+    "expected": "accept_s2_dusk"
+  }
+]

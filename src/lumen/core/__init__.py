@@ -61,6 +61,7 @@ from .cartridge import (
     build_default_demo_cartridges,
 )
 from .pipeline import LumenPipeline
+from .lexicon import load_i18n_json
 
 __all__ = [
     # Primary Banks and Engines
@@ -79,6 +80,7 @@ __all__ = [
     "LumenFuser",
     "ParametricBackboneAdapter",
     "LumenPipeline",
+    "load_i18n_json",
     "CartridgeManifest",
     "CartridgePoUSpec",
     "LumenCartridge",
