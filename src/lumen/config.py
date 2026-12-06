@@ -136,6 +136,12 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "db_path": ":memory:",
         "sleeping_pou_dir": "models/pou_probes",
     },
+    "scribe": {
+        "chat_template": "gemma4",
+        "profile": "rich_local",
+        "prune_dimmer_board": True,
+        "enable_forced_verdict_prefix": True,
+    },
 }
 
 

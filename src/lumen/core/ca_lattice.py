@@ -176,6 +176,73 @@ class CellularAutomataLattice:
         lines.append(f"- {'System_Entropy':<25} : {result.system_entropy:.3f} ({entropy_state})")
         return "\n".join(lines)
 
+    def format_pruned_dimmer_board(
+        self,
+        result: CALatticeResult,
+        scenario_notes: dict[str, str] | None = None,
+        relevant_probes: list[str] | None = None,
+        active_domain_label: str | None = None,
+        locked_verdict: str | None = None,
+    ) -> str:
+        """Format a minimal-sufficient `[WHITE-BOX DIMMER BOARD]` omitting irrelevant `INACTIVE`
+        and `TRANSITIONAL` switches so smaller Scribes (`E2B`, `4B`) focus strictly on verified
+        active facts and explicit precondition failures (`Upgrade-ScribeMode-PRD.md` Upgrade 2).
+        """
+        notes = scenario_notes or {}
+        scores = result.steady_state.detach().cpu().tolist()
+        entropy_state = "RESOLVED" if result.system_entropy <= 0.15 else "HIGH_ENTROPY"
+
+        active_lines: list[str] = []
+        failed_lines: list[str] = []
+
+        for idx, pid in enumerate(self.probe_ids):
+            if relevant_probes is not None and pid not in relevant_probes:
+                continue
+            spec = STARTER_POU_SPECS[pid]
+            val = scores[idx]
+            full_name = spec["name"]
+
+            if val >= 0.85:
+                active_lines.append(f"- {full_name:<25} : {val:.2f} (ACTIVE - {spec['invariant']})")
+            elif val <= 0.10:
+                is_explicit_failure = (
+                    (pid == "PoU_01" and result.lateral_inhibition_triggered)
+                    or (pid in notes)
+                    or (relevant_probes is not None and pid in relevant_probes)
+                )
+                if is_explicit_failure:
+                    reason = notes.get(pid)
+                    if not reason:
+                        if pid == "PoU_01" and result.lateral_inhibition_triggered:
+                            reason = "Precondition Failed: Containment vessel is broken/unsealed (Lateral Inhibition)"
+                        else:
+                            reason = f"Precondition Failed: {spec['break_description']}"
+                    failed_lines.append(f"- {full_name:<25} : {val:.2f} (INACTIVE - {reason})")
+
+        # If no active lines and no explicit failures were selected, include PoU_01..PoU_02 failures as fallback
+        if not active_lines and not failed_lines:
+            for idx, pid in enumerate(self.probe_ids[:2]):
+                val = scores[idx]
+                spec = STARTER_POU_SPECS[pid]
+                if val <= 0.10:
+                    failed_lines.append(
+                        f"- {spec['name']:<25} : {val:.2f} (INACTIVE - Precondition Failed: {spec['break_description']})"
+                    )
+
+        lines = ["[WHITE-BOX DIMMER BOARD]"]
+        if active_domain_label:
+            lines.append(f"- Active_Domain            : {active_domain_label}")
+        if locked_verdict:
+            lines.append(f"- Locked_Verdict           : {locked_verdict}")
+        if active_lines:
+            lines.append("[VERIFIED ACTIVE FACTS (>= 0.85)]")
+            lines.extend(active_lines)
+        if failed_lines:
+            lines.append("[HARD VETOES & FAILED PRECONDITIONS]")
+            lines.extend(failed_lines)
+        lines.append(f"- {'System_Entropy':<25} : {result.system_entropy:.3f} ({entropy_state})")
+        return "\n".join(lines)
+
 
 __all__ = [
     "CellularAutomataLattice",

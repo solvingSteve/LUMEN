@@ -114,12 +114,15 @@ class LumenPipeline:
 
         # 6. Initialize Dual-Mode Gemma 4 Engine (lazy or eager load)
         g4_cfg = self.config.get("models", {}).get("gemma4", {})
+        scribe_cfg = self.config.get("scribe", {})
+        self.scribe_cfg = scribe_cfg
         self.oracle = Gemma4DualEngine(
             model_path=g4_cfg.get("model_path"),
             n_ctx=g4_cfg.get("n_ctx", 8192),
             n_batch=g4_cfg.get("n_batch", 2048),
             n_gpu_layers=g4_cfg.get("n_gpu_layers", -1),
             lazy_load=not load_gemma4_on_init,
+            chat_template=scribe_cfg.get("chat_template"),
         )
 
     def run_phase_a_curriculum_and_train(
@@ -345,6 +348,10 @@ class LumenPipeline:
                 scenario=scenario,
                 steady_state_scores=ca_res.steady_state.cpu().tolist(),
                 use_live_llm=(self.oracle.llm is not None),
+                prune_board=bool(self.scribe_cfg.get("prune_dimmer_board", True)),
+                enable_verdict_prefix=bool(self.scribe_cfg.get("enable_forced_verdict_prefix", True)),
+                lateral_inhibition_triggered=ca_res.lateral_inhibition_triggered,
+                system_entropy=ca_res.system_entropy,
             )
 
         return {
